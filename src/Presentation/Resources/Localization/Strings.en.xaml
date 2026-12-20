@@ -1,0 +1,378 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Application / Common -->
+    <system:String x:Key="App_Title">NexusTerm — Professional Session Manager &amp; Terminal</system:String>
+    <system:String x:Key="Common_Save">Save</system:String>
+    <system:String x:Key="Common_Cancel">Cancel</system:String>
+    <system:String x:Key="Common_Close">Close</system:String>
+    <system:String x:Key="Common_Delete">Delete</system:String>
+    <system:String x:Key="Common_Edit">Edit</system:String>
+    <system:String x:Key="Common_Connect">Connect</system:String>
+    <system:String x:Key="Common_Reconnect">Reconnect</system:String>
+    <system:String x:Key="Common_ReconnectAction">Reconnect (R)</system:String>
+    <system:String x:Key="Common_CloseAction">Close (F)</system:String>
+    <system:String x:Key="Common_Refresh">Refresh</system:String>
+    <system:String x:Key="Common_Ready">Ready</system:String>
+    <system:String x:Key="Common_Search">Search...</system:String>
+    <system:String x:Key="Common_FilterSessions">Filter sessions...</system:String>
+    <system:String x:Key="Common_Warning">Warning</system:String>
+    <system:String x:Key="Common_Error">Error</system:String>
+    <system:String x:Key="Common_Success">Success</system:String>
+    <system:String x:Key="Common_Yes">Yes</system:String>
+    <system:String x:Key="Common_No">No</system:String>
+    <system:String x:Key="Common_OK">OK</system:String>
+    <system:String x:Key="Common_Browse">Browse...</system:String>
+    <system:String x:Key="Common_Loading">Loading...</system:String>
+    <system:String x:Key="Common_Navigate">Navigate</system:String>
+
+    <!-- About Window -->
+    <system:String x:Key="About_Title">About NexusTerm</system:String>
+    <system:String x:Key="About_AppName">NexusTerm</system:String>
+    <system:String x:Key="About_Version">Version 1.0.0</system:String>
+    <system:String x:Key="About_Description">A secure and high-performance terminal multiplexer supporting SSH, SFTP, and RDP for Windows.</system:String>
+    <system:String x:Key="About_Copyright">Copyright © 2026 NexusTerm Project</system:String>
+    <system:String x:Key="About_License">Distributed under the MIT License.</system:String>
+
+    <!-- Top Navigation Bar & Sidebar Tools -->
+    <system:String x:Key="Nav_NewSession">➕ New Session</system:String>
+    <system:String x:Key="Nav_NewFolder">📁 New Folder</system:String>
+    <system:String x:Key="Nav_Minimize">🗕 Minimize</system:String>
+    <system:String x:Key="Nav_Exit">🚪 Exit</system:String>
+    <system:String x:Key="Nav_CommandLibrary">⚡ Command Library</system:String>
+    <system:String x:Key="Nav_Credentials">🔑 Credentials</system:String>
+    <system:String x:Key="Nav_IconManager">🎨 Icon Manager</system:String>
+    <system:String x:Key="Nav_Settings">⚙️ Settings</system:String>
+    <system:String x:Key="Nav_About">ℹ️ About</system:String>
+
+    <!-- Sidebar Tabs & Controls -->
+    <system:String x:Key="Sidebar_Sessions">SESSIONS</system:String>
+    <system:String x:Key="Sidebar_Sftp">SFTP</system:String>
+    <system:String x:Key="Sidebar_Tools">TOOLS</system:String>
+    <system:String x:Key="Sidebar_ExpandAll">📂 Expand All</system:String>
+    <system:String x:Key="Sidebar_CollapseAll">📁 Collapse All</system:String>
+    <system:String x:Key="Sidebar_ToggleTooltip">Collapse / Expand Sidebar</system:String>
+
+    <!-- Sidebar Context Menus -->
+    <system:String x:Key="Menu_NewSubFolder">📁 New Subfolder</system:String>
+    <system:String x:Key="Menu_NewSession">🌐 New Session</system:String>
+    <system:String x:Key="Menu_RenameFolder">✏️ Rename Folder</system:String>
+    <system:String x:Key="Menu_ChangeIcon">🎨 Change Icon</system:String>
+    <system:String x:Key="Menu_DeleteFolder">🗑️ Delete Folder</system:String>
+    <system:String x:Key="Menu_Duplicate">📑 Duplicate</system:String>
+    <system:String x:Key="Menu_DeleteSession">🗑️ Delete</system:String>
+    <system:String x:Key="Menu_CloseTab">✕ Close Tab</system:String>
+    <system:String x:Key="Menu_CloseOtherTabs">Close Other Tabs</system:String>
+    <system:String x:Key="Menu_CloseAllTabs">Close All Tabs</system:String>
+
+    <!-- Home View -->
+    <system:String x:Key="Home_WelcomeTitle">Welcome to NexusTerm</system:String>
+    <system:String x:Key="Home_WelcomeSubtitle">High-performance SSH, RDP session manager and terminal emulator</system:String>
+    <system:String x:Key="Home_QuickConnectTitle">⚡ Quick Connect</system:String>
+    <system:String x:Key="Home_HostPlaceholder">Host or IP (e.g. 192.168.1.1 or user@host)</system:String>
+    <system:String x:Key="Home_PortPlaceholder">Port</system:String>
+    <system:String x:Key="Home_ConnectAction">Connect</system:String>
+    <system:String x:Key="Home_RecentSessions">Recent Sessions</system:String>
+    <system:String x:Key="Home_NoRecentSessions">No recent sessions.</system:String>
+    <system:String x:Key="Home_CardNewSession">New Session</system:String>
+    <system:String x:Key="Home_CardNewSessionDesc">Configure SSH or RDP connection</system:String>
+    <system:String x:Key="Home_CardCommandLib">Command Library</system:String>
+    <system:String x:Key="Home_CardCommandLibDesc">Ready system &amp; network commands</system:String>
+    <system:String x:Key="Home_CardSettings">Settings</system:String>
+    <system:String x:Key="Home_CardSettingsDesc">Themes, typography and preferences</system:String>
+
+    <!-- Terminal Context Menu -->
+    <system:String x:Key="Term_Copy">Copy</system:String>
+    <system:String x:Key="Term_Paste">Paste</system:String>
+    <system:String x:Key="Term_SelectAll">Select All</system:String>
+    <system:String x:Key="Term_Clear">Clear Terminal</system:String>
+    <system:String x:Key="Term_QuickCommands">Quick Commands</system:String>
+    <system:String x:Key="Term_LoadRoot">Load Root</system:String>
+    <system:String x:Key="Term_ExportHistory">Export History...</system:String>
+
+    <!-- Settings Window -->
+    <system:String x:Key="Settings_Title">Application Settings</system:String>
+    <system:String x:Key="Settings_TabGeneral">General</system:String>
+    <system:String x:Key="Settings_TabRdp">RDP</system:String>
+    <system:String x:Key="Settings_TabSsh">SSH</system:String>
+    <system:String x:Key="Settings_TabBackup">Backup</system:String>
+    <system:String x:Key="Settings_TabShortcuts">Shortcuts</system:String>
+    <system:String x:Key="Settings_TabMaintenance">Maintenance</system:String>
+    <system:String x:Key="Settings_TabReset">Reset</system:String>
+    <system:String x:Key="Settings_TabAbout">About</system:String>
+
+    <system:String x:Key="Settings_Language">Application Language</system:String>
+    <system:String x:Key="Settings_GlobalTheme">Global Theme</system:String>
+    <system:String x:Key="Settings_Appearance">APPLICATION APPEARANCE</system:String>
+    <system:String x:Key="Settings_ConnectionTimeout">CONNECTION TIMEOUT</system:String>
+    <system:String x:Key="Settings_TimeoutSeconds">Timeout (seconds)</system:String>
+    <system:String x:Key="Settings_InactivityTimeout">Inactivity Timeout (minutes)</system:String>
+    <system:String x:Key="Settings_InactivityDisabled">Disabled</system:String>
+    <system:String x:Key="Settings_TabBehavior">TAB BEHAVIOR</system:String>
+    <system:String x:Key="Settings_ConfirmTabClose">Confirm before closing active session tab</system:String>
+    <system:String x:Key="Settings_IconManagement">ICON MANAGEMENT</system:String>
+    <system:String x:Key="Settings_ManageIcons">Manage Icons...</system:String>
+    <system:String x:Key="Settings_BackupRestore">BACKUP AND RESTORE (.NTBX)</system:String>
+    <system:String x:Key="Settings_BackupDesc">Export all settings, sessions and credentials into a single encrypted file.</system:String>
+    <system:String x:Key="Settings_ExportConfig">Export Configuration...</system:String>
+    <system:String x:Key="Settings_ImportConfig">Import Configuration...</system:String>
+    <system:String x:Key="Settings_ExportBtn">Export</system:String>
+    <system:String x:Key="Settings_RestoreBtn">Restore</system:String>
+    <system:String x:Key="Settings_ImportBtn">Import</system:String>
+
+    <!-- Settings - SSH -->
+    <system:String x:Key="Settings_Typography">TYPOGRAPHY</system:String>
+    <system:String x:Key="Settings_FontFamily">Font Family</system:String>
+    <system:String x:Key="Settings_FontSize">Font Size</system:String>
+    <system:String x:Key="Settings_Scrollback">Scrollback Buffer (lines)</system:String>
+    <system:String x:Key="Settings_TerminalColors">TERMINAL COLORS &amp; PALETTE</system:String>
+    <system:String x:Key="Settings_ResetColors">Reset to defaults</system:String>
+    <system:String x:Key="Settings_BgColor">Background Color</system:String>
+    <system:String x:Key="Settings_FgColor">Foreground Color</system:String>
+    <system:String x:Key="Settings_Security">SECURITY &amp; COMPATIBILITY</system:String>
+    <system:String x:Key="Settings_LegacyCisco">Allow legacy SSH ciphers &amp; algorithms (Cisco IOS / Legacy Switches)</system:String>
+    <system:String x:Key="Settings_StrictHostKey">Strict Host Key Checking</system:String>
+    <system:String x:Key="Settings_AntiIdleHeader">KEEP-ALIVE (ANTI-IDLE)</system:String>
+    <system:String x:Key="Settings_EnableAntiIdle">Enable Terminal Anti-Idle (Keep active sessions on Cisco / Switches)</system:String>
+    <system:String x:Key="Settings_AntiIdleDesc">Sends transparent heartbeats to the shell to prevent unexpected idle disconnects.</system:String>
+
+    <!-- Settings - RDP -->
+    <system:String x:Key="Settings_DisplayResources">DISPLAY &amp; RESOURCES</system:String>
+    <system:String x:Key="Settings_RdpDynRes">Dynamic Resolution (RDP 8.1+)</system:String>
+    <system:String x:Key="Settings_RdpSmartSizing">Smart Sizing (Autoscale)</system:String>
+    <system:String x:Key="Settings_RdpDrives">Share Local Drives</system:String>
+    <system:String x:Key="Settings_RdpClipboard">Redirect Clipboard</system:String>
+    <system:String x:Key="Settings_RdpPrinters">Redirect Printers</system:String>
+    <system:String x:Key="Settings_RdpSecurity">SECURITY &amp; CONNECTION</system:String>
+    <system:String x:Key="Settings_RdpLegacy">Legacy Mode (Windows XP/2003)</system:String>
+    <system:String x:Key="Settings_RdpNla">Enable NLA Authentication</system:String>
+    <system:String x:Key="Settings_RdpCertErrors">Ignore Certificate Errors</system:String>
+    <system:String x:Key="Settings_RdpAdmin">Admin / Console Mode</system:String>
+
+    <!-- Settings - Reset -->
+    <system:String x:Key="Settings_ResetTitle">Reset Zone</system:String>
+    <system:String x:Key="Settings_ResetDesc">Select items to purge and reset the application state.</system:String>
+    <system:String x:Key="Settings_ResetSessions">Sessions and folders</system:String>
+    <system:String x:Key="Settings_ResetFoldersOnly">Folder structure only</system:String>
+    <system:String x:Key="Settings_ResetCredentials">Saved credentials and passwords</system:String>
+    <system:String x:Key="Settings_ResetSettings">Global settings</system:String>
+    <system:String x:Key="Settings_ResetSshHosts">SSH host fingerprints (Known Hosts)</system:String>
+    <system:String x:Key="Settings_ResetLogs">Log files (Audit logs &amp; crashes)</system:String>
+    <system:String x:Key="Settings_PerformReset">Reset Selected Items</system:String>
+
+    <!-- Dialog: New / Edit Session -->
+    <system:String x:Key="Dialog_NewSessionTitle">New Session</system:String>
+    <system:String x:Key="Dialog_EditSessionTitle">Edit Session</system:String>
+    <system:String x:Key="Dialog_SessionSubtitle">Connect to a remote host</system:String>
+    <system:String x:Key="Dialog_EditSubtitle">Modify session settings</system:String>
+    <system:String x:Key="Dialog_SessionName">Session Name</system:String>
+    <system:String x:Key="Dialog_Host">Remote Host / IP Address</system:String>
+    <system:String x:Key="Dialog_Port">Port</system:String>
+    <system:String x:Key="Dialog_Protocol">Protocol</system:String>
+    <system:String x:Key="Dialog_Credential">Linked Credential</system:String>
+    <system:String x:Key="Dialog_NoneCredential">-- None (prompt on connect) --</system:String>
+    <system:String x:Key="Dialog_Folder">Destination Folder</system:String>
+    <system:String x:Key="Dialog_UseLegacy">Legacy mode (older devices / protocols)</system:String>
+    <system:String x:Key="Dialog_SaveAndConnect">Save &amp; Connect</system:String>
+    <system:String x:Key="Dialog_SaveOnly">Save</system:String>
+    <system:String x:Key="Dialog_CreateNewCredentialSentinel">➕ [Create new credential...]</system:String>
+
+    <!-- Credential Dialog & Manager -->
+    <system:String x:Key="Dialog_NewCredentialTitle">NEW CREDENTIAL</system:String>
+    <system:String x:Key="Dialog_EditCredentialTitle">EDIT CREDENTIAL</system:String>
+    <system:String x:Key="Cred_Title">Credential Manager</system:String>
+    <system:String x:Key="Cred_Designation">DESIGNATION</system:String>
+    <system:String x:Key="Cred_DesignationPlaceholder">Server name or description...</system:String>
+    <system:String x:Key="Cred_Username">USERNAME</system:String>
+    <system:String x:Key="Cred_UsernamePlaceholder">e.g. admin</system:String>
+    <system:String x:Key="Cred_Password">PASSWORD</system:String>
+    <system:String x:Key="Cred_PrivateKey">SSH PRIVATE KEY</system:String>
+    <system:String x:Key="Cred_PrivateKeyPlaceholder">Leave empty if using password...</system:String>
+    <system:String x:Key="Cred_Protocols">PROTOCOLS</system:String>
+    <system:String x:Key="Cred_SearchPlaceholder">Search credentials...</system:String>
+    <system:String x:Key="Cred_AllProtocols">All protocols</system:String>
+    <system:String x:Key="Cred_ColName">NAME</system:String>
+    <system:String x:Key="Cred_ColUsername">USERNAME</system:String>
+    <system:String x:Key="Cred_ColPassword">PASSWORD</system:String>
+    <system:String x:Key="Cred_ColProtocols">PROTOCOLS</system:String>
+    <system:String x:Key="Cred_ColCreation">CREATION</system:String>
+    <system:String x:Key="Cred_StatusLoaded">{0} credential(s) loaded</system:String>
+    <system:String x:Key="Cred_SecureStorageActive">Encrypted storage active</system:String>
+    <system:String x:Key="Cred_TogglePasswordsTooltip">Show/Hide all passwords</system:String>
+    <system:String x:Key="Cred_DeleteConfirm">Are you sure you want to delete credential '{0}'?</system:String>
+    <system:String x:Key="Cred_DeleteConfirmTitle">Confirm Deletion</system:String>
+
+    <!-- Backup Window -->
+    <system:String x:Key="Backup_TitleExport">Export Configuration</system:String>
+    <system:String x:Key="Backup_TitleImport">Import Configuration</system:String>
+    <system:String x:Key="Backup_Subtitle">NexusTerm Backup eXchange (.ntbx)</system:String>
+    <system:String x:Key="Backup_FilePath">File Path</system:String>
+    <system:String x:Key="Backup_MasterPassword">Master Password</system:String>
+    <system:String x:Key="Backup_MasterPasswordHint">This password will be used to encrypt the entire archive.</system:String>
+
+    <!-- Command Library -->
+    <system:String x:Key="CmdLib_Title">Command Library</system:String>
+    <system:String x:Key="CmdLib_Header">Command Library &amp; Snippets</system:String>
+    <system:String x:Key="CmdLib_Search">Search command or keyword...</system:String>
+    <system:String x:Key="CmdLib_Execute">Execute</system:String>
+    <system:String x:Key="CmdLib_Copy">Copy</system:String>
+    <system:String x:Key="CmdLib_Parameters">Required Parameters</system:String>
+    <system:String x:Key="CmdLib_AddCommand">➕ Add Command</system:String>
+    <system:String x:Key="CmdLib_PlaceholderSearch">Search a command...</system:String>
+    <system:String x:Key="CmdLib_EmptySelection">Select a command on the left or click 'Add'.</system:String>
+    <system:String x:Key="CmdLib_SystemLockDesc">This built-in system command is read-only. You can duplicate it to create a custom version.</system:String>
+    <system:String x:Key="CmdLib_FieldTitle">COMMAND TITLE</system:String>
+    <system:String x:Key="CmdLib_FieldCategory">CATEGORY</system:String>
+    <system:String x:Key="CmdLib_FieldCommandText">COMMAND (BASH / SHELL)</system:String>
+    <system:String x:Key="CmdLib_FieldDescription">DESCRIPTION (OPTIONAL)</system:String>
+    <system:String x:Key="CmdLib_DynamicParamsHint">💡 Tip: Define dynamic variables using {{Name}} or {{Name:DefaultValue}} (e.g. docker logs -n {{Lines:100}} {{Container}}).</system:String>
+    <system:String x:Key="CmdLib_SaveCommand">💾 Save Command</system:String>
+    <system:String x:Key="CmdLib_MoveUp">Move Up</system:String>
+    <system:String x:Key="CmdLib_MoveDown">Move Down</system:String>
+    <system:String x:Key="Msg_CmdCopied">Command copied to clipboard.</system:String>
+
+    <!-- Command Parameters Dialog -->
+    <system:String x:Key="CmdParam_Title">Command Parameters</system:String>
+    <system:String x:Key="CmdParam_Preview">COMMAND PREVIEW</system:String>
+    <system:String x:Key="CmdParam_Execute">🚀 Execute</system:String>
+
+    <!-- Command Palette -->
+    <system:String x:Key="Palette_SearchPlaceholder">Search session, tool or command...</system:String>
+
+    <!-- Folder & Icon Dialogs -->
+    <system:String x:Key="Folder_NewTitle">New Folder</system:String>
+    <system:String x:Key="Folder_NameLabel">FOLDER NAME</system:String>
+    <system:String x:Key="Folder_IconLabel">ICON:</system:String>
+    <system:String x:Key="Folder_ChooseIcon">Choose icon...</system:String>
+    <system:String x:Key="IconPicker_Title">Choose Icon</system:String>
+    <system:String x:Key="IconPicker_SearchPlaceholder">Search icons...</system:String>
+    <system:String x:Key="IconPicker_Import">📁 Import...</system:String>
+    <system:String x:Key="IconPicker_Rename">Rename...</system:String>
+    <system:String x:Key="Prompt_Title">Input</system:String>
+
+    <!-- SFTP Browser & Editor -->
+    <system:String x:Key="Sftp_GoUp">Go Up</system:String>
+    <system:String x:Key="Sftp_NewFile">New File</system:String>
+    <system:String x:Key="Sftp_NewFolder">New Folder</system:String>
+    <system:String x:Key="Sftp_Upload">Upload Files</system:String>
+    <system:String x:Key="Sftp_Download">Download</system:String>
+    <system:String x:Key="Sftp_SearchPlaceholder">Filter or search...</system:String>
+    <system:String x:Key="Sftp_EntireMachine">Entire Machine</system:String>
+    <system:String x:Key="Sftp_SearchBtn">Search</system:String>
+    <system:String x:Key="Sftp_CancelBtn">Cancel</system:String>
+    <system:String x:Key="Sftp_AutoFollowTerminal">🔗 Follow Terminal (cd)</system:String>
+    <system:String x:Key="Sftp_AutoFollowTooltip">Automatically updates SFTP folder when changing directory in SSH console</system:String>
+    <system:String x:Key="Sftp_CdInTerminal">Change to this directory in terminal (cd)</system:String>
+    <system:String x:Key="Sftp_ColName">Name</system:String>
+    <system:String x:Key="Sftp_ColSize">Size</system:String>
+    <system:String x:Key="Sftp_ColModified">Modified</system:String>
+    <system:String x:Key="Sftp_LoadingText">Searching or loading...</system:String>
+    <system:String x:Key="Sftp_QueueHeader">SFTP Transfer Queue</system:String>
+    <system:String x:Key="Sftp_ColFile">File</system:String>
+    <system:String x:Key="Sftp_ColDirection">Direction</system:String>
+    <system:String x:Key="Sftp_ColProgress">Progress</system:String>
+    <system:String x:Key="Sftp_ColSpeed">Speed</system:String>
+    <system:String x:Key="Sftp_ColEta">ETA</system:String>
+    <system:String x:Key="Sftp_ColStatus">Status</system:String>
+    <system:String x:Key="Sftp_ColAction">Action</system:String>
+    <system:String x:Key="Sftp_CancelTransferTooltip">Cancel this transfer</system:String>
+    <system:String x:Key="Sftp_DirectionDownload">📥 Download</system:String>
+    <system:String x:Key="Sftp_DirectionUpload">📤 Upload</system:String>
+    <system:String x:Key="Sftp_StatusCompleted">Completed</system:String>
+    <system:String x:Key="Sftp_StatusFailed">Failed</system:String>
+    <system:String x:Key="Sftp_StatusCanceled">Canceled</system:String>
+    <system:String x:Key="Sftp_StatusInProgress">In Progress</system:String>
+    <system:String x:Key="Sftp_ClearCompleted">Clear Completed Transfers</system:String>
+    <system:String x:Key="Sftp_PropertiesTitle">File/Folder Properties</system:String>
+    <system:String x:Key="Sftp_PropName">Name:</system:String>
+    <system:String x:Key="Sftp_PropType">Type:</system:String>
+    <system:String x:Key="Sftp_PropPath">Path:</system:String>
+    <system:String x:Key="Sftp_PropSize">Size:</system:String>
+    <system:String x:Key="Sftp_PropPermissions">Unix Permissions:</system:String>
+    <system:String x:Key="Sftp_PropOwner">Owner:</system:String>
+    <system:String x:Key="Sftp_PropModified">Modified:</system:String>
+    <system:String x:Key="Editor_MultiTabTitle">NexusTerm — Multi-Tab SFTP Editor</system:String>
+    <system:String x:Key="Editor_SaveRemote">Save</system:String>
+    <system:String x:Key="Editor_SaveRemoteTooltip">Save to server (Ctrl+S)</system:String>
+    <system:String x:Key="Editor_SaveLocal">Save Locally</system:String>
+    <system:String x:Key="Editor_Reload">Reload</system:String>
+    <system:String x:Key="Editor_Search">Search</system:String>
+    <system:String x:Key="Editor_SearchTooltip">Search (Ctrl+F)</system:String>
+    <system:String x:Key="Editor_Next">Next</system:String>
+    <system:String x:Key="Editor_Previous">Previous</system:String>
+    <system:String x:Key="Editor_Loading">Loading file...</system:String>
+
+    <!-- Host Key Verification -->
+    <system:String x:Key="HostKey_NewTitle">SSH Host Key Verification</system:String>
+    <system:String x:Key="HostKey_NewPrompt">The server '{0}:{1}' is unknown. Do you trust this host?&#x0a;&#x0a;Algorithm: {2}&#x0a;Fingerprint: {3}&#x0a;&#x0a;If you accept, this connection will be established and the key saved for future connections.</system:String>
+    <system:String x:Key="HostKey_ChangedTitle">WARNING: HOST KEY MISMATCH (POTENTIAL SECURITY RISK)</system:String>
+    <system:String x:Key="HostKey_ChangedPrompt">WARNING: POTENTIAL SECURITY BREACH!&#x0a;&#x0a;The host key for '{0}:{1}' has changed!&#x0a;&#x0a;Old Fingerprint: {2}&#x0a;New Fingerprint: {3}&#x0a;&#x0a;Someone might be intercepting your connection (Man-in-the-Middle). Only accept if you know the administrator has updated the server key.</system:String>
+
+    <!-- System & Connection Messages / Notifications -->
+    <system:String x:Key="Msg_ConnectionTimeout">Connection timed out (Timeout).</system:String>
+    <system:String x:Key="Msg_ConnectionFailed">Connection failed: {0}</system:String>
+    <system:String x:Key="Msg_ConnectionSuccess">Connected to {0}</system:String>
+    <system:String x:Key="Msg_ConnectionEstablished">Connection Established</system:String>
+    <system:String x:Key="Msg_ConnectionError">Connection Error</system:String>
+    <system:String x:Key="Msg_ConnectionLost">Connection lost</system:String>
+    <system:String x:Key="Msg_SessionDisconnected">The session '{0}' has been disconnected.</system:String>
+    <system:String x:Key="Msg_SessionDisconnectedGeneral">The session has been disconnected.</system:String>
+    <system:String x:Key="Msg_TerminalError">Terminal error.</system:String>
+    <system:String x:Key="Msg_ProcessExited">Process exited with code: {0}</system:String>
+    <system:String x:Key="Msg_ConnectionReset">Connection reset by peer.</system:String>
+    <system:String x:Key="Msg_ConnectionClosedByServer">Server unexpectedly closed network connection.</system:String>
+    <system:String x:Key="Msg_ConnectionAborted">Connection aborted by host software.</system:String>
+    <system:String x:Key="Msg_AccessDenied">Access denied. Please check your credentials and permissions.</system:String>
+    <system:String x:Key="Msg_RdpDisconnected">RDP session disconnected.</system:String>
+    <system:String x:Key="Msg_SessionSaved">Session "{0}" saved.</system:String>
+    <system:String x:Key="Msg_SessionSaveFailed">Save error: {0}</system:String>
+    <system:String x:Key="Msg_SessionNotFound">Session not found.</system:String>
+    <system:String x:Key="Msg_LocalTerminalFailed">Failed to launch local terminal: {0}</system:String>
+    <system:String x:Key="Msg_PaletteError">Palette error: {0}</system:String>
+    <system:String x:Key="Msg_AuthFailed">Authentication failed. Please verify your credentials.</system:String>
+    <system:String x:Key="Msg_HostUnreachable">Remote host is unreachable. Please verify network address and connectivity.</system:String>
+    <system:String x:Key="Msg_HostKeyRejected">SSH Host key rejected or modified.</system:String>
+    <system:String x:Key="Msg_OperationCanceled">Operation canceled by user.</system:String>
+    <system:String x:Key="Msg_InvalidSettings">Invalid settings: {0}</system:String>
+    <system:String x:Key="Msg_SelectCredentialRequired">You must choose a credential. Value cannot be empty.</system:String>
+
+    <!-- Settings & Backup Messages -->
+    <system:String x:Key="Msg_ConfigExportSuccess">Configuration exported successfully!</system:String>
+    <system:String x:Key="Msg_ConfigExportFailed">Error during export: {0}</system:String>
+    <system:String x:Key="Msg_ConfigImportSuccess">Configuration imported! Restarting...</system:String>
+    <system:String x:Key="Msg_ConfigImportFailed">Error during import: {0}</system:String>
+    <system:String x:Key="Msg_SelectResetOption">Please select at least one option to reset.</system:String>
+    <system:String x:Key="Msg_ResetSuccess">Reset completed. Closing application...</system:String>
+    <system:String x:Key="Msg_ResetFailed">Error during reset: {0}</system:String>
+    <system:String x:Key="Msg_ResetConfirm">Are you sure you want to reset the selected items?&#x0a;&#x0a;The application will close to apply these changes.</system:String>
+    <system:String x:Key="Msg_ResetConfirmTitle">Confirm Reset</system:String>
+    <system:String x:Key="Msg_ImportOverwriteConfirm">Importing will overwrite your current configuration (Sessions, Credentials, Settings).&#x0a;&#x0a;Do you wish to continue?</system:String>
+    <system:String x:Key="Msg_ConfirmCloseActiveSession">Session '{0}' is currently active. Are you sure you want to close it?</system:String>
+    <system:String x:Key="Msg_ConfirmCloseTitle">Confirm Close</system:String>
+    <system:String x:Key="Msg_DeleteFolderAndSessionsConfirm">Delete folder "{0}" and its {1} sessions?</system:String>
+    <system:String x:Key="Msg_DeleteEmptyFolderConfirm">Delete empty folder "{0}"?</system:String>
+    <system:String x:Key="Msg_DeleteSingleItemConfirm">Delete item "{0}"?&#x0a;&#x0a;This action cannot be undone.</system:String>
+    <system:String x:Key="Msg_DeleteMultipleItemsConfirm">Delete the {0} selected items?&#x0a;&#x0a;This action cannot be undone.</system:String>
+
+    <!-- Command Library Messages -->
+    <system:String x:Key="Msg_CmdTitleRequired">Command title is required.</system:String>
+    <system:String x:Key="Msg_CmdTextRequired">Command text is required.</system:String>
+    <system:String x:Key="Msg_CmdAdded">Custom command added successfully.</system:String>
+    <system:String x:Key="Msg_CmdUpdated">Command updated.</system:String>
+    <system:String x:Key="Msg_CmdDeleted">Command deleted.</system:String>
+
+    <system:String x:Key="Settings_TabLogs">Logs</system:String>
+    <system:String x:Key="Settings_LogsHeader">LOG RETENTION AND SIZE LIMITS</system:String>
+    <system:String x:Key="Settings_LogRetentionDays">Retention period (days)</system:String>
+    <system:String x:Key="Settings_LogRetentionDaysDesc">Automatically deletes audit and crash files older than this limit (1 to 3650 days).</system:String>
+    <system:String x:Key="Settings_AuditMaxFileSize">Max audit file size (MB)</system:String>
+    <system:String x:Key="Settings_AuditMaxFileSizeDesc">Creates a new file (_1, _2...) when the size limit is exceeded on the same day (1 to 1024 MB).</system:String>
+    <system:String x:Key="Settings_AuditMaxTotalSize">Max Logs folder total size (MB)</system:String>
+    <system:String x:Key="Settings_AuditMaxTotalSizeDesc">Purges the oldest audit logs when the folder exceeds this limit (5 to 10240 MB).</system:String>
+    <system:String x:Key="Settings_CrashMaxTotalSize">Max Crashes folder total size (MB)</system:String>
+    <system:String x:Key="Settings_CrashMaxTotalSizeDesc">Purges the oldest crash reports when the folder exceeds this limit (5 to 10240 MB).</system:String>
+    <system:String x:Key="About_CheckUpdates">Check for updates</system:String>
+    <system:String x:Key="About_InstallUpdate">Install update</system:String>
+    <system:String x:Key="About_HeaderTitle">About</system:String>
+</ResourceDictionary>

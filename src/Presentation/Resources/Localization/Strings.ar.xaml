@@ -1,0 +1,374 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Application / Common -->
+    <system:String x:Key="App_Title">NexusTerm — مدير الجلسات والطرفيات المتقدم</system:String>
+    <system:String x:Key="Common_Save">حفظ</system:String>
+    <system:String x:Key="Common_Cancel">إلغاء</system:String>
+    <system:String x:Key="Common_Close">إغلاق</system:String>
+    <system:String x:Key="Common_Delete">حذف</system:String>
+    <system:String x:Key="Common_Edit">تعديل</system:String>
+    <system:String x:Key="Common_Connect">اتصال</system:String>
+    <system:String x:Key="Common_Reconnect">إعادة الاتصال</system:String>
+    <system:String x:Key="Common_ReconnectAction">إعادة الاتصال (R)</system:String>
+    <system:String x:Key="Common_CloseAction">إغلاق (F)</system:String>
+    <system:String x:Key="Common_Refresh">تحديث</system:String>
+    <system:String x:Key="Common_Ready">جاهز</system:String>
+    <system:String x:Key="Common_Search">بحث...</system:String>
+    <system:String x:Key="Common_FilterSessions">تصفية الجلسات...</system:String>
+    <system:String x:Key="Common_Warning">تنبيه</system:String>
+    <system:String x:Key="Common_Error">خطأ</system:String>
+    <system:String x:Key="Common_Success">نجاح</system:String>
+    <system:String x:Key="Common_Yes">نعم</system:String>
+    <system:String x:Key="Common_No">لا</system:String>
+    <system:String x:Key="Common_OK">حسناً</system:String>
+    <system:String x:Key="Common_Browse">استعراض...</system:String>
+    <system:String x:Key="Common_Loading">جاري التحميل...</system:String>
+    <system:String x:Key="Common_Navigate">التنقل</system:String>
+
+    <!-- About Window -->
+    <system:String x:Key="About_Title">حول NexusTerm</system:String>
+    <system:String x:Key="About_AppName">NexusTerm</system:String>
+    <system:String x:Key="About_Version">الإصدار 1.0.0</system:String>
+    <system:String x:Key="About_Description">مجمّع طرفيات آمن وعالي الأداء يدعم بروتوكولات SSH و SFTP و RDP لنظام Windows.</system:String>
+    <system:String x:Key="About_Copyright">جميع الحقوق محفوظة © 2026 مشروع NexusTerm</system:String>
+    <system:String x:Key="About_License">موزّع تحت رخصة MIT.</system:String>
+
+    <!-- Top Navigation Bar & Sidebar Tools -->
+    <system:String x:Key="Nav_NewSession">➕ جلسة جديدة</system:String>
+    <system:String x:Key="Nav_NewFolder">📁 مجلد جديد</system:String>
+    <system:String x:Key="Nav_Minimize">🗕 تصغير</system:String>
+    <system:String x:Key="Nav_Exit">🚪 خروج</system:String>
+    <system:String x:Key="Nav_CommandLibrary">⚡ مكتبة الأوامر</system:String>
+    <system:String x:Key="Nav_Credentials">🔑 بيانات الاعتماد</system:String>
+    <system:String x:Key="Nav_IconManager">🎨 إدارة الأيقونات</system:String>
+    <system:String x:Key="Nav_Settings">⚙️ الإعدادات</system:String>
+    <system:String x:Key="Nav_About">ℹ️ حول البرنامج</system:String>
+
+    <!-- Sidebar Tabs & Controls -->
+    <system:String x:Key="Sidebar_Sessions">الجلسات</system:String>
+    <system:String x:Key="Sidebar_Sftp">SFTP</system:String>
+    <system:String x:Key="Sidebar_Tools">الأدوات</system:String>
+    <system:String x:Key="Sidebar_ExpandAll">📂 فتح الكل</system:String>
+    <system:String x:Key="Sidebar_CollapseAll">📁 طي الكل</system:String>
+    <system:String x:Key="Sidebar_ToggleTooltip">طي/توسيع الشريط الجانبي</system:String>
+
+    <!-- Sidebar Context Menus -->
+    <system:String x:Key="Menu_NewSubFolder">📁 مجلد فرعي جديد</system:String>
+    <system:String x:Key="Menu_NewSession">🌐 جلسة جديدة</system:String>
+    <system:String x:Key="Menu_RenameFolder">✏️ إعادة تسمية المجلد</system:String>
+    <system:String x:Key="Menu_ChangeIcon">🎨 تغيير الأيقونة</system:String>
+    <system:String x:Key="Menu_DeleteFolder">🗑️ حذف المجلد</system:String>
+    <system:String x:Key="Menu_Duplicate">📑 تكرار</system:String>
+    <system:String x:Key="Menu_DeleteSession">🗑️ حذف</system:String>
+
+    <!-- Home View -->
+    <system:String x:Key="Home_WelcomeTitle">مرحباً بك في NexusTerm</system:String>
+    <system:String x:Key="Home_WelcomeSubtitle">مدير جلسات SSH و RDP ومحاكي طرفية عالي الأداء</system:String>
+    <system:String x:Key="Home_QuickConnectTitle">⚡ اتصال سريع</system:String>
+    <system:String x:Key="Home_HostPlaceholder">المضيف أو IP (مثال: 192.168.1.1 أو user@host)</system:String>
+    <system:String x:Key="Home_PortPlaceholder">المنفذ</system:String>
+    <system:String x:Key="Home_ConnectAction">اتصال</system:String>
+    <system:String x:Key="Home_RecentSessions">الجلسات الأخيرة</system:String>
+    <system:String x:Key="Home_NoRecentSessions">لا توجد جلسات أخيرة.</system:String>
+    <system:String x:Key="Home_CardNewSession">جلسة جديدة</system:String>
+    <system:String x:Key="Home_CardNewSessionDesc">إعداد اتصال SSH أو RDP</system:String>
+    <system:String x:Key="Home_CardCommandLib">مكتبة الأوامر</system:String>
+    <system:String x:Key="Home_CardCommandLibDesc">أوامر النظام والشبكات الجاهزة</system:String>
+    <system:String x:Key="Home_CardSettings">الإعدادات</system:String>
+    <system:String x:Key="Home_CardSettingsDesc">المظاهر والخط والتفضيلات</system:String>
+
+    <!-- Terminal Context Menu -->
+    <system:String x:Key="Term_Copy">نسخ</system:String>
+    <system:String x:Key="Term_Paste">لصق</system:String>
+    <system:String x:Key="Term_SelectAll">تحديد الكل</system:String>
+    <system:String x:Key="Term_Clear">مسح الشاشة</system:String>
+    <system:String x:Key="Term_QuickCommands">أوامر سريعة</system:String>
+    <system:String x:Key="Term_LoadRoot">تحميل الجذر (Root)</system:String>
+    <system:String x:Key="Term_ExportHistory">تصدير السجل...</system:String>
+
+    <!-- Settings Window -->
+    <system:String x:Key="Settings_Title">إعدادات التطبيق</system:String>
+    <system:String x:Key="Settings_TabGeneral">عام</system:String>
+    <system:String x:Key="Settings_TabRdp">RDP</system:String>
+    <system:String x:Key="Settings_TabSsh">SSH</system:String>
+    <system:String x:Key="Settings_TabBackup">النسخ الاحتياطي</system:String>
+    <system:String x:Key="Settings_TabShortcuts">الاختصارات</system:String>
+    <system:String x:Key="Settings_TabMaintenance">الصيانة</system:String>
+    <system:String x:Key="Settings_TabReset">إعادة التعيين</system:String>
+    <system:String x:Key="Settings_TabAbout">حول</system:String>
+
+    <system:String x:Key="Settings_Language">لغة التطبيق</system:String>
+    <system:String x:Key="Settings_GlobalTheme">المظهر العام</system:String>
+    <system:String x:Key="Settings_Appearance">مظهر التطبيق</system:String>
+    <system:String x:Key="Settings_ConnectionTimeout">مهلة الاتصال</system:String>
+    <system:String x:Key="Settings_TimeoutSeconds">مهلة الانتظار (بالثواني)</system:String>
+    <system:String x:Key="Settings_InactivityTimeout">مهلة الخمول (بالدقائق)</system:String>
+    <system:String x:Key="Settings_InactivityDisabled">معطّل</system:String>
+    <system:String x:Key="Settings_TabBehavior">سلوك الألسنة</system:String>
+    <system:String x:Key="Settings_ConfirmTabClose">تأكيد قبل إغلاق لسان جلسة نشطة</system:String>
+    <system:String x:Key="Settings_IconManagement">إدارة الأيقونات</system:String>
+    <system:String x:Key="Settings_ManageIcons">إدارة الأيقونات...</system:String>
+    <system:String x:Key="Settings_BackupRestore">النسخ الاحتياطي والاستعادة (.NTBX)</system:String>
+    <system:String x:Key="Settings_BackupDesc">تصدير جميع الإعدادات والجلسات وبيانات الاعتماد في ملف مشفر واحد.</system:String>
+    <system:String x:Key="Settings_ExportConfig">تصدير الإعدادات...</system:String>
+    <system:String x:Key="Settings_ImportConfig">استيراد الإعدادات...</system:String>
+    <system:String x:Key="Settings_ExportBtn">تصدير</system:String>
+    <system:String x:Key="Settings_RestoreBtn">استعادة</system:String>
+    <system:String x:Key="Settings_ImportBtn">استيراد</system:String>
+
+    <!-- Settings - SSH -->
+    <system:String x:Key="Settings_Typography">الخط والنصوص</system:String>
+    <system:String x:Key="Settings_FontFamily">نوع الخط</system:String>
+    <system:String x:Key="Settings_FontSize">حجم الخط</system:String>
+    <system:String x:Key="Settings_Scrollback">سجل التمرير (عدد الأسطر)</system:String>
+    <system:String x:Key="Settings_TerminalColors">ألوان الطرفية</system:String>
+    <system:String x:Key="Settings_BgColor">لون الخلفية</system:String>
+    <system:String x:Key="Settings_FgColor">لون النص</system:String>
+    <system:String x:Key="Settings_Security">الأمان والتوافق</system:String>
+    <system:String x:Key="Settings_LegacyCisco">السماح بخوارزميات SSH القديمة (Cisco IOS / أجهزة التبديل القديمة)</system:String>
+    <system:String x:Key="Settings_StrictHostKey">التحقق الصارم من مفتاح المضيف (Strict Host Key Checking)</system:String>
+    <system:String x:Key="Settings_AntiIdleHeader">إبقاء الاتصال نشطاً (Anti-Idle)</system:String>
+    <system:String x:Key="Settings_EnableAntiIdle">تفعيل ميزة إبقاء الطرفية نشطة (لأجهزة Cisco والشبكات)</system:String>
+    <system:String x:Key="Settings_AntiIdleDesc">إرسال نبضات غير مرئية إلى الطرفية لمنع انقطاع الاتصال التلقائي بسبب الخمول.</system:String>
+
+    <!-- Settings - RDP -->
+    <system:String x:Key="Settings_DisplayResources">العرض والموارد</system:String>
+    <system:String x:Key="Settings_RdpDynRes">الدقة الديناميكية (RDP 8.1+)</system:String>
+    <system:String x:Key="Settings_RdpSmartSizing">التحجيم التلقائي الذكي (Smart Sizing)</system:String>
+    <system:String x:Key="Settings_RdpDrives">مشاركة الأقراص المحلية</system:String>
+    <system:String x:Key="Settings_RdpClipboard">إعادة توجيه الحافظة</system:String>
+    <system:String x:Key="Settings_RdpPrinters">إعادة توجيه الطابعات</system:String>
+    <system:String x:Key="Settings_RdpSecurity">الأمان والاتصال</system:String>
+    <system:String x:Key="Settings_RdpLegacy">الوضع القديم (Windows XP/2003)</system:String>
+    <system:String x:Key="Settings_RdpNla">تفعيل مصادقة NLA</system:String>
+    <system:String x:Key="Settings_RdpCertErrors">تجاهل أخطاء الشهادات</system:String>
+    <system:String x:Key="Settings_RdpAdmin">وضع المسؤول / وحدة التحكم</system:String>
+
+    <!-- Settings - Reset -->
+    <system:String x:Key="Settings_ResetTitle">منطقة إعادة التعيين</system:String>
+    <system:String x:Key="Settings_ResetDesc">حدد العناصر المراد مسحها لإعادة التطبيق إلى حالته الأصلية.</system:String>
+    <system:String x:Key="Settings_ResetSessions">الجلسات والمجلدات</system:String>
+    <system:String x:Key="Settings_ResetFoldersOnly">شجرة المجلدات فقط</system:String>
+    <system:String x:Key="Settings_ResetCredentials">بيانات الاعتماد وكلمات المرور المحفوظة</system:String>
+    <system:String x:Key="Settings_ResetSettings">الإعدادات العامة</system:String>
+    <system:String x:Key="Settings_ResetSshHosts">بصمات مفاتيح مضيفي SSH (Known Hosts)</system:String>
+    <system:String x:Key="Settings_ResetLogs">ملفات السجل (سجلات التدقيق والأخطاء)</system:String>
+    <system:String x:Key="Settings_PerformReset">إعادة تعيين العناصر المحددة</system:String>
+
+    <!-- Dialog: New / Edit Session -->
+    <system:String x:Key="Dialog_NewSessionTitle">جلسة جديدة</system:String>
+    <system:String x:Key="Dialog_EditSessionTitle">تعديل الجلسة</system:String>
+    <system:String x:Key="Dialog_SessionSubtitle">اتصل بمضيف بعيد</system:String>
+    <system:String x:Key="Dialog_EditSubtitle">تعديل إعدادات الجلسة</system:String>
+    <system:String x:Key="Dialog_SessionName">اسم الجلسة</system:String>
+    <system:String x:Key="Dialog_Host">المضيف البعيد / عنوان IP</system:String>
+    <system:String x:Key="Dialog_Port">المنفذ</system:String>
+    <system:String x:Key="Dialog_Protocol">البروتوكول</system:String>
+    <system:String x:Key="Dialog_Credential">بيانات الاعتماد المرتبطة</system:String>
+    <system:String x:Key="Dialog_NoneCredential">-- لا شيء (طلب عند الاتصال) --</system:String>
+    <system:String x:Key="Dialog_Folder">مجلد الوجهة</system:String>
+    <system:String x:Key="Dialog_UseLegacy">الوضع القديم (أجهزة وبروتوكولات قديمة)</system:String>
+    <system:String x:Key="Dialog_SaveAndConnect">حفظ واتصال</system:String>
+    <system:String x:Key="Dialog_SaveOnly">حفظ فقط</system:String>
+    <system:String x:Key="Dialog_CreateNewCredentialSentinel">➕ [إنشاء بيانات اعتماد جديدة...]</system:String>
+
+    <!-- Credential Dialog & Manager -->
+    <system:String x:Key="Dialog_NewCredentialTitle">بيانات اعتماد جديدة</system:String>
+    <system:String x:Key="Dialog_EditCredentialTitle">تعديل بيانات الاعتماد</system:String>
+    <system:String x:Key="Cred_Title">مدير بيانات الاعتماد</system:String>
+    <system:String x:Key="Cred_Designation">التسمية</system:String>
+    <system:String x:Key="Cred_DesignationPlaceholder">اسم الخادم أو الوصف...</system:String>
+    <system:String x:Key="Cred_Username">اسم المستخدم</system:String>
+    <system:String x:Key="Cred_UsernamePlaceholder">مثال: admin</system:String>
+    <system:String x:Key="Cred_Password">كلمة المرور</system:String>
+    <system:String x:Key="Cred_PrivateKey">المفتاح الخاص SSH</system:String>
+    <system:String x:Key="Cred_PrivateKeyPlaceholder">اتركه فارغاً إذا كنت تستخدم كلمة مرور...</system:String>
+    <system:String x:Key="Cred_Protocols">البروتوكولات</system:String>
+    <system:String x:Key="Cred_SearchPlaceholder">البحث في بيانات الاعتماد...</system:String>
+    <system:String x:Key="Cred_AllProtocols">جميع البروتوكولات</system:String>
+    <system:String x:Key="Cred_ColName">الاسم</system:String>
+    <system:String x:Key="Cred_ColUsername">اسم المستخدم</system:String>
+    <system:String x:Key="Cred_ColPassword">كلمة المرور</system:String>
+    <system:String x:Key="Cred_ColProtocols">البروتوكولات</system:String>
+    <system:String x:Key="Cred_ColCreation">تاريخ الإنشاء</system:String>
+    <system:String x:Key="Cred_StatusLoaded">تم تحميل {0} من بيانات الاعتماد</system:String>
+    <system:String x:Key="Cred_SecureStorageActive">التخزين المشفر نشط</system:String>
+    <system:String x:Key="Cred_TogglePasswordsTooltip">إظهار/إخفاء جميع كلمات المرور</system:String>
+    <system:String x:Key="Cred_DeleteConfirm">هل أنت متأكد من حذف بيانات الاعتماد '{0}'؟</system:String>
+    <system:String x:Key="Cred_DeleteConfirmTitle">تأكيد الحذف</system:String>
+
+    <!-- Backup Window -->
+    <system:String x:Key="Backup_TitleExport">تصدير الإعدادات</system:String>
+    <system:String x:Key="Backup_TitleImport">استيراد الإعدادات</system:String>
+    <system:String x:Key="Backup_Subtitle">NexusTerm Backup eXchange (.ntbx)</system:String>
+    <system:String x:Key="Backup_FilePath">مسار الملف</system:String>
+    <system:String x:Key="Backup_MasterPassword">كلمة المرور الرئيسية</system:String>
+    <system:String x:Key="Backup_MasterPasswordHint">سيتم استخدام كلمة المرور هذه لتشفير الأرشيف بالكامل.</system:String>
+
+    <!-- Command Library -->
+    <system:String x:Key="CmdLib_Title">مكتبة الأوامر</system:String>
+    <system:String x:Key="CmdLib_Header">مكتبة الأوامر والنصوص الجاهزة</system:String>
+    <system:String x:Key="CmdLib_Search">البحث عن أمر أو كلمة مفتاحية...</system:String>
+    <system:String x:Key="CmdLib_Execute">تنفيذ</system:String>
+    <system:String x:Key="CmdLib_Copy">نسخ</system:String>
+    <system:String x:Key="CmdLib_Parameters">المعلمات المطلوبة</system:String>
+    <system:String x:Key="CmdLib_AddCommand">➕ إضافة أمر</system:String>
+    <system:String x:Key="CmdLib_PlaceholderSearch">البحث عن أمر...</system:String>
+    <system:String x:Key="CmdLib_EmptySelection">حدد أمراً من القائمة اليسرى أو انقر على 'إضافة'.</system:String>
+    <system:String x:Key="CmdLib_SystemLockDesc">هذا الأمر المدمج محمي للقراءة فقط. يمكنك نسخه لإنشاء نسختك المخصصة.</system:String>
+    <system:String x:Key="CmdLib_FieldTitle">عنوان الأمر</system:String>
+    <system:String x:Key="CmdLib_FieldCategory">الفئة</system:String>
+    <system:String x:Key="CmdLib_FieldCommandText">الأمر (BASH / SHELL)</system:String>
+    <system:String x:Key="CmdLib_FieldDescription">الوصف (اختياري)</system:String>
+    <system:String x:Key="CmdLib_DynamicParamsHint">💡 تلميح: حدد متغيرات ديناميكية باستخدام {{الاسم}} أو {{الاسم:القيمة_الافتراضية}}.</system:String>
+    <system:String x:Key="CmdLib_SaveCommand">💾 حفظ الأمر</system:String>
+    <system:String x:Key="CmdLib_MoveUp">تحريك لأعلى</system:String>
+    <system:String x:Key="CmdLib_MoveDown">تحريك لأسفل</system:String>
+    <system:String x:Key="Msg_CmdCopied">تم نسخ الأمر إلى الحافظة.</system:String>
+
+    <!-- Command Parameters Dialog -->
+    <system:String x:Key="CmdParam_Title">معلمات الأمر</system:String>
+    <system:String x:Key="CmdParam_Preview">معاينة الأمر</system:String>
+    <system:String x:Key="CmdParam_Execute">🚀 تنفيذ</system:String>
+
+    <!-- Command Palette -->
+    <system:String x:Key="Palette_SearchPlaceholder">ابحث عن جلسة، أداة أو أمر...</system:String>
+
+    <!-- Folder & Icon Dialogs -->
+    <system:String x:Key="Folder_NewTitle">مجلد جديد</system:String>
+    <system:String x:Key="Folder_NameLabel">اسم المجلد</system:String>
+    <system:String x:Key="Folder_IconLabel">الأيقونة :</system:String>
+    <system:String x:Key="Folder_ChooseIcon">اختيار الأيقونة...</system:String>
+    <system:String x:Key="IconPicker_Title">اختيار الأيقونة</system:String>
+    <system:String x:Key="IconPicker_SearchPlaceholder">البحث عن الأيقونات...</system:String>
+    <system:String x:Key="IconPicker_Import">📁 استيراد...</system:String>
+    <system:String x:Key="IconPicker_Rename">إعادة تسمية...</system:String>
+    <system:String x:Key="Prompt_Title">إدخال</system:String>
+
+    <!-- SFTP Browser & Editor -->
+    <system:String x:Key="Sftp_GoUp">للأعلى</system:String>
+    <system:String x:Key="Sftp_NewFile">ملف جديد</system:String>
+    <system:String x:Key="Sftp_NewFolder">مجلد جديد</system:String>
+    <system:String x:Key="Sftp_Upload">رفع ملفات</system:String>
+    <system:String x:Key="Sftp_Download">تحميل</system:String>
+    <system:String x:Key="Sftp_SearchPlaceholder">تصفية أو بحث...</system:String>
+    <system:String x:Key="Sftp_EntireMachine">كامل الخادم</system:String>
+    <system:String x:Key="Sftp_SearchBtn">بحث</system:String>
+    <system:String x:Key="Sftp_CancelBtn">إلغاء</system:String>
+    <system:String x:Key="Sftp_AutoFollowTerminal">🔗 تتبع الطرفية (cd)</system:String>
+    <system:String x:Key="Sftp_AutoFollowTooltip">تحديث مجلد SFTP تلقائياً عند تغيير المسار في الطرفية</system:String>
+    <system:String x:Key="Sftp_CdInTerminal">الانتقال إلى هذا المجلد في الطرفية</system:String>
+    <system:String x:Key="Sftp_ColName">الاسم</system:String>
+    <system:String x:Key="Sftp_ColSize">الحجم</system:String>
+    <system:String x:Key="Sftp_ColModified">تاريخ التعديل</system:String>
+    <system:String x:Key="Sftp_LoadingText">جاري البحث أو التحميل...</system:String>
+    <system:String x:Key="Sftp_QueueHeader">قائمة انتظار نقل الملفات</system:String>
+    <system:String x:Key="Sftp_ColFile">الملف</system:String>
+    <system:String x:Key="Sftp_ColDirection">الاتجاه</system:String>
+    <system:String x:Key="Sftp_ColProgress">التقدم</system:String>
+    <system:String x:Key="Sftp_ColSpeed">السرعة</system:String>
+    <system:String x:Key="Sftp_ColEta">الوقت المتبقي</system:String>
+    <system:String x:Key="Sftp_ColStatus">الحالة</system:String>
+    <system:String x:Key="Sftp_ColAction">إجراء</system:String>
+    <system:String x:Key="Sftp_CancelTransferTooltip">إلغاء عملية النقل هذه</system:String>
+    <system:String x:Key="Sftp_DirectionDownload">📥 تنزيل</system:String>
+    <system:String x:Key="Sftp_DirectionUpload">📤 رفع</system:String>
+    <system:String x:Key="Sftp_StatusCompleted">مكتمل</system:String>
+    <system:String x:Key="Sftp_StatusFailed">فشل</system:String>
+    <system:String x:Key="Sftp_StatusCanceled">ملغى</system:String>
+    <system:String x:Key="Sftp_StatusInProgress">قيد التنفيذ</system:String>
+    <system:String x:Key="Sftp_ClearCompleted">مسح التحويلات المكتملة</system:String>
+    <system:String x:Key="Sftp_PropertiesTitle">خصائص الملف/المجلد</system:String>
+    <system:String x:Key="Sftp_PropName">الاسم :</system:String>
+    <system:String x:Key="Sftp_PropType">النوع :</system:String>
+    <system:String x:Key="Sftp_PropPath">المسار :</system:String>
+    <system:String x:Key="Sftp_PropSize">الحجم :</system:String>
+    <system:String x:Key="Sftp_PropPermissions">الصلاحيات :</system:String>
+    <system:String x:Key="Sftp_PropOwner">المالك :</system:String>
+    <system:String x:Key="Sftp_PropModified">تاريخ التعديل :</system:String>
+    <system:String x:Key="Editor_MultiTabTitle">NexusTerm — محرر SFTP متعدد الألسنة</system:String>
+    <system:String x:Key="Editor_SaveRemote">حفظ</system:String>
+    <system:String x:Key="Editor_SaveRemoteTooltip">حفظ على الخادم (Ctrl+S)</system:String>
+    <system:String x:Key="Editor_SaveLocal">حفظ نسخة محلية</system:String>
+    <system:String x:Key="Editor_Reload">إعادة تحميل</system:String>
+    <system:String x:Key="Editor_Search">بحث</system:String>
+    <system:String x:Key="Editor_SearchTooltip">بحث (Ctrl+F)</system:String>
+    <system:String x:Key="Editor_Next">التالي</system:String>
+    <system:String x:Key="Editor_Previous">السابق</system:String>
+    <system:String x:Key="Editor_Loading">جاري تحميل الملف...</system:String>
+
+    <!-- Host Key Verification -->
+    <system:String x:Key="HostKey_NewTitle">التحقق من مفتاح خادم SSH</system:String>
+    <system:String x:Key="HostKey_NewPrompt">الخادم '{0}:{1}' غير معروف. هل تثق في هذا المضيف؟&#x0a;&#x0a;الخوارزمية: {2}&#x0a;البصمة: {3}&#x0a;&#x0a;إذا قبلت، فسيتم إنشاء الاتصال وحفظ المفتاح للاتصالات المستقبلية.</system:String>
+    <system:String x:Key="HostKey_ChangedTitle">تحذير: تم تغيير مفتاح المضيف (خطر أمني)</system:String>
+    <system:String x:Key="HostKey_ChangedPrompt">تحذير: اختراق أمني محتمل!&#x0a;&#x0a;لقد تغير مفتاح المضيف لـ '{0}:{1}'!&#x0a;&#x0a;البصمة القديمة: {2}&#x0a;البصمة الجديدة: {3}&#x0a;&#x0a;قد يحاول شخص ما اعتراض اتصالك (هجوم رجل في المنتصف). اقبل فقط إذا كنت متأكداً من تحديث مفتاح الخادم بواسطة المسؤول.</system:String>
+
+    <!-- System & Connection Messages / Notifications -->
+    <system:String x:Key="Msg_ConnectionTimeout">انتهت مهلة الانتظار (Timeout).</system:String>
+    <system:String x:Key="Msg_ConnectionFailed">فشل الاتصال : {0}</system:String>
+    <system:String x:Key="Msg_ConnectionSuccess">متصل بـ {0}</system:String>
+    <system:String x:Key="Msg_ConnectionEstablished">تم إنشاء الاتصال</system:String>
+    <system:String x:Key="Msg_ConnectionError">خطأ في الاتصال</system:String>
+    <system:String x:Key="Msg_ConnectionLost">انقطع الاتصال</system:String>
+    <system:String x:Key="Msg_SessionDisconnected">تم قطع الاتصال بالجلسة '{0}'.</system:String>
+    <system:String x:Key="Msg_SessionDisconnectedGeneral">تم قطع الاتصال بالجلسة.</system:String>
+    <system:String x:Key="Msg_TerminalError">خطأ في الطرفية.</system:String>
+    <system:String x:Key="Msg_ProcessExited">انتهت العملية برمز : {0}</system:String>
+    <system:String x:Key="Msg_ConnectionReset">تم قطع الاتصال بواسطة الخادم البعيد.</system:String>
+    <system:String x:Key="Msg_ConnectionClosedByServer">أغلق الخادم الاتصال بشكل غير متوقع.</system:String>
+    <system:String x:Key="Msg_ConnectionAborted">تم إحباط الاتصال بواسطة النظام المحلي.</system:String>
+    <system:String x:Key="Msg_AccessDenied">تم رفض الوصول. يرجى التحقق من بيانات الاعتماد والأذونات.</system:String>
+    <system:String x:Key="Msg_RdpDisconnected">تم إنهاء جلسة RDP.</system:String>
+    <system:String x:Key="Msg_SessionSaved">تم حفظ الجلسة "{0}".</system:String>
+    <system:String x:Key="Msg_SessionSaveFailed">خطأ أثناء الحفظ : {0}</system:String>
+    <system:String x:Key="Msg_SessionNotFound">الجلسة غير موجودة.</system:String>
+    <system:String x:Key="Msg_LocalTerminalFailed">فشل تشغيل الطرفية المحلية : {0}</system:String>
+    <system:String x:Key="Msg_PaletteError">خطأ في لوحة الأوامر : {0}</system:String>
+    <system:String x:Key="Msg_AuthFailed">فشل المصادقة. يرجى التحقق من بيانات الاعتماد الخاصة بك.</system:String>
+    <system:String x:Key="Msg_HostUnreachable">المضيف البعيد غير متاح. يرجى التحقق من العنوان وحالة الشبكة.</system:String>
+    <system:String x:Key="Msg_HostKeyRejected">تم رفض مفتاح مضيف SSH أو تم تغييره.</system:String>
+    <system:String x:Key="Msg_OperationCanceled">تم إلغاء العملية بواسطة المستخدم.</system:String>
+    <system:String x:Key="Msg_InvalidSettings">إعدادات غير صالحة : {0}</system:String>
+    <system:String x:Key="Msg_SelectCredentialRequired">يجب عليك اختيار بيانات اعتماد. لا يمكن أن تكون القيمة فارغة.</system:String>
+
+    <!-- Settings & Backup Messages -->
+    <system:String x:Key="Msg_ConfigExportSuccess">تم تصدير الإعدادات بنجاح!</system:String>
+    <system:String x:Key="Msg_ConfigExportFailed">خطأ أثناء التصدير : {0}</system:String>
+    <system:String x:Key="Msg_ConfigImportSuccess">تم استيراد الإعدادات! جاري إعادة التشغيل...</system:String>
+    <system:String x:Key="Msg_ConfigImportFailed">خطأ أثناء الاستيراد : {0}</system:String>
+    <system:String x:Key="Msg_SelectResetOption">يرجى تحديد خيار واحد على الأقل لإعادة التعيين.</system:String>
+    <system:String x:Key="Msg_ResetSuccess">تمت إعادة التعيين بنجاح. جاري إغلاق التطبيق...</system:String>
+    <system:String x:Key="Msg_ResetFailed">خطأ أثناء إعادة التعيين : {0}</system:String>
+    <system:String x:Key="Msg_ResetConfirm">هل أنت متأكد من رغبتك في إعادة تعيين العناصر المحددة؟&#x0a;&#x0a;سيتم إغلاق التطبيق لتطبيق هذه التغييرات.</system:String>
+    <system:String x:Key="Msg_ResetConfirmTitle">تأكيد إعادة التعيين</system:String>
+    <system:String x:Key="Msg_ImportOverwriteConfirm">سيؤدي الاستيراد إلى الكتابة فوق الإعدادات الحالية (الجلسات، بيانات الاعتماد، التفضيلات).&#x0a;&#x0a;هل ترغب في المتابعة؟</system:String>
+    <system:String x:Key="Msg_ConfirmCloseActiveSession">الجلسة '{0}' نشطة حالياً. هل تريد حقاً إغلاقها؟</system:String>
+    <system:String x:Key="Msg_ConfirmCloseTitle">تأكيد الإغلاق</system:String>
+    <system:String x:Key="Msg_DeleteFolderAndSessionsConfirm">حذف المجلد "{0}" وجلساته الـ {1}؟</system:String>
+    <system:String x:Key="Msg_DeleteEmptyFolderConfirm">حذف المجلد الفارغ "{0}"؟</system:String>
+    <system:String x:Key="Msg_DeleteSingleItemConfirm">حذف العنصر "{0}"؟&#x0a;&#x0a;لا يمكن التراجع عن هذا الإجراء.</system:String>
+    <system:String x:Key="Msg_DeleteMultipleItemsConfirm">حذف الـ {0} عناصر المحددة؟&#x0a;&#x0a;لا يمكن التراجع عن هذا الإجراء.</system:String>
+
+    <!-- Command Library Messages -->
+    <system:String x:Key="Msg_CmdTitleRequired">عنوان الأمر مطلوب.</system:String>
+    <system:String x:Key="Msg_CmdTextRequired">نص الأمر مطلوب.</system:String>
+    <system:String x:Key="Msg_CmdAdded">تمت إضافة الأمر المخصص بنجاح.</system:String>
+    <system:String x:Key="Msg_CmdUpdated">تم تحديث الأمر.</system:String>
+    <system:String x:Key="Msg_CmdDeleted">تم حذف الأمر.</system:String>
+
+    <system:String x:Key="Settings_TabLogs">السجلات</system:String>
+    <system:String x:Key="Settings_LogsHeader">الاحتفاظ بالسجلات وحدود الحجم</system:String>
+    <system:String x:Key="Settings_LogRetentionDays">مدة الاحتفاظ (بالأيام)</system:String>
+    <system:String x:Key="Settings_LogRetentionDaysDesc">يحذف تلقائيًا ملفات التدقيق والأعطال الأقدم من هذا الحد (1 إلى 3650 يومًا).</system:String>
+    <system:String x:Key="Settings_AuditMaxFileSize">الحد الأقصى لحجم ملف التدقيق (ميجابايت)</system:String>
+    <system:String x:Key="Settings_AuditMaxFileSizeDesc">ينشئ ملفًا جديدًا (_1، _2...) عند تجاوز الحد في نفس اليوم (1 إلى 1024 ميجابايت).</system:String>
+    <system:String x:Key="Settings_AuditMaxTotalSize">الحد الأقصى الإجمالي لمجلد Logs (ميجابايت)</system:String>
+    <system:String x:Key="Settings_AuditMaxTotalSizeDesc">يحذف أقدم سجلات التدقيق عند تجاوز المجلد لهذا الحد (5 إلى 10240 ميجابايت).</system:String>
+    <system:String x:Key="Settings_CrashMaxTotalSize">الحد الأقصى الإجمالي لمجلد Crashes (ميجابايت)</system:String>
+    <system:String x:Key="Settings_CrashMaxTotalSizeDesc">يحذف أقدم تقارير الأعطال عند تجاوز المجلد لهذا الحد (5 إلى 10240 ميجابايت).</system:String>
+    <system:String x:Key="About_CheckUpdates">التحقق من التحديثات</system:String>
+    <system:String x:Key="About_InstallUpdate">تثبيت التحديث</system:String>
+    <system:String x:Key="About_HeaderTitle">حول</system:String>
+</ResourceDictionary>

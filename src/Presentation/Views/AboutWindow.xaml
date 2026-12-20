@@ -1,0 +1,98 @@
+<Window x:Class="NexusTerm.Presentation.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource About_Title}" Width="420" SizeToContent="Height" MinHeight="290"
+        Icon="/Resources/Icons/icon.png"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Border Background="{DynamicResource DialogBackgroundBrush}"
+            CornerRadius="16"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            Margin="8">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.5" />
+        </Border.Effect>
+
+        <Grid Margin="20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />  <!-- Custom Title Bar -->
+                <RowDefinition Height="*" />     <!-- Content -->
+                <RowDefinition Height="Auto" />  <!-- Buttons -->
+            </Grid.RowDefinitions>
+
+            <!-- ═══════════ Title Bar (Draggable) ═══════════ -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,16" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <TextBlock Text="✕" DockPanel.Dock="Right"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="16" Cursor="Hand"
+                           VerticalAlignment="Top"
+                           MouseLeftButtonDown="CloseButton_Click" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{DynamicResource About_HeaderTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Content -->
+            <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                
+                <!-- Logo Image -->
+                <Image Grid.Column="0" Source="/Resources/Icons/icon.png" Width="64" Height="64" VerticalAlignment="Top" Margin="8,0,20,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                
+                <!-- App Details -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                    <TextBlock Text="{DynamicResource About_AppName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{DynamicResource About_Version}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,8" />
+                    
+                    <TextBlock Text="{DynamicResource About_Description}" 
+                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" 
+                               TextWrapping="Wrap" Margin="0,0,0,12" LineHeight="18" />
+                               
+                    <TextBlock Text="{DynamicResource About_Copyright}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" />
+                    <TextBlock Text="{DynamicResource About_License}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Action Buttons + Themed Update Panel -->
+            <StackPanel Grid.Row="2" Margin="0,4,0,0">
+                <Border x:Name="UpdateStatusPanel"
+                        Visibility="Collapsed"
+                        Background="{DynamicResource TertiaryBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="8"
+                        Padding="12,10" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock x:Name="UpdateStatusText"
+                                   FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource PrimaryTextBrush}" />
+                        <ProgressBar x:Name="UpdateProgressBar"
+                                     Height="8" Minimum="0" Maximum="100" Value="0"
+                                     Margin="0,8,0,4" Visibility="Collapsed"
+                                     Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock x:Name="UpdateProgressLabel"
+                                   FontSize="11" HorizontalAlignment="Right"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="InstallUpdateButton" Content="{DynamicResource About_InstallUpdate}" Click="InstallUpdateButton_Click"
+                            Visibility="Collapsed" Style="{DynamicResource PrimaryButtonStyle}" Padding="14,6" Margin="0,0,8,0" />
+                    <Button x:Name="CheckUpdateButton" Content="{DynamicResource About_CheckUpdates}" Click="CheckUpdateButton_Click"
+                            Style="{DynamicResource GhostButtonStyle}" Padding="14,6" Margin="0,0,8,0" />
+                    <Button Content="{DynamicResource Common_Close}" Click="btnOk_Click" IsDefault="True"
+                            Style="{DynamicResource PrimaryButtonStyle}" Padding="20,6" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

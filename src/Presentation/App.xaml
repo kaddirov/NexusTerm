@@ -1,0 +1,29 @@
+<Application x:Class="NexusTerm.Presentation.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:NexusTerm.Presentation.Converters">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Merge theme & localization dictionaries -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Localization/Strings.fr.xaml" />
+                <ResourceDictionary Source="Themes/IconLibrary.xaml" />
+                <ResourceDictionary Source="Themes/Typography.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Global Converters -->
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+            <converters:IconKeyToPathConverter x:Key="IconKeyToPathConverter" />
+            <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+            <converters:InvertBoolConverter x:Key="InvertBoolConverter" />
+            <converters:InverseNullToVisibilityConverter x:Key="InverseNullToVisibilityConverter" />
+            <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+            <converters:DepthToMarginConverter x:Key="DepthToMarginConverter" />
+            <converters:DepthToIndentsConverter x:Key="DepthToIndentsConverter" />
+            <converters:IconKeyToImageSourceConverter x:Key="IconKeyToImageSourceConverter" />
+            <converters:PercentageToWidthConverter x:Key="PercentageToWidthConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

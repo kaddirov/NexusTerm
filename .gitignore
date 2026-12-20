@@ -1,0 +1,87 @@
+# NexusTerm .gitignore
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# User-specific files
+*.suo
+*.user
+*.sln.docstates
+*.userprefs
+
+# Build outputs
+*.dll
+*.exe
+*.pdb
+*.xml
+!docs/**/*.xml
+
+# Rider
+.idea/
+*.sln.iml
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# NexusTerm specific
+# Credential storage (NEVER commit)
+/data/credentials/
+*.cred
+
+# Audit logs (contain sensitive connection history)
+/data/logs/
+*.log
+
+# Embedded binaries
+/dist/kitty/
+/dist/kscp/
+
+# Documentation build
+/docs/_site/
+/docs/.cache/
+
+# Local Dev Scratch Files
+/scratch/
+dev-tools/
+*.log
+*.txt
+*.mobaconf
+publish_*/
+publish/
+

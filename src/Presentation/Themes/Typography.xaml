@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit">
+
+    <!-- 
+        Modern Typography System 
+        Prioritizes Segoe UI Variable (Windows 11) then falls back to Segoe UI.
+    -->
+    <FontFamily x:Key="MainFontFamily">Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, Arial, sans-serif</FontFamily>
+    <FontFamily x:Key="MonospaceFontFamily">Cascadia Code, Consolas, Courier New, monospace</FontFamily>
+
+    <!-- 
+        TextEditor (AvalonEdit) Style
+    -->
+    <Style x:Key="ThemeTextEditorStyle" TargetType="{x:Type avalonEdit:TextEditor}">
+        <Setter Property="FontFamily" Value="{DynamicResource MonospaceFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+        <Setter Property="LineNumbersForeground" Value="{DynamicResource MutedTextBrush}" />
+    </Style>
+
+    <!-- 
+        Default Text Options for Crisp Rendering
+    -->
+    <Style x:Key="ModernBaseStyle" TargetType="Control">
+        <Setter Property="FontFamily" Value="{StaticResource MainFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+    </Style>
+
+    <!-- Global Styles (Automatic Application) -->
+    <Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource MainFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+    </Style>
+
+    <Style TargetType="Control" BasedOn="{StaticResource ModernBaseStyle}" />
+    
+    <Style TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource MainFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style TargetType="TextBox" BasedOn="{StaticResource ModernBaseStyle}" />
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource ModernBaseStyle}" />
+    <Style TargetType="ComboBox" BasedOn="{StaticResource ModernBaseStyle}" />
+    <Style TargetType="Button" BasedOn="{StaticResource ModernBaseStyle}" />
+
+</ResourceDictionary>

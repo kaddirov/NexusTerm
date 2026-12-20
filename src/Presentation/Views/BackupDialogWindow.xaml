@@ -1,0 +1,80 @@
+<Window x:Class="NexusTerm.Presentation.Views.BackupDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="{Binding Title}" SizeToContent="Height" MinHeight="250" Width="500"
+        Icon="/Resources/Icons/icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True">
+
+    <Border Background="{DynamicResource DialogBackgroundBrush}"
+            CornerRadius="16"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            Margin="8">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.5" />
+        </Border.Effect>
+
+        <Grid Margin="28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /> <!-- Title Bar -->
+                <RowDefinition Height="*" />    <!-- Form -->
+                <RowDefinition Height="Auto" /> <!-- Buttons -->
+            </Grid.RowDefinitions>
+
+            <!-- ═══════════ Title Bar (Draggable) ═══════════ -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,24" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <TextBlock Text="✕" DockPanel.Dock="Right"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="16" Cursor="Hand"
+                           VerticalAlignment="Top"
+                           MouseLeftButtonDown="CloseButton_Click" />
+                <StackPanel Orientation="Horizontal">
+                    <!-- Archive Icon -->
+                    <Path Data="M2,6 H22 V8 H2 Z M4,8 H20 V20 A2,2 0 0 1 18,22 H6 A2,2 0 0 1 4,20 Z M9,11 H15 V14 H9 Z"
+                          Fill="{DynamicResource AccentBrush}"
+                          Width="24" Height="24"
+                          Margin="0,0,12,0"
+                          Stretch="Uniform" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}"
+                                   Style="{DynamicResource HeadingStyle}"
+                                   FontSize="18" />
+                        <TextBlock Text="{DynamicResource Backup_Subtitle}"
+                                   Style="{DynamicResource SubheadingStyle}"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Form -->
+            <StackPanel Grid.Row="1">
+                <TextBlock Text="{DynamicResource Backup_FilePath}" Style="{DynamicResource FormLabelStyle}" />
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Style="{DynamicResource DarkTextBoxStyle}" Text="{Binding FilePath}" IsReadOnly="True" />
+                    <Button Grid.Column="1" Content="..." Command="{Binding BrowseCommand}" Margin="8,0,0,0" Width="40" Style="{DynamicResource SecondaryButtonStyle}" />
+                </Grid>
+
+                <TextBlock Text="{DynamicResource Backup_MasterPassword}" Style="{DynamicResource FormLabelStyle}" />
+                <PasswordBox x:Name="MasterPassBox" Style="{DynamicResource DarkPasswordBoxStyle}" PasswordChanged="MasterPassBox_PasswordChanged" />
+                <TextBlock Text="{DynamicResource Backup_MasterPasswordHint}" FontSize="10" FontStyle="Italic" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- Actions -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,12,0" />
+                <Button Content="{Binding ActionLabel}" Command="{Binding ConfirmCommand}" Style="{DynamicResource PrimaryButtonStyle}" Width="100" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

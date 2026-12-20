@@ -1,0 +1,290 @@
+<UserControl x:Class="NexusTerm.Presentation.Views.SftpBrowserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:NexusTerm.Presentation.Views"
+             xmlns:vm="clr-namespace:NexusTerm.Presentation.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="300"
+             d:DataContext="{d:DesignInstance Type=vm:SftpBrowserViewModel, IsDesignTimeCreatable=False}">
+    <Grid Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{DynamicResource TertiaryBackgroundBrush}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}">
+            <StackPanel Margin="4">
+                <!-- Line 1: Buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button Command="{Binding GoUpCommand}" Content="⮝" FontSize="13" Width="28" Height="28" Padding="2" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_GoUp}"/>
+                    <Button Command="{Binding RefreshCommand}" Content="🔄" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Common_Refresh}"/>
+                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="4,4" />
+                    <Button Command="{Binding CreateFileCommand}" Content="📄+" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFile}"/>
+                    <Button Command="{Binding CreateDirectoryCommand}" Content="📁+" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFolder}"/>
+                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="4,4" />
+                    <Button Command="{Binding UploadCommand}" Content="📤" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_Upload}"/>
+                    <Button Command="{Binding DownloadCommand}" Content="📥" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_Download}"/>
+                </StackPanel>
+ 
+                <!-- Line 2: Path bar -->
+                <TextBox Style="{DynamicResource DarkTextBoxStyle}"
+                          Text="{Binding CurrentDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                          VerticalAlignment="Center" Margin="0,4,0,0" Padding="12,0" IsReadOnly="True" />
+
+                <!-- Line 3: Search / Filter bar & Options -->
+                <StackPanel Margin="0,4,0,0">
+                    <!-- Search Textbox -->
+                    <Grid>
+                        <TextBox Style="{DynamicResource DarkTextBoxStyle}"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                                 VerticalAlignment="Center" Padding="12,0,28,0" Tag="{DynamicResource Sftp_SearchPlaceholder}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="🔍" FontSize="12"
+                                   Foreground="{DynamicResource MutedTextBrush}" 
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0" IsHitTestVisible="False" />
+                    </Grid>
+
+                    <!-- Search Global Scope Option -->
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <CheckBox Grid.Column="0" Content="{DynamicResource Sftp_EntireMachine}" 
+                                  IsChecked="{Binding IsEntireMachineSearch, Mode=TwoWay}"
+                                  VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding IsEntireMachineSearch, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Button Height="24" Padding="8,0" Content="{DynamicResource Sftp_SearchBtn}"
+                                    Command="{Binding SearchCommand}" Style="{DynamicResource ButtonStyle}"
+                                    Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                            <Button Height="24" Padding="8,0" Content="{DynamicResource Sftp_CancelBtn}"
+                                    Command="{Binding CancelCommand}" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource DangerBrush}"
+                                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Auto-Follow Terminal CheckBox -->
+                    <CheckBox Content="{DynamicResource Sftp_AutoFollowTerminal}"
+                              IsChecked="{Binding AutoFollowTerminal, Mode=TwoWay}"
+                              Margin="0,4,0,2"
+                              VerticalAlignment="Center"
+                              ToolTip="{DynamicResource Sftp_AutoFollowTooltip}"
+                              Foreground="{DynamicResource PrimaryTextBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Loading / Errors -->
+        <Grid Grid.Row="1">
+            <ProgressBar Height="3" IsIndeterminate="True" Background="Transparent" BorderThickness="0"
+                         Foreground="{DynamicResource AccentBrush}"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"
+                         VerticalAlignment="Top" Panel.ZIndex="10" />
+            <ListView x:Name="FilesListView" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}"
+                      Background="Transparent" BorderThickness="0"
+                      Foreground="{DynamicResource PrimaryTextBrush}"
+                      AllowDrop="True" DragOver="OnListViewDragOver" Drop="OnListViewDrop"
+                      PreviewMouseLeftButtonDown="OnListViewPreviewMouseLeftButtonDown"
+                      MouseMove="OnListViewMouseMove"
+                      IsTextSearchEnabled="True" TextSearch.TextPath="Name">
+                <ListView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{DynamicResource Sftp_CdInTerminal}" Command="{Binding ChangeTerminalDirectoryCommand}" CommandParameter="{Binding SelectedFile}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="💻" FontSize="13" Foreground="{DynamicResource AccentBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource Sftp_Download}" Command="{Binding DownloadCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="📥" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource Sftp_NewFile}" Command="{Binding CreateFileCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="📄+" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Sftp_NewFolder}" Command="{Binding CreateDirectoryCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="📁+" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Common_Edit}" Command="{Binding EditFileCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="✏️" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource IconPicker_Rename}" Command="{Binding RenameCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="🏷️" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource Common_Delete}" Command="{Binding DeleteCommand}" Foreground="{DynamicResource DangerBrush}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="🗑️" FontSize="13" Foreground="{DynamicResource DangerBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource Common_Refresh}" Command="{Binding RefreshCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="🔄" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource Sftp_PropertiesTitle}" Command="{Binding ShowPropertiesCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock Text="ℹ️" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </ContextMenu>
+                </ListView.ContextMenu>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                        <EventSetter Event="MouseDoubleClick" Handler="OnListViewItemDoubleClick" />
+                        <Setter Property="ToolTip" Value="{Binding FullPath}" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{DynamicResource Sftp_ColName}" Width="150">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <Setter Property="Source" Value="{StaticResource Icon_File}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+                                                            <Setter Property="Source" Value="{StaticResource Icon_Folder}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Image.Style>
+                                        </Image>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                         <GridViewColumn Header="{DynamicResource Sftp_ColSize}" Width="80" DisplayMemberBinding="{Binding Length}" />
+                          <GridViewColumn Header="{DynamicResource Sftp_ColModified}" Width="120" DisplayMemberBinding="{Binding LastWriteTime, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <Border Background="{DynamicResource LoadingOverlayBrush}" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource Sftp_LoadingText}" Foreground="White" FontSize="12" Margin="0,0,0,10" HorizontalAlignment="Center" />
+                    <ProgressBar Width="140" Height="4" IsIndeterminate="True" Background="{DynamicResource TertiaryBackgroundBrush}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0" />
+                </StackPanel>
+            </Border>
+            
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" 
+                       Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+
+        <!-- Transfer Queue Pane -->
+        <Expander Grid.Row="2" Header="{DynamicResource Sftp_QueueHeader}" IsExpanded="False" Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Foreground="{DynamicResource PrimaryTextBrush}">
+            <Grid Height="150" Background="{DynamicResource SecondaryBackgroundBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ListView ItemsSource="{Binding ActiveTransfers}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColFile}" Width="110" DisplayMemberBinding="{Binding FileName}"/>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColDirection}" Width="65">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock TextAlignment="Center" FontSize="11" Foreground="{DynamicResource MutedTextBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{DynamicResource Sftp_DirectionDownload}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUpload}" Value="True">
+                                                            <Setter Property="Text" Value="{DynamicResource Sftp_DirectionUpload}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColProgress}" Width="85">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid ToolTip="{Binding ProgressSummary}">
+                                            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Minimum="0" Maximum="100" Height="10" Width="75" Background="{DynamicResource TertiaryBackgroundBrush}" Foreground="{DynamicResource PrimaryBrush}" BorderThickness="0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColSpeed}" Width="65" DisplayMemberBinding="{Binding SpeedText}"/>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColEta}" Width="50" DisplayMemberBinding="{Binding EtaText}"/>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColStatus}" Width="65">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Status}" ToolTip="{Binding ErrorMessage}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Terminé">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Échoué">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Annulé">
+                                                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="En cours">
+                                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="{DynamicResource Sftp_ColAction}" Width="45">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="✕" 
+                                                Command="{Binding CancelCommand}"
+                                                Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                Style="{DynamicResource GhostButtonStyle}"
+                                                Foreground="{DynamicResource DangerBrush}"
+                                                FontWeight="Bold"
+                                                FontSize="11"
+                                                Width="22" Height="18"
+                                                Padding="0"
+                                                ToolTip="{DynamicResource Sftp_CancelTransferTooltip}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+                <Button Grid.Row="1" Content="{DynamicResource Sftp_ClearCompleted}" Command="{Binding ClearCompletedTransfersCommand}" Style="{DynamicResource ButtonStyle}" Margin="4" Padding="8,4" HorizontalAlignment="Right"/>
+            </Grid>
+        </Expander>
+    </Grid>
+</UserControl>

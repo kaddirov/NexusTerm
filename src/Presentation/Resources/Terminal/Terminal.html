@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>NexusTerm Terminal</title>
+    <link rel="stylesheet" href="xterm.css" />
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0d1117;
+            overflow: hidden;
+        }
+
+        #root {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #terminal-container {
+            flex: 1;
+            width: 100%;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .xterm .xterm-viewport {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            background-color: transparent !important;
+        }
+
+        /* ── Search Bar ───────────────────────────────────── */
+        #search-bar {
+            display: none;
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            z-index: 9999;
+            background: #1e1e2e;
+            border: 1px solid #44475a;
+            border-radius: 6px;
+            padding: 6px 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            align-items: center;
+            gap: 6px;
+            animation: fadeIn 0.15s ease;
+        }
+
+        #search-bar.visible {
+            display: flex;
+        }
+
+        #search-input {
+            background: #12121e;
+            color: #cdd6f4;
+            border: 1px solid #44475a;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            width: 200px;
+            outline: none;
+            caret-color: #89b4fa;
+        }
+
+        #search-input:focus {
+            border-color: #89b4fa;
+            box-shadow: 0 0 0 2px rgba(137, 180, 250, 0.2);
+        }
+
+        #search-count {
+            color: #6c7086;
+            font-size: 11px;
+            font-family: 'Consolas', monospace;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .search-btn {
+            background: transparent;
+            border: none;
+            color: #a6adc8;
+            cursor: pointer;
+            font-size: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .search-btn:hover {
+            background: #313244;
+            color: #cdd6f4;
+        }
+
+        .search-btn.close-btn {
+            color: #f38ba8;
+        }
+
+        .search-btn.close-btn:hover {
+            background: rgba(243, 139, 168, 0.15);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <script src="xterm.js"></script>
+    <script src="xterm-addon-fit.js"></script>
+    <script src="xterm-addon-search.js"></script>
+</head>
+
+<body>
+    <div id="root">
+        <div id="terminal-container"></div>
+
+        <div id="search-bar">
+            <input id="search-input" type="text" placeholder="Rechercher dans l'historique..." autocomplete="off"
+                spellcheck="false" />
+            <span id="search-count"></span>
+            <button class="search-btn" id="btn-prev" title="Précédent (Shift+Enter)">&#x25B2;</button>
+            <button class="search-btn" id="btn-next" title="Suivant (Enter)">&#x25BC;</button>
+            <button class="search-btn close-btn" id="btn-close" title="Fermer (Échap)">&#x2715;</button>
+        </div>
+    </div>
+
+    <script>
+        var term;
+        var fitAddon;
+        var searchAddon;
+        var searchVisible = false;
+
+        function initTerminal(fontFamily, fontSize, bgColor, fgColor, scrollback, ansiColors) {
+            var bg = bgColor || '#0d1117';
+            var fg = fgColor || '#c9d1d9';
+            var themeObj = {
+                background: bg,
+                foreground: fg,
+                cursor: '#58a6ff',
+                selectionBackground: '#264f78'
+            };
+            if (ansiColors) {
+                if (ansiColors.green) { themeObj.green = ansiColors.green; themeObj.brightGreen = ansiColors.green; }
+                if (ansiColors.blue) { themeObj.blue = ansiColors.blue; themeObj.brightBlue = ansiColors.blue; }
+                if (ansiColors.red) { themeObj.red = ansiColors.red; themeObj.brightRed = ansiColors.red; }
+                if (ansiColors.yellow) { themeObj.yellow = ansiColors.yellow; themeObj.brightYellow = ansiColors.yellow; }
+                if (ansiColors.cyan) { themeObj.cyan = ansiColors.cyan; themeObj.brightCyan = ansiColors.cyan; }
+                if (ansiColors.magenta) { themeObj.magenta = ansiColors.magenta; themeObj.brightMagenta = ansiColors.magenta; }
+            }
+
+            document.body.style.backgroundColor = bg;
+            var container = document.getElementById('terminal-container');
+            if (container) {
+                container.style.backgroundColor = bg;
+            }
+
+            term = new Terminal({
+                fontFamily: fontFamily || 'Consolas, monospace',
+                fontSize: fontSize || 14,
+                cursorBlink: true,
+                cursorStyle: 'block',
+                scrollback: scrollback || 20000,
+                convertEol: true,
+                theme: themeObj,
+                allowTransparency: true
+            });
+
+            fitAddon = new FitAddon.FitAddon();
+            term.loadAddon(fitAddon);
+
+            searchAddon = new SearchAddon.SearchAddon();
+            term.loadAddon(searchAddon);
+
+            term.open(document.getElementById('terminal-container'));
+            fitAddon.fit();
+            term.focus();
+
+            document.getElementById('terminal-container').addEventListener('click', () => {
+                if (term && !searchVisible) {
+                    term.focus();
+                }
+            });
+
+            // Send initial size to host so the server PTY matches the client viewport dimensions
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage({
+                    type: 'resize', cols: term.cols, rows: term.rows
+                });
+            }
+
+            function notifyActivePrompt() {
+                if (!term || !window.chrome || !window.chrome.webview) return;
+                var buffer = term.buffer.active;
+                var text = '';
+                var cursorY = buffer.cursorY + buffer.baseY;
+                var line = buffer.getLine(cursorY);
+                if (line) {
+                    text = line.translateToString(true).trim();
+                }
+                if (!text) {
+                    for (var y = buffer.length - 1; y >= 0; y--) {
+                        var l = buffer.getLine(y);
+                        if (l) {
+                            var str = l.translateToString(true).trim();
+                            if (str.length > 0) {
+                                text = str;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (text && text.length > 0) {
+                    window.chrome.webview.postMessage({ type: 'prompt', payload: text });
+                }
+            }
+
+            window.notifyActivePrompt = notifyActivePrompt;
+
+            term.onData(data => {
+                if (window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage({ type: 'data', payload: data });
+                }
+                setTimeout(notifyActivePrompt, 150);
+            });
+
+            // Register OSC 7 / Title handlers for directory tracking
+            term.onTitleChange(title => {
+                if (window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage({ type: 'title', payload: title });
+                }
+                notifyActivePrompt();
+            });
+
+            if (term.parser && term.parser.registerOscHandler) {
+                term.parser.registerOscHandler(7, data => {
+                    if (window.chrome && window.chrome.webview) {
+                        window.chrome.webview.postMessage({ type: 'cwd', payload: data });
+                    }
+                    return true;
+                });
+            }
+
+            // Auto-copy selection on mouseup/keyup (user gesture safe)
+            function copyActiveSelection() {
+                if (term && term.hasSelection()) {
+                    const selection = term.getSelection();
+                    if (selection && selection.length > 0) {
+                        navigator.clipboard.writeText(selection).catch(() => {
+                            document.execCommand('copy');
+                        });
+                    }
+                }
+            }
+
+            var container = document.getElementById('terminal-container');
+            
+            term.onSelectionChange(() => {
+                setTimeout(copyActiveSelection, 50);
+            });
+
+            term.attachCustomKeyEventHandler(e => {
+                if (e.type === 'keydown') {
+                    if (e.ctrlKey) {
+                        const key = e.key.toLowerCase();
+                        if (key === 'f') {
+                            toggleSearch(true);
+                            return false;
+                        }
+                        if (key === 'c') {
+                            if (term.hasSelection()) {
+                                document.execCommand('copy');
+                                return false;
+                            }
+                        }
+                        if (key === 'v') {
+                            return false; // Let browser trigger standard paste event
+                        }
+                    }
+                    if (e.shiftKey && e.key === 'Insert') {
+                        return false; // Let browser trigger standard paste event
+                    }
+                }
+                return true;
+            });
+
+            // Prevent bracketed paste mode from adding ^[[200~ ... ~ around pasted text
+            // by intercepting all paste events in the capturing phase and sending raw text
+            document.addEventListener('paste', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const text = (e.clipboardData || window.clipboardData).getData('text');
+                if (text && window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage({ type: 'data', payload: text });
+                }
+            }, true);
+
+            window.addEventListener('resize', () => {
+                fitAddon.fit();
+                if (window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage({
+                        type: 'resize', cols: term.cols, rows: term.rows
+                    });
+                }
+            });
+
+            // Wire up search bar UI
+            var input = document.getElementById('search-input');
+            var btnPrev = document.getElementById('btn-prev');
+            var btnNext = document.getElementById('btn-next');
+            var btnClose = document.getElementById('btn-close');
+
+            var searchDebounceTimer = null;
+            input.addEventListener('input', function () {
+                // Live search: debounced to avoid scanning up to 20k lines on every keystroke
+                if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+                searchDebounceTimer = setTimeout(function () {
+                    doSearch(false, true);
+                }, 150);
+            });
+
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    toggleSearch(false);
+                } else if (e.key === 'Enter') {
+                    if (e.shiftKey) {
+                        doSearch(false, false);
+                    } else {
+                        doSearch(true, false);
+                    }
+                    e.preventDefault();
+                }
+            });
+
+            btnNext.addEventListener('click', function () { doSearch(true, false); });
+            btnPrev.addEventListener('click', function () { doSearch(false, false); });
+            btnClose.addEventListener('click', function () { toggleSearch(false); });
+
+            // Middle-click to paste
+            var container = document.getElementById('terminal-container');
+            container.addEventListener('mousedown', function (e) {
+                if (e.button === 1) { // Middle click
+                    e.preventDefault(); // Prevent scroll cursor from showing
+                }
+            });
+            container.addEventListener('auxclick', function (e) {
+                if (e.button === 1) { // Middle click
+                    e.preventDefault();
+                    navigator.clipboard.readText().then(text => {
+                        if (text && window.chrome && window.chrome.webview) {
+                            window.chrome.webview.postMessage({ type: 'data', payload: text });
+                        }
+                    }).catch(err => {
+                        console.error('Failed to read clipboard:', err);
+                    });
+                }
+            });
+        }
+
+        function toggleSearch(show) {
+            var bar = document.getElementById('search-bar');
+            var input = document.getElementById('search-input');
+            searchVisible = show;
+            if (show) {
+                bar.classList.add('visible');
+                input.focus();
+                input.select();
+                doSearch(false, true);
+            } else {
+                bar.classList.remove('visible');
+                document.getElementById('search-count').textContent = '';
+                if (term) {
+                    term.clearSelection();
+                    term.focus();
+                }
+            }
+        }
+
+        // Custom robust search state
+        var lastSearchTerm = '';
+        var searchResults = [];
+        var currentResultIndex = -1;
+
+        function doSearch(next, fromBottom) {
+            var input = document.getElementById('search-input');
+            var countEl = document.getElementById('search-count');
+            var text = input.value;
+
+            if (!term || !text) {
+                countEl.textContent = '';
+                term.clearSelection();
+                lastSearchTerm = '';
+                searchResults = [];
+                currentResultIndex = -1;
+                return;
+            }
+
+            var textLower = text.toLowerCase();
+
+            // Re-scan buffer if search term changed or we're starting a new search
+            if (fromBottom || textLower !== lastSearchTerm) {
+                lastSearchTerm = textLower;
+                searchResults = [];
+                currentResultIndex = -1;
+                term.clearSelection();
+
+                var buffer = term.buffer.active;
+                var len = buffer.length;
+
+                // Scan entire buffer line by line
+                for (var y = 0; y < len; y++) {
+                    var line = buffer.getLine(y);
+                    if (!line) continue;
+
+                    var lineText = line.translateToString(true).toLowerCase();
+                    var searchIndex = 0;
+
+                    while ((searchIndex = lineText.indexOf(textLower, searchIndex)) !== -1) {
+                        searchResults.push({
+                            col: searchIndex,
+                            row: y,
+                            length: text.length
+                        });
+                        searchIndex += text.length;
+                    }
+                }
+            }
+
+            if (searchResults.length === 0) {
+                countEl.style.color = '#f38ba8';
+                countEl.textContent = 'Aucun';
+                return;
+            }
+
+            // Determine next index
+            if (fromBottom) {
+                // Start from the very last result
+                currentResultIndex = searchResults.length - 1;
+            } else if (next) {
+                currentResultIndex++;
+                if (currentResultIndex >= searchResults.length) currentResultIndex = 0;
+            } else {
+                currentResultIndex--;
+                if (currentResultIndex < 0) currentResultIndex = searchResults.length - 1;
+            }
+
+            var result = searchResults[currentResultIndex];
+
+            // Select and highlight the result
+            term.select(result.col, result.row, result.length);
+
+            // Scroll to the result, centering it in the viewport
+            var viewportY = term.buffer.active.viewportY;
+            var rows = term.rows;
+
+            if (result.row < viewportY || result.row >= viewportY + rows) {
+                var targetLine = result.row - Math.floor(rows / 2);
+                term.scrollToLine(Math.max(0, targetLine));
+            }
+
+            countEl.style.color = '#a6e3a1';
+            countEl.textContent = (currentResultIndex + 1) + '/' + searchResults.length;
+        }
+
+        function resizeTerminal() {
+            if (fitAddon && term) {
+                fitAddon.fit();
+            }
+        }
+
+        function clearTerminal() {
+            if (term) term.clear();
+        }
+
+        function showSearch() {
+            toggleSearch(true);
+        }
+
+        function getTerminalText() {
+            if (!term) return "";
+            var buffer = term.buffer.active;
+            var len = buffer.length;
+            var lines = [];
+            for (var y = 0; y < len; y++) {
+                var line = buffer.getLine(y);
+                if (line) {
+                    lines.push(line.translateToString(true));
+                }
+            }
+            while (lines.length > 0 && lines[lines.length - 1].trim() === "") {
+                lines.pop();
+            }
+            return lines.join("\n");
+        }
+
+        function getActiveLine() {
+            if (!term) return "";
+            var buffer = term.buffer.active;
+            var cursorY = buffer.cursorY + buffer.baseY;
+            var line = buffer.getLine(cursorY);
+            if (!line) {
+                // Fallback to last non-empty line
+                for (var y = buffer.length - 1; y >= 0; y--) {
+                    var l = buffer.getLine(y);
+                    if (l && l.translateToString(true).trim().length > 0) {
+                        return l.translateToString(true);
+                    }
+                }
+                return "";
+            }
+            return line.translateToString(true);
+        }
+
+        var promptDebounceTimer = null;
+        function debouncedNotifyActivePrompt() {
+            if (promptDebounceTimer) clearTimeout(promptDebounceTimer);
+            promptDebounceTimer = setTimeout(notifyActivePrompt, 500);
+        }
+
+        if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.addEventListener('message', arg => {
+                if (term && typeof arg.data === 'string') {
+                    term.write(arg.data, () => {
+                        debouncedNotifyActivePrompt();
+                    });
+                }
+            });
+        }
+
+        function updateTerminalSettings(fontFamily, fontSize, bgColor, fgColor, scrollback, ansiColors) {
+            if (!term) return;
+            if (fontFamily) {
+                term.options.fontFamily = fontFamily;
+            }
+            if (fontSize) {
+                term.options.fontSize = fontSize;
+            }
+            if (scrollback) {
+                term.options.scrollback = scrollback;
+            }
+            var currentTheme = term.options.theme || {};
+            var newTheme = {
+                background: bgColor || currentTheme.background || '#0d1117',
+                foreground: fgColor || currentTheme.foreground || '#c9d1d9',
+                cursor: '#58a6ff',
+                selectionBackground: '#264f78'
+            };
+            if (ansiColors) {
+                if (ansiColors.green) { newTheme.green = ansiColors.green; newTheme.brightGreen = ansiColors.green; }
+                if (ansiColors.blue) { newTheme.blue = ansiColors.blue; newTheme.brightBlue = ansiColors.blue; }
+                if (ansiColors.red) { newTheme.red = ansiColors.red; newTheme.brightRed = ansiColors.red; }
+                if (ansiColors.yellow) { newTheme.yellow = ansiColors.yellow; newTheme.brightYellow = ansiColors.yellow; }
+                if (ansiColors.cyan) { newTheme.cyan = ansiColors.cyan; newTheme.brightCyan = ansiColors.cyan; }
+                if (ansiColors.magenta) { newTheme.magenta = ansiColors.magenta; newTheme.brightMagenta = ansiColors.magenta; }
+            }
+            term.options.theme = newTheme;
+            if (bgColor) {
+                document.body.style.backgroundColor = bgColor;
+                var container = document.getElementById('terminal-container');
+                if (container) {
+                    container.style.backgroundColor = bgColor;
+                }
+            }
+            if (fitAddon) {
+                fitAddon.fit();
+            }
+        }
+
+        window.initTerminal = initTerminal;
+        window.updateTerminalSettings = updateTerminalSettings;
+        window.resizeTerminal = resizeTerminal;
+        window.showSearch = showSearch;
+        window.toggleSearch = toggleSearch;
+        window.clearTerminal = clearTerminal;
+        window.getTerminalText = getTerminalText;
+        window.getActiveLine = getActiveLine;
+    </script>
+</body>
+
+</html>

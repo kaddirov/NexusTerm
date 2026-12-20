@@ -1,0 +1,3439 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- NexusTerm Icon Library                                         -->
+    <!-- All icons are XAML vector DrawingImage resources.               -->
+    <!-- Usage: <Image Source="{StaticResource Icon_SSH}" Width="16"/>   -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- ── Color Palette for Icons ──────────────────────────────────── -->
+    <Color x:Key="IconBlue">#FF3B82F6</Color>
+    <Color x:Key="IconGreen">#FF10B981</Color>
+    <Color x:Key="IconOrange">#FFF59E0B</Color>
+    <Color x:Key="IconRed">#FFEF4444</Color>
+    <Color x:Key="IconPurple">#FF8B5CF6</Color>
+    <Color x:Key="IconCyan">#FF06B6D4</Color>
+    <Color x:Key="IconPink">#FFEC4899</Color>
+    <Color x:Key="IconGray">#FF9CA3AF</Color>
+    <Color x:Key="IconWhite">#FFFFFFFF</Color>
+    <Color x:Key="IconYellow">#FFFBBF24</Color>
+    <Color x:Key="IconTeal">#FF14B8A6</Color>
+    <Color x:Key="IconIndigo">#FF6366F1</Color>
+    <Color x:Key="IconLime">#FF84CC16</Color>
+    <Color x:Key="IconFolderYellow">#FFFBBF24</Color>
+    <Color x:Key="IconFolderDarkYellow">#FFD4991A</Color>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- PROTOCOL ICONS                                                -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- SSH Terminal Icon (Modern flat design) -->
+    <DrawingImage x:Key="Icon_SSH">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Background Plate -->
+                <GeometryDrawing Brush="#1A10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Terminal Path -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,3 Q2,2 3,2 L13,2 Q14,2 14,3 L14,13 Q14,14 13,14 L3,14 Q2,14 2,13 Z M3,3 L3,13 L13,13 L13,3 Z M5,5 L8,8 L5,11 M9,11 L12,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- RDP Remote Desktop Icon (Modern minimalist) -->
+    <DrawingImage x:Key="Icon_RDP">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Background Plate -->
+                <GeometryDrawing Brush="#1A3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Monitor Path -->
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,3 Q2,2 3,2 L13,2 Q14,2 14,3 L14,10 Q14,11 13,11 L9,11 L9,13 L11,13 L11,14 L5,14 L5,13 L7,13 L7,11 L3,11 Q2,11 2,10 Z M3,3 L3,10 L13,10 L13,3 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows Logo -->
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,4.5 L7.5,4.2 L7.5,6.2 L5,6.2 Z M8,4.1 L11,3.8 L11,6.2 L8,6.2 Z M5,6.8 L7.5,6.8 L7.5,8.8 L5,8.5 Z M8,6.8 L11,6.8 L11,9.2 L8,8.9 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- VNC Icon (screen share) -->
+    <DrawingImage x:Key="Icon_VNC">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A8B5CF6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,11" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF8B5CF6" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.5,0.5,15,10" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Eye icon for "view" -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF8B5CF6" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,5.5" RadiusX="4" RadiusY="2.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF8B5CF6">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,5.5" RadiusX="1.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF8B5CF6" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,12 L8,14 L11,12" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Telnet Icon (old terminal) -->
+    <DrawingImage x:Key="Icon_Telnet">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,14" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFF59E0B" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.5,0.5,15,13" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- "T>" text -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFF59E0B" Thickness="1.3" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,4 L7,4 M5,4 L5,10" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M9,5 L12,7 L9,9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- SFTP Icon (file + lock) -->
+    <DrawingImage x:Key="Icon_SFTP">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- File -->
+                <GeometryDrawing Brush="#1A06B6D4">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,0 L10,0 L14,4 L14,14 L2,14 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF06B6D4" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,0 L10,0 L14,4 L14,14 L2,14 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Fold corner -->
+                <GeometryDrawing Brush="#FF06B6D4">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10,0 L10,4 L14,4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Arrow up -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF06B6D4" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,12 L8,7 M5.5,9 L8,6.5 L10.5,9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Generic Connection -->
+    <DrawingImage x:Key="Icon_Connection">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Background Plate -->
+                <GeometryDrawing Brush="#1A9CA3AF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF9CA3AF" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,8 L6,8 M10,8 L14,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF9CA3AF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8" RadiusX="2.5" RadiusY="2.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Generic File Icon -->
+    <DrawingImage x:Key="Icon_File">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- File page body -->
+                <GeometryDrawing Brush="#FFF1F5F9">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,1 L10,1 L13,4 L13,15 L3,15 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Border outline -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF94A3B8" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,1 L10,1 L13,4 L13,15 L3,15 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Fold corner -->
+                <GeometryDrawing Brush="#FFCBD5E1">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10,1 L10,4 L13,4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Horizontal lines in file to simulate text -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF94A3B8" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5.5,7 L10.5,7 M5.5,10 L10.5,10 M5.5,12 L8.5,12" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- FOLDER ICONS                                                  -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Generic Folder (closed) -->
+    <DrawingImage x:Key="Icon_Folder">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Tab -->
+                <GeometryDrawing Brush="#FFD4991A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Body -->
+                <GeometryDrawing Brush="#FFFBBF24">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Shadow line -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFD4991A" Thickness="0.5" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="1,5" EndPoint="15,5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Folder Open -->
+    <DrawingImage x:Key="Icon_FolderOpen">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFD4991A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFBBF24">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L13,3 L15.5,6 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFDDF80">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,6 L15.5,6 L13.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Linux Folder -->
+    <DrawingImage x:Key="Icon_FolderLinux">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1E3A2E">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Penguin silhouette -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,7" RadiusX="2" RadiusY="1.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,10.5" RadiusX="2.5" RadiusY="2.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Folder -->
+    <DrawingImage x:Key="Icon_FolderWindows">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A2744">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows logo (4 squares) -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,5.5,3.2,3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDBEAFE">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.2,5.5,3.2,3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDBEAFE">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,9.5,3.2,2.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.2,9.5,3.2,2.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- SSH Folder -->
+    <DrawingImage x:Key="Icon_FolderSSH">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A2E2E">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0D9488">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Lock icon -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M6,8 L6,6.5 A2,2,0,1,1,10,6.5 L10,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="5,8,6,4" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Network/Infrastructure Folder -->
+    <DrawingImage x:Key="Icon_FolderNetwork">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A1A44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF6366F1">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Network nodes -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,6" RadiusX="1.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="4.5,11" RadiusX="1.2" RadiusY="1.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="11.5,11" RadiusX="1.2" RadiusY="1.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,7.5 L4.5,9.8 M8,7.5 L11.5,9.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- WiFi Folder -->
+    <DrawingImage x:Key="Icon_FolderWifi">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A2744">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF2563EB">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- WiFi arcs -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,8 A5,5,0,0,1,13,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,9.5 A3,3,0,0,1,11,9.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,12" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Security Folder -->
+    <DrawingImage x:Key="Icon_FolderSecurity">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3A1A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Shield -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,4.5 L12,6 L12,9 Q12,12,8,13 Q4,12,4,9 L4,6 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Checkmark -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFDC2626" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M6,9 L7.5,10.5 L10.5,7" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Backup Folder -->
+    <DrawingImage x:Key="Icon_FolderBackup">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3A2A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFD97706">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Cloud + arrow -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,10 A2.5,2.5,0,0,1,4.5,5.5 A3,3,0,0,1,10.5,5 A2.5,2.5,0,0,1,12.5,10 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFD97706" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,12 L8,8 M6.5,9.5 L8,8 L9.5,9.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Monitoring Folder -->
+    <DrawingImage x:Key="Icon_FolderMonitoring">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A1A3A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Chart line -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.3" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,11 L6,8 L8,10 L10,6 L13,5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Mail/Messaging Folder -->
+    <DrawingImage x:Key="Icon_FolderMail">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3A1A2A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Envelope -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,6,10,6" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFDB2777" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,6 L8,9.5 L13,6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Application Folder -->
+    <DrawingImage x:Key="Icon_FolderApp">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A3A44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0891B2">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Grid of dots (app grid) -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="5,6.5" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="8,6.5" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="11,6.5" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="5,10" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="8,10" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="11,10" RadiusX="1" RadiusY="1" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Database Folder -->
+    <DrawingImage x:Key="Icon_FolderDatabase">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A2A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF92400E">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Database cylinder -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,6.5" RadiusX="3.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFDE68A">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4.5,6.5,7,5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,11.5" RadiusX="3.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- SharePoint Folder -->
+    <DrawingImage x:Key="Icon_FolderSharePoint">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A2E44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF1D4ED8">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- S letter -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10.5,6 A2.5,2,0,0,0,5.5,6 Q5.5,8.5,8,8.5 Q10.5,8.5,10.5,10.5 A2.5,2,0,0,1,5.5,10.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Telephony Folder -->
+    <DrawingImage x:Key="Icon_FolderTelephony">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A1A3A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF9333EA">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Phone handset -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,6 Q4,5,5.5,5 L6.5,5 Q7,5,7,6 L7,7 Q6,8.5,8,8.5 Q10,8.5,9,7 L9,6 Q9,5,9.5,5 L10.5,5 Q12,5,12,6 Q12,12,8,12 Q4,12,4,6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Divers/Misc Folder -->
+    <DrawingImage x:Key="Icon_FolderMisc">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A2A30">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF6B7280">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="5,8.5" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="8,8.5" RadiusX="1" RadiusY="1" />
+                            <EllipseGeometry Center="11,8.5" RadiusX="1" RadiusY="1" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Cloud Folder -->
+    <DrawingImage x:Key="Icon_FolderCloud">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A2E44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,11 A2.5,2.5,0,0,1,4.5,6.5 A3,3,0,0,1,10.5,6 A2.5,2.5,0,0,1,12.5,11 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Docker/Container Folder -->
+    <DrawingImage x:Key="Icon_FolderDocker">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A2E44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Stack of Docker-like containers -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="4,8.5,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="7,8.5,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="10,8.5,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="7,5.5,2,2" RadiusX="0.2" RadiusY="0.2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Web/Globe Folder -->
+    <DrawingImage x:Key="Icon_FolderWeb">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A3A3A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0D9488">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Globe lines -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8.5" RadiusX="3.5" RadiusY="3.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0D9488" Thickness="0.8"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <LineGeometry StartPoint="8,5" EndPoint="8,12"/>
+                            <LineGeometry StartPoint="4.5,8.5" EndPoint="11.5,8.5"/>
+                            <EllipseGeometry Center="8,8.5" RadiusX="1.5" RadiusY="3.5"/>
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Git Branch Folder -->
+    <DrawingImage x:Key="Icon_FolderGit">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3A1A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFEA580C">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Git branch nodes & line -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="5.5,11" RadiusX="1.2" RadiusY="1.2"/>
+                            <EllipseGeometry Center="5.5,6" RadiusX="1.2" RadiusY="1.2"/>
+                            <EllipseGeometry Center="10.5,6" RadiusX="1.2" RadiusY="1.2"/>
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5.5,9.8 L5.5,7.2 M5.5,8.5 A2.5,2.5,0,0,0,10.5,7.2"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Terminal Folder -->
+    <DrawingImage x:Key="Icon_FolderTerminal">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A2A30">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Console prompt >_ -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,6 L7,8.5 L4,11 M9,11 L13,11"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Virtual Machine Folder -->
+    <DrawingImage x:Key="Icon_FolderVM">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A1A44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF8B5CF6">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Stacked VM layers -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,5,6,4.5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFC084FC">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.5,7.5,6,4.5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="0.8"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.5,7.5,6,4.5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- SERVER / DEVICE ICONS                                         -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Server -->
+    <DrawingImage x:Key="Icon_Server">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,0.5,14,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF6B7280" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,0.5,14,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="13,2.5" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,5.5,14,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF6B7280" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,5.5,14,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="13,7.5" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,10.5,14,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF6B7280" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,10.5,14,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="13,12.5" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Switch -->
+    <DrawingImage x:Key="Icon_Switch">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,4,16,8" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF06B6D4" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0.5,4.5,15,7" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Ports -->
+                <GeometryDrawing Brush="#FF06B6D4">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="2,6,1.5,2" />
+                            <RectangleGeometry Rect="4.5,6,1.5,2" />
+                            <RectangleGeometry Rect="7,6,1.5,2" />
+                            <RectangleGeometry Rect="9.5,6,1.5,2" />
+                            <RectangleGeometry Rect="12,6,1.5,2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Status LEDs -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="2.75,10" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="5.25,10" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="7.75,10" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="10.25,10" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="12.75,10" RadiusX="0.5" RadiusY="0.5" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Router/WiFi AP -->
+    <DrawingImage x:Key="Icon_Router">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- WiFi signal -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF3B82F6" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,4 A5,5,0,0,1,13,4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF3B82F6" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,6 A3,3,0,0,1,11,6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Router body -->
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2,10,12,4" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF3B82F6" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,10.5,11,3" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Desktop Computer -->
+    <DrawingImage x:Key="Icon_Desktop">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1E293B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,0,14,10" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF64748B" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1.5,0.5,13,9" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Screen content -->
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,2,10,5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Stand -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF64748B" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,10 L8,12 M5,13 L11,13" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- STATUS / ACTION ICONS                                         -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Connected (green plug) -->
+    <DrawingImage x:Key="Icon_Connected">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF10B981" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,8 L5,8 M11,8 L15,8 M5,5 L5,11 M11,5 L11,11 M5,8 L11,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Disconnected (red broken plug) -->
+    <DrawingImage x:Key="Icon_Disconnected">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFEF4444" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,8 L5,8 M11,8 L15,8 M5,5 L5,11 M11,5 L11,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Key/Credential -->
+    <DrawingImage x:Key="Icon_Key">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFF59E0B" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10,6 L15,1 M13,1 L15,1 L15,3 M10,6 L9,7" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFF59E0B" Thickness="1.5" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="6,10" RadiusX="4" RadiusY="4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFF59E0B" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="6,10" RadiusX="1.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Serial/COM Protocol -->
+    <DrawingImage x:Key="Icon_Serial">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,5 L13,5 L12,11 L4,11 Z M5,11 L5,14 M11,11 L11,14 M4,14 L12,14 M6,7 L10,7 M6,9 L10,9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- SSH Tunnel Protocol -->
+    <DrawingImage x:Key="Icon_Tunnel">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF10B981" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,8 L14,8 M8,4 A4,4,0,0,1,8,12" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,6 L8,8 L5,10 Z M11,6 L14,8 L11,10 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Kubernetes Protocol -->
+    <DrawingImage x:Key="Icon_Kubernetes">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A06B6D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF06B6D4">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,1 L14,4 L14,12 L8,15 L2,12 L2,4 Z M8,3.5 L12.5,5.8 L12.5,10.2 L8,12.5 L3.5,10.2 L3.5,5.8 Z M8,6 A2,2,0,1,0,8,10 A2,2,0,1,0,8,6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- FTP Protocol -->
+    <DrawingImage x:Key="Icon_FTP">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0891B2">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,2 L10,2 L14,6 L14,14 L2,14 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0891B2" Thickness="0.8"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,2 L10,2 L14,6 L14,14 L2,14 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Fold corner -->
+                <GeometryDrawing Brush="#FF0891B2">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10,2 L10,6 L14,6 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0891B2" Thickness="1"/>
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,8 L11,8 M5,11 L11,11 M8,5 L8,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- HTTPS Web Link -->
+    <DrawingImage x:Key="Icon_WebHttps">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,2 A4,4,0,0,0,4,6 L12,6 A4,4,0,0,0,8,2 Z M3,8 A5,5,0,0,0,13,8 M8,6 L8,14" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6,9,4,3" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Client Folder -->
+    <DrawingImage x:Key="Icon_FolderClient">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A1A3A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#FF8B5CF6">
+                        <GeometryDrawing.Geometry>
+                            <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <GeometryGroup>
+                                <EllipseGeometry Center="8,7.5" RadiusX="1.8" RadiusY="1.8" />
+                                <PathGeometry Figures="M5,12 C5,10 7,9.5 8,9.5 C9,9.5 11,10 11,12 Z" />
+                            </GeometryGroup>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Archive Folder -->
+    <DrawingImage x:Key="Icon_FolderArchive">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3A2A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFB45309">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,6,8,5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFB45309" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <LineGeometry StartPoint="8,6" EndPoint="8,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Test Folder -->
+    <DrawingImage x:Key="Icon_FolderTest">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2D2A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFEAB308">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M7,5.5 L9,5.5 L9,7 L11.5,11 L4.5,11 L7,7 Z M6,10 L10,10" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Production Folder -->
+    <DrawingImage x:Key="Icon_FolderProd">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3A1A1A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,5.5 L10.5,8 L8,10.5 L5.5,8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Development Folder -->
+    <DrawingImage x:Key="Icon_FolderDev">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A3A2A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,6.5 L3.5,8 L5,9.5 M11,6.5 L12.5,8 L11,9.5 M9,6 L7,10" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Sync Folder -->
+    <DrawingImage x:Key="Icon_FolderSync">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1A3A44">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF06B6D4">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,8 A3,3,0,0,1,11,8 M11,8 A3,3,0,0,1,5,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,7 L6,8 L4,9 Z M12,7 L10,8 L12,9 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Logs Folder -->
+    <DrawingImage x:Key="Icon_FolderLog">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF2A2A30">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF6B7280">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,6,8,5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF9CA3AF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="5.5,7.5,5,0.8" />
+                            <RectangleGeometry Rect="5.5,9.2,3,0.8" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Config Folder -->
+    <DrawingImage x:Key="Icon_FolderConfig">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF30201A">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8.5" RadiusX="3" RadiusY="3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8.5" RadiusX="1.2" RadiusY="1.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Video / Visio Folder -->
+    <DrawingImage x:Key="Icon_FolderVideo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF1E1B4B">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,3 L6,3 L7,1.5 L1,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF6366F1">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M0.5,3 L15.5,3 L15.5,13.5 L0.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Video camera body & lens -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3.5,6.5 L9.5,6.5 C10,6.5 10.5,7 10.5,7.5 L10.5,10.5 C10.5,11 10,11.5 9.5,11.5 L3.5,11.5 C3,11.5 2.5,11 2.5,10.5 L2.5,7.5 C2.5,7 3,6.5 3.5,6.5 Z M10.5,8 L13.5,6.5 L13.5,11.5 L10.5,10 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Firewall Device -->
+    <DrawingImage x:Key="Icon_Firewall">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,2,14,12" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Brick lines -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1,6 L15,6 M1,10 L15,10 M5,2 L5,6 M10,2 L10,6 M3,6 L3,10 M8,6 L8,10 M13,6 L13,10 M5,10 L5,14 M10,10 L10,14" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- NAS Storage Device -->
+    <DrawingImage x:Key="Icon_NAS">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF4B5563">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,1,10,14" RadiusX="1.5" RadiusY="1.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Disks slots -->
+                <GeometryDrawing Brush="#FF1F2937">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="4.5,2.5,7,2" />
+                            <RectangleGeometry Rect="4.5,5.5,7,2" />
+                            <RectangleGeometry Rect="4.5,8.5,7,2" />
+                            <RectangleGeometry Rect="4.5,11.5,7,2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Active LEDs -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="10,3.5" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="10,6.5" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="10,9.5" RadiusX="0.5" RadiusY="0.5" />
+                            <EllipseGeometry Center="10,12.5" RadiusX="0.5" RadiusY="0.5" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Raspberry Pi Device -->
+    <DrawingImage x:Key="Icon_Raspberry">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Green Board background -->
+                <GeometryDrawing Brush="#FF047857">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,2,14,12" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Berry logo (red circle structure) -->
+                <GeometryDrawing Brush="#FFEC4899">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="8,7.5" RadiusX="2.5" RadiusY="2.5" />
+                            <EllipseGeometry Center="6,6" RadiusX="1.2" RadiusY="1.2" />
+                            <EllipseGeometry Center="10,6" RadiusX="1.2" RadiusY="1.2" />
+                            <EllipseGeometry Center="6,9" RadiusX="1.2" RadiusY="1.2" />
+                            <EllipseGeometry Center="10,9" RadiusX="1.2" RadiusY="1.2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Green leaf on top -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,4.5 Q7,3,8,2 Q9,3,8,4.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Printer Device -->
+    <DrawingImage x:Key="Icon_Printer">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF64748B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2,5,12,7" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Paper top -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,1.5,8,4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Paper bottom -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,10.5,8,4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Paper lines -->
+                <GeometryDrawing Brush="#FF64748B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="5,11.5,6,0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Load Balancer Device -->
+    <DrawingImage x:Key="Icon_LoadBalancer">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,5.5,14,5" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Split paths -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,8 L6,8 M10,8 L14,8 M6,8 Q8,8 8,6.5 L8,5 M6,8 Q8,8 8,9.5 L8,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Docker Service -->
+    <DrawingImage x:Key="Icon_ServiceDocker">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Containers grid -->
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="3,10,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="6,10,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="9,10,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="12,10,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="6,7,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="9,7,2,2" RadiusX="0.2" RadiusY="0.2" />
+                            <RectangleGeometry Rect="9,4,2,2" RadiusX="0.2" RadiusY="0.2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Database Service -->
+    <DrawingImage x:Key="Icon_ServiceDatabase">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A92400E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Database cylinders -->
+                <GeometryDrawing Brush="#FF92400E">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="8,4" RadiusX="4" RadiusY="1.5" />
+                            <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="1.5" />
+                            <EllipseGeometry Center="8,12" RadiusX="4" RadiusY="1.5" />
+                            <RectangleGeometry Rect="4,4,8,4" />
+                            <RectangleGeometry Rect="4,8,8,4" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Redis Service -->
+    <DrawingImage x:Key="Icon_ServiceRedis">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AEF4444">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Stacked Redis blocks -->
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <PathGeometry Figures="M8,1.5 L14,4.5 L8,7.5 L2,4.5 Z" />
+                            <PathGeometry Figures="M2,7.5 L8,10.5 L14,7.5 L14,9.5 L8,12.5 L2,9.5 Z" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Nginx Service -->
+    <DrawingImage x:Key="Icon_ServiceNginx">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Nginx green shape -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,1.5 L14.5,8 L8,14.5 L1.5,8 Z M8,4 L4,8 L8,12 L12,8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Cloud Service -->
+    <DrawingImage x:Key="Icon_ServiceCloud">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3.5,11.5 A2.5,2.5,0,0,1,4,7 A3.5,3.5,0,0,1,10.5,6 A2.5,2.5,0,0,1,12.5,11.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Auth Service -->
+    <DrawingImage x:Key="Icon_ServiceAuth">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Key inside shield -->
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,2.5 L13,4.5 L13,8 C13,11 10.5,13 8,14 C5.5,13 3,11 3,8 L3,4.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="8,7" RadiusX="1.5" RadiusY="1.5" />
+                            <PathGeometry Figures="M8,8.5 L8,11.5 L9.5,11.5 M8,10 L9.5,10" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Git Service -->
+    <DrawingImage x:Key="Icon_ServiceGit">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AEA580C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFEA580C">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,2 L14,8 L8,14 L2,8 Z M8,4.5 L8,11.5 M8,9 Q9.5,9 9.5,7.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <EllipseGeometry Center="8,4.5" RadiusX="1.2" RadiusY="1.2" />
+                            <EllipseGeometry Center="8,11.5" RadiusX="1.2" RadiusY="1.2" />
+                            <EllipseGeometry Center="9.5,7.5" RadiusX="1.2" RadiusY="1.2" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- API / HTTP Endpoint Service -->
+    <DrawingImage x:Key="Icon_ServiceApi">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0D9488">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- API braces {} -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0D9488" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M6,4 L4.5,4 L4.5,7.5 L3.5,8 L4.5,8.5 L4.5,12 L6,12 M10,4 L11.5,4 L11.5,7.5 L12.5,8 L11.5,8.5 L11.5,12 L10,12" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Monitoring Service -->
+    <DrawingImage x:Key="Icon_ServiceMonitoring">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Line chart and nodes -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF7C3AED" Thickness="1.5" LineJoin="Round" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,11 L6,7 L10,9.5 L13.5,4.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Backup Job Service -->
+    <DrawingImage x:Key="Icon_ServiceBackup">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AD97706">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Circular repeat arrows -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFD97706" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,3.5 A4.5,4.5,0,1,1,3.5,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFD97706">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M7.5,1 L8.5,3.5 L6,4.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- ICON REGISTRY (for programmatic lookup)                       -->
+    <!-- Maps icon keys to DrawingImage resource keys.                  -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- DEVICE ICONS (extended)                                        -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- VPN Gateway (shield + padlock) -->
+    <DrawingImage x:Key="Icon_VPN">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,2 L13,3.8 L13,8 Q13,12.2,8,14 Q3,12.2,3,8 L3,3.8 Z M8,3.2 L4,4.7 L4,8 Q4,11.4,8,12.9 Q12,11.4,12,8 L12,4.7 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Padlock body -->
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.2,7.2,3.6,3" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Shackle -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0284C7" Thickness="0.9" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M6.9,7.2 L6.9,6 A1.1,1.1,0,0,1,9.1,6 L9.1,7.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Wireless Access Point -->
+    <DrawingImage x:Key="Icon_AccessPoint">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Radio waves -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0284C7" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4.8,7.2 A4.5,4.5,0,0,1,11.2,7.2 M6.2,9 A2.5,2.5,0,0,1,9.8,9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Antenna dot -->
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,11" RadiusX="1.3" RadiusY="1.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="7.5,11,1,2" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Modem / ONT -->
+    <DrawingImage x:Key="Icon_Modem">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Modem body -->
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2,9,12,3.5" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Status LEDs -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,10.2,1,1" RadiusX="0.2" RadiusY="0.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6,10.2,1,1" RadiusX="0.2" RadiusY="0.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12,10.7" RadiusX="0.55" RadiusY="0.55" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Fiber antenna -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0284C7" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,9 L8,5 M8,5 A2.2,2.2,0,0,1,11,4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Patch Panel -->
+    <DrawingImage x:Key="Icon_PatchPanel">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Panel frame -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF0284C7" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1.5,4.5,13,7" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Ports -->
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3.5,6.5,2.4,3" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.8,6.5,2.4,3" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="10.1,6.5,2.4,3" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Hypervisor Node (stacked layers) -->
+    <DrawingImage x:Key="Icon_Hypervisor">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,2 L14,4.8 L8,7.6 L2,4.8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF6B7280">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,8.4 L14,11.2 L8,14 L2,11.2 Z M8,10.1 L10.6,8.95 L13,10 L8,12.2 L3,10 L5.4,8.95 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Laptop -->
+    <DrawingImage x:Key="Icon_Laptop">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A374151">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Screen -->
+                <GeometryDrawing Brush="#FF374151">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,3 L12,3 L12,10 L4,10 Z M5,4 L5,9 L11,9 L11,4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Base -->
+                <GeometryDrawing Brush="#FF64748B">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2.5,10.8 L13.5,10.8 L14.5,12.8 Q14.5,13.5,13.8,13.5 L2.2,13.5 Q1.5,13.5,1.5,12.8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Touchpad notch -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.8,11.4,2.4,0.8" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Vault / Secrets (safe with dial) -->
+    <DrawingImage x:Key="Icon_Vault">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AEF4444">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Safe body -->
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2,3,11,10" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Handle spokes -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="7.5,8" RadiusX="2.6" RadiusY="2.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDC2626">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="7.5,8" RadiusX="0.9" RadiusY="0.9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="0.8" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M7.5,5.6 L7.5,6.6 M7.5,9.4 L7.5,10.4 M5.1,8 L6.1,8 M8.9,8 L9.9,8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Hinge feet -->
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="13.4,4,1.2,2" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFEF4444">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="13.4,10,1.2,2" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- IP Phone -->
+    <DrawingImage x:Key="Icon_IpPhone">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Handset cradle -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,3 L13,3 L13,5.5 L3,5.5 Z M4.2,3 Q4.2,4.2,5.4,4.2 L10.6,4.2 Q11.8,4.2,11.8,3 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Body with keypad -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,7,10,6" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Screen -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4.2,8,4.6,1.6" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Keypad dots -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="10.6,8.5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12,8.5" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="10.6,10.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12,10.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- UPS / Battery backup (lightning bolt) -->
+    <DrawingImage x:Key="Icon_Ups">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AD97706">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Box -->
+                <GeometryDrawing Brush="#FFD97706">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,2.5,11,11" RadiusX="1.2" RadiusY="1.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bolt cutout -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8.8,4.5 L5.8,9 L7.7,9 L7.2,11.5 L10.2,7 L8.3,7 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Level LEDs -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4.5,11.8,2,0.9" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- SERVICE ICONS (extended)                                       -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- DNS Server (globe + resolution dot) -->
+    <DrawingImage x:Key="Icon_ServiceDns">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Globe -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF7C3AED" Thickness="1.1" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8" RadiusX="5.5" RadiusY="5.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF7C3AED" Thickness="0.9" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2.5,8 L13.5,8 M8,2.5 Q4.5,8,8,13.5 M8,2.5 Q11.5,8,8,13.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Resolution point -->
+                <GeometryDrawing Brush="#FF7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12,12" RadiusX="1.6" RadiusY="1.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- DHCP Server (arrows assigning address) -->
+    <DrawingImage x:Key="Icon_ServiceDhcp">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A92400E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Address block -->
+                <GeometryDrawing Brush="#FF92400E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,6,10,4" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4.2,7,1,2" RadiusX="0.2" RadiusY="0.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.2,7,1,2" RadiusX="0.2" RadiusY="0.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.2,7,1,2" RadiusX="0.2" RadiusY="0.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Distribution arrows -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF92400E" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5,5 L5,3.2 L11,3.2 M11,3.2 L11,5 M11,11 L11,12.8 L5,12.8 M5,12.8 L5,11" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Search / Elasticsearch -->
+    <DrawingImage x:Key="Icon_ServiceSearch">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Document lines -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF7C3AED" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2.5,4 L8,4 M2.5,7 L6,7 M2.5,10 L5,10" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Magnifier -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF7C3AED" Thickness="1.3" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="9.8,8.2" RadiusX="3.2" RadiusY="3.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF7C3AED" Thickness="1.5" StartLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M12.2,10.6 L14,12.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- SQL Database Server -->
+    <DrawingImage x:Key="Icon_ServiceSqlServer">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A92400E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Cylinder top ellipse + body -->
+                <GeometryDrawing Brush="#FF92400E">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,4.5" RadiusX="5" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFB45309">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,4.5 L3,11.5 A5,2,0,0,0,13,11.5 L13,4.5 L13,4.5 A5,2,0,0,1,3,4.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="0.9" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3,7 A5,2,0,0,0,13,7 M3,9.5 A5,2,0,0,0,13,9.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Active Directory (hierarchy tree) -->
+    <DrawingImage x:Key="Icon_ServiceAd">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Root node -->
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="5.5,2.5,5,3.4" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Connectors -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF3B82F6" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,5.9 L8,7.5 M8,7.5 L3.5,7.5 L3.5,9 M8,7.5 L12.5,7.5 L12.5,9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Child nodes -->
+                <GeometryDrawing Brush="#FF3B82F6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1.5,9,4,3.4" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF93C5FD">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="10.5,9,4,3.4" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- User glyph in root -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,3.2 A0.9,0.9,0,0,1,8,5 A0.9,0.9,0,0,1,8,3.2 Z M6.6,5.6 Q8,4.9,9.4,5.6 L9.4,5.9 L6.6,5.9 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Reverse Proxy (traffic through gate) -->
+    <DrawingImage x:Key="Icon_ServiceProxy">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AEA580C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Gate posts -->
+                <GeometryDrawing Brush="#FFEA580C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.5,2.5,3,11" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- In arrow -->
+                <GeometryDrawing Brush="#FFEA580C">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,5 L4.5,5 L4.5,3.8 L7,6 L4.5,8.2 L4.5,7 L1.5,7 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Out arrow -->
+                <GeometryDrawing Brush="#FFFDBA74">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M9,9 L12,9 L12,7.8 L14.5,10 L12,12.2 L12,11 L9,11 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Message Queue (queued boxes with flow) -->
+    <DrawingImage x:Key="Icon_ServiceMq">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AEA580C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Queue slots -->
+                <GeometryDrawing Brush="#FFEA580C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,5,3,6" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFB923C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.5,5,3,6" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Flow arrow -->
+                <GeometryDrawing Brush="#FFEA580C">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10.5,8 L13,8 L13,6.5 L15,8.8 L13,11 L13,9.5 L10.5,9.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- IoT / MQTT Broker (chip + waves) -->
+    <DrawingImage x:Key="Icon_ServiceIot">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0D9488">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Chip -->
+                <GeometryDrawing Brush="#FF0D9488">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="5,5,6,6" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Pins -->
+                <GeometryDrawing Brush="#FF0D9488">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M6.5,5 L6.5,3.2 M8,5 L8,3.2 M9.5,5 L9.5,3.2 M6.5,11 L6.5,12.8 M8,11 L8,12.8 M9.5,11 L9.5,12.8 M5,6.5 L3.2,6.5 M5,8 L3.2,8 M5,9.5 L3.2,9.5 M11,6.5 L12.8,6.5 M11,8 L12.8,8 M11,9.5 L12.8,9.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Signal waves -->
+                <GeometryDrawing Brush="#FF14B8A6">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8" RadiusX="1.2" RadiusY="1.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Grafana / Dashboards (bar chart + trend) -->
+    <DrawingImage x:Key="Icon_ServiceGrafana">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1ADB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bars -->
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,9,2,4" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6,6.5,2,6.5" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFF472B6">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="9,4.5,2,8.5" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="12,7.5,2,5.5" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Baseline -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFDB2777" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2.5,13.5 L13.5,13.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- CI/CD Pipeline -->
+    <DrawingImage x:Key="Icon_ServiceCicd">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A4F46E5">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Pipeline stages -->
+                <GeometryDrawing Brush="#FF4F46E5">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1.5,6,3.4,4" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF818CF8">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="6.3,6,3.4,4" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF4F46E5">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="11.1,6,3.4,4" RadiusX="0.8" RadiusY="0.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Connectors -->
+                <GeometryDrawing Brush="#FF4F46E5">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4.9,8 L6.3,8 L5.8,7.3 L7,8 L5.8,8.7 L6.3,8 Z M9.7,8 L11.1,8 L10.6,7.3 L11.8,8 L10.6,8.7 L11.1,8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Check on last stage -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M12,8 L12.8,8.8 L14,7.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Container Registry (stacked boxes with tag) -->
+    <DrawingImage x:Key="Icon_ServiceRegistry">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Container grid 2x2 -->
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,3,4.5,4.5" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFBBF24">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8,3,4.5,4.5" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFBBF24">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,8.5,4.5,4.5" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFF59E0B">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8,8.5,4.5,4.5" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Tag notch -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="9.2,9.7,2.1,2.1" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- OS ICONS (Realistic brand logos)                               -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+
+    <!-- Windows 10 (Perspective blue logo) -->
+    <DrawingImage x:Key="Icon_Windows10">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0078D7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Top-Left Pane -->
+                <GeometryDrawing Brush="#FF0078D7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,4.3 L7.2,3.5 L7.2,7.5 L1.5,7.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Top-Right Pane -->
+                <GeometryDrawing Brush="#FF0078D7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8.2,3.3 L14.5,2.4 L14.5,7.5 L8.2,7.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bottom-Left Pane -->
+                <GeometryDrawing Brush="#FF0078D7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,8.5 L7.2,8.5 L7.2,12.5 L1.5,11.7 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bottom-Right Pane -->
+                <GeometryDrawing Brush="#FF0078D7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8.2,8.5 L14.5,8.5 L14.5,13.6 L8.2,12.7 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows 11 (Fluent 4 flat symmetrical squares) -->
+    <DrawingImage x:Key="Icon_Windows11">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Top-Left -->
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.4,2.4,5.2,5.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Top-Right -->
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.4,2.4,5.2,5.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bottom-Left -->
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.4,8.4,5.2,5.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bottom-Right -->
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.4,8.4,5.2,5.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Client (generic) -->
+    <DrawingImage x:Key="Icon_WindowsClient">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A00A4EF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Classic 4 colored/blue panes -->
+                <GeometryDrawing Brush="#FF00A4EF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,2.5,5.1,5.1" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF00A4EF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.4,2.5,5.1,5.1" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF00A4EF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,8.4,5.1,5.1" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF00A4EF">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.4,8.4,5.1,5.1" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Server generic -->
+    <DrawingImage x:Key="Icon_WindowsServerGeneric">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A004E8C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows Logo top -->
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="3,2.2,4.4,4" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="8.2,2.2,4.8,4" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Server rack bottom -->
+                <GeometryDrawing Brush="#FF004E8C">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2.5,7.5,11,6.5" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Server rack slots -->
+                <GeometryDrawing Brush="#FF38BDF8">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,9,5.5,1.2" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF38BDF8">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,11.3,5.5,1.2" RadiusX="0.3" RadiusY="0.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Server LED -->
+                <GeometryDrawing Brush="#FF22C55E">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="11.5,9.6" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF22C55E">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="11.5,11.9" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Server 2016 (Teal/Azure 2016 theme - '16' high contrast badge) -->
+    <DrawingImage x:Key="Icon_WindowsServer2016">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0078D7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows Logo in Blue -->
+                <GeometryDrawing Brush="#FF0078D7">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,2.5 L6.8,2.5 L6.8,6.8 L1.5,6.8 Z M7.6,2.5 L14.5,2.5 L14.5,6.8 L7.6,6.8 Z M1.5,7.6 L6.8,7.6 L6.8,13.5 L1.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- 2016 Badge in Teal/Cyan -->
+                <GeometryDrawing Brush="#FF0284C7">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="7.6,7.6,7,6" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- White Text "16" -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M9.4,9.2 L9.4,12.2 M12.8,9.2 L11.4,10.6 C11.2,10.9 11.2,11.5 11.5,11.9 C11.8,12.3 12.4,12.3 12.8,11.9 C13.2,11.5 13.2,10.9 12.8,10.5 C12.5,10.2 12,10.2 11.6,10.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Server 2019 (Indigo/Cobalt 2019 theme - '19' high contrast badge) -->
+    <DrawingImage x:Key="Icon_WindowsServer2019">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A4F46E5">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows Logo in Indigo -->
+                <GeometryDrawing Brush="#FF4F46E5">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,2.5 L6.8,2.5 L6.8,6.8 L1.5,6.8 Z M7.6,2.5 L14.5,2.5 L14.5,6.8 L7.6,6.8 Z M1.5,7.6 L6.8,7.6 L6.8,13.5 L1.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- 2019 Badge in Deep Indigo -->
+                <GeometryDrawing Brush="#FF4338CA">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="7.6,7.6,7,6" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- White Text "19" -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M9.4,9.2 L9.4,12.2 M11.4,12.2 L12.8,10.8 C13.1,10.5 13.1,9.9 12.8,9.5 C12.4,9.1 11.8,9.1 11.4,9.5 C11,9.9 11,10.5 11.4,10.9 C11.8,11.2 12.2,11.2 12.6,10.9" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Server 2022 (Modern Blue/Navy 2022 theme - '22' high contrast badge) -->
+    <DrawingImage x:Key="Icon_WindowsServer2022">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A005A9E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows Logo in Navy Blue -->
+                <GeometryDrawing Brush="#FF0078D4">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,2.5 L6.8,2.5 L6.8,6.8 L1.5,6.8 Z M7.6,2.5 L14.5,2.5 L14.5,6.8 L7.6,6.8 Z M1.5,7.6 L6.8,7.6 L6.8,13.5 L1.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- 2022 Badge in Navy -->
+                <GeometryDrawing Brush="#FF0F172A">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="7.6,7.6,7,6" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- White Text "22" -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF38BDF8" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M9.2,9.6 C9.2,9 10.4,9 10.4,9.6 C10.4,10.4 9.2,11 9.2,11.8 L10.6,11.8 M11.8,9.6 C11.8,9 13,9 13,9.6 C13,10.4 11.8,11 11.8,11.8 L13.2,11.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Windows Server 2025 (Next-Gen Purple/Violet 2025 theme - '25' high contrast badge) -->
+    <DrawingImage x:Key="Icon_WindowsServer2025">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Windows Logo in Royal Purple -->
+                <GeometryDrawing Brush="#FF7C3AED">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.5,2.5 L6.8,2.5 L6.8,6.8 L1.5,6.8 Z M7.6,2.5 L14.5,2.5 L14.5,6.8 L7.6,6.8 Z M1.5,7.6 L6.8,7.6 L6.8,13.5 L1.5,13.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- 2025 Badge in Violet -->
+                <GeometryDrawing Brush="#FF581C87">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="7.6,7.6,7,6" RadiusX="1" RadiusY="1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- White/Cyan Text "25" -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFA7F3D0" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M9.2,9.6 C9.2,9 10.4,9 10.4,9.6 C10.4,10.4 9.2,11 9.2,11.8 L10.6,11.8 M13,9.2 L11.8,9.2 L11.8,10.4 C12.6,10.4 13.2,10.8 13.2,11.4 C13.2,12 12.6,12.2 11.8,12.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Ubuntu (Circle of Friends officiel) -->
+    <DrawingImage x:Key="Icon_Ubuntu">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Fond Ubuntu Orange -->
+                <GeometryDrawing Brush="#FFE95420">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="3.5" RadiusY="3.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Grand anneau central blanc -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.3" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,8" RadiusX="4.2" RadiusY="4.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Coupures de l'anneau (les 3 bras reliés) -->
+                <!-- Tête du haut (jaune / blanc) -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,3.2" RadiusX="1.3" RadiusY="1.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFE95420">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,3.2" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Tête bas-gauche -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="3.8,10.4" RadiusX="1.3" RadiusY="1.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFE95420">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="3.8,10.4" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Tête bas-droite -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12.2,10.4" RadiusX="1.3" RadiusY="1.3" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFE95420">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12.2,10.4" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Debian (Authentic swirl logo) -->
+    <DrawingImage x:Key="Icon_Debian">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AD70A53">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Debian Red Swirl -->
+                <GeometryDrawing Brush="#FFD70A53">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M11.8,2.8 C13.6,4.5 14.5,7.2 13.8,9.8 C13,12.5 10.4,14.6 7.6,14.5 C4.8,14.4 2.5,12.2 2.3,9.5 C2.1,6.8 3.8,4.3 6.4,3.5 C9,2.7 11.8,3.8 12.8,6.2 C13.8,8.6 12.8,11.5 10.5,12.6 C8.2,13.7 5.3,12.8 4.2,10.5 C3.5,9.2 3.8,7.6 4.9,6.7 C5.5,6.2 6.4,6.2 6.9,6.7 C7.4,7.2 7.4,8.1 6.9,8.6 C6.4,9.1 6.2,9.8 6.6,10.5 C7.2,11.6 8.7,12.1 9.8,11.5 C11,10.9 11.5,9.4 11,8.2 C10.5,7 9.1,6.4 7.9,6.8 C6.7,7.2 5.9,8.4 6,9.7 C6.1,11 7.2,12 8.5,12 C9.8,12 10.9,11 11,9.7 C11.2,8.4 10.4,7.2 9.1,7 C8.2,6.8 7.3,7.2 7,8 C6.8,8.6 7.2,9.1 7.8,9.2 C8.4,9.3 8.9,8.9 9,8.3 C9.1,8.1 9.3,8 9.5,8 C9.8,8 10,8.2 10,8.5 C10,9.1 9.5,9.6 8.9,9.6 C8.3,9.6 7.8,9.1 7.8,8.5 C7.8,7.9 8.3,7.4 8.9,7.4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Red Hat Enterprise Linux (Shadowman Fedora hat) -->
+    <DrawingImage x:Key="Icon_Rhel">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1AEE0000">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Red Hat Crown -->
+                <GeometryDrawing Brush="#FFEE0000">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5.2,7.2 C4.8,4.2 6.5,2.6 8.5,2.6 C10.5,2.6 11.8,4.2 11.2,7.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Black Band -->
+                <GeometryDrawing Brush="#FF111111">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4.6,7.2 L11.8,7.2 L11.5,8.4 L4.9,8.4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Red Hat Brim (Curved) -->
+                <GeometryDrawing Brush="#FFEE0000">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M1.8,8.5 C4.5,6.8 11.5,6.8 14.2,8.5 C14.9,9 14.4,10 13.2,10.6 C10.4,12 5.6,12 2.8,10.6 C1.6,10 1.1,9 1.8,8.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Rocky Linux (Emerald polygon logo) -->
+    <DrawingImage x:Key="Icon_Rocky">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A10B981">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Rocky Linux Mountain Silhouette & Outer Diamond -->
+                <GeometryDrawing Brush="#FF10B981">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,1.6 L14.5,5.4 L14.5,12.6 L8,14.8 L1.5,12.6 L1.5,5.4 Z M8,3.5 L3.2,6.4 L3.2,11.6 L8,13.2 L12.8,11.6 L12.8,6.4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Mountain Peaks -->
+                <GeometryDrawing Brush="#FF059669">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4.2,11.2 L7.2,5.8 L9.2,9 L10.8,6.8 L12.2,11.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M7.2,5.8 L8,7.2 L7.5,7.6 L6.7,7.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- AlmaLinux (4-color diamond cluster) -->
+    <DrawingImage x:Key="Icon_Alma">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A0F172A">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Top-Left Orange -->
+                <GeometryDrawing Brush="#FFFF6600">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M7.6,1.8 L7.6,7.4 L2,7.4 C2.2,4.3 4.5,2 7.6,1.8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Top-Right Red/Pink -->
+                <GeometryDrawing Brush="#FFFF0055">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8.4,1.8 C11.5,2 13.8,4.3 14,7.4 L8.4,7.4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bottom-Left Cyan/Blue -->
+                <GeometryDrawing Brush="#FF00A2FF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,8.6 L7.6,8.6 L7.6,14.2 C4.5,14 2.2,11.7 2,8.6 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Bottom-Right Deep Blue -->
+                <GeometryDrawing Brush="#FF0044FF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8.4,8.6 L14,8.6 C13.8,11.7 11.5,14 8.4,14.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Fedora (Modern Infinity f logo) -->
+    <DrawingImage x:Key="Icon_Fedora">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Deep Fedora Blue Base -->
+                <GeometryDrawing Brush="#FF294172">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="3.5" RadiusY="3.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Fedora Infinity Loop Cyan -->
+                <GeometryDrawing Brush="#FF3C6EB4">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,4.5 C9.8,2.8 12.6,3 13.5,5 C14.4,7 13.4,9.6 11.5,10.8 C9.8,12 8.4,11.2 8,11.2 C7.6,11.2 6.2,12 4.5,10.8 C2.6,9.6 1.6,7 2.5,5 C3.4,3 6.2,2.8 8,4.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Stylized White 'f' -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M10.2,4.8 C9.2,4.6 8.2,5.2 8.2,6.5 L8.2,11.5 M6.5,7.8 L10.5,7.8" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- openSUSE / SLES (Geeko Chameleon) -->
+    <DrawingImage x:Key="Icon_Suse">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A73BA25">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- SUSE Chameleon Body -->
+                <GeometryDrawing Brush="#FF73BA25">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2,11.5 C1.6,6.2 5.5,2.4 10.2,2.4 C13.5,2.4 14.8,4.6 14.8,6.8 C14.8,8.8 13.2,10.2 11.2,10.2 C9.6,10.2 8.8,9.2 8.8,8 C8.8,6.8 9.6,6 10.6,6 C11.2,6 11.6,6.4 11.6,7 C11.6,7.4 11.2,7.6 10.8,7.6 C10.4,7.6 10.2,7.4 10.2,7.2 C10.2,6.6 10.8,6.4 11.2,6.4 C11.8,6.4 12.2,6.8 12.2,7.4 C12.2,8.6 11,9.4 9.8,9.4 C8,9.4 6.8,7.8 6.8,6 C6.8,4.2 8.2,3.4 10,3.4 C12.2,3.4 13.8,4.8 13.8,6.8 C13.8,9.2 11.8,11.2 9.2,11.2 C6.2,11.2 4.2,9.2 4.2,6.4 C4.2,4.8 5,3.8 6,3.2 C4.4,4 3.2,6.4 3.2,9 C3.2,10.4 4,11.4 5.2,11.8 C4,12 2.6,12.2 2,11.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Geeko Eye -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="11.4,4.8" RadiusX="1.2" RadiusY="1.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF305206">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="11.6,4.8" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Arch Linux (Official curved triangle A) -->
+    <DrawingImage x:Key="Icon_Arch">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A1793D1">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Arch Archway Cyan/Blue -->
+                <GeometryDrawing Brush="#FF1793D1">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,1.5 C8.8,3.8 10.6,7.5 12.2,10.5 C13.6,13 14.8,14.5 14.8,14.5 C13.5,13.8 11.8,13.2 10.4,13.2 C9.6,11.6 8.8,9.8 8,8.2 C7.2,9.8 6.4,11.6 5.6,13.2 C4.2,13.2 2.5,13.8 1.2,14.5 C1.2,14.5 2.4,13 3.8,10.5 C5.4,7.5 7.2,3.8 8,1.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Inner Arch Glow -->
+                <GeometryDrawing Brush="#FF0F6894">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,8.2 C8.6,9.5 9.4,11.2 10.2,12.8 C9.5,12.6 8.7,12.6 8,12.6 C7.3,12.6 6.5,12.6 5.8,12.8 C6.6,11.2 7.4,9.5 8,8.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Alpine Linux (Mountain Triangles logo) -->
+    <DrawingImage x:Key="Icon_Alpine">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FF0D597F">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="3.5" RadiusY="3.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Alpine Triple Peaks Vector in White -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M2.5,12.2 L6.6,5.2 L8.8,9 L10.6,6.2 L13.8,12.2 L11.8,12.2 L10.6,10 L9.4,12.2 L7.8,12.2 L6.6,10.2 L4.8,12.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Kali Linux (Dragon logo) -->
+    <DrawingImage x:Key="Icon_Kali">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A000000">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Kali Cobalt Dragon -->
+                <GeometryDrawing Brush="#FF2777F8">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M13.2,3.2 C11.8,2.4 10.2,2.8 9.5,4 C9,4.8 9.2,5.8 9.8,6.4 C9,6.2 8.4,5.6 8.2,4.8 C7.8,3.8 8.2,2.6 9,1.8 C7.2,2.2 5.8,3.6 5.4,5.4 C5,7.2 5.8,8.8 7.4,9.6 C6.4,9.4 5.6,8.6 5.4,7.6 C5.2,6.8 5.6,6 6.2,5.4 C4.8,6.2 3.8,7.8 4,9.5 C4.2,11.2 5.6,12.8 7.4,13.2 C9.2,13.6 11.2,12.8 12.2,11.2 C13.2,9.6 13,7.5 11.8,6.2 C13,6.8 13.8,8 13.8,9.4 C14.6,8.2 14.6,6.4 13.8,5 C13.4,4.2 13.6,3.6 13.2,3.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Linux Mint (Official Mint Badge) -->
+    <DrawingImage x:Key="Icon_Mint">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Mint Green Base -->
+                <GeometryDrawing Brush="#FF87CF3E">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="3.5" RadiusY="3.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- White LM Container Outline -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3.2,4.2 L10.8,4.2 C12.2,4.2 13.2,5.2 13.2,6.6 L13.2,12.2 L5.6,12.2 C4.2,12.2 3.2,11.2 3.2,9.8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- LM letters -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFFFFFFF" Thickness="1.2" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M5.5,6.5 L5.5,10.2 M7.8,10.2 L7.8,7.8 C7.8,7.2 8.4,6.8 9,6.8 C9.6,6.8 10.2,7.2 10.2,7.8 L10.2,10.2 M10.2,7.8 C10.2,7.2 10.8,6.8 11.4,6.8 C12,6.8 12.4,7.2 12.4,7.8 L12.4,10.2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Generic Linux (Tux Mascot) -->
+    <DrawingImage x:Key="Icon_LinuxGeneric">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1A000000">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Tux Body Black -->
+                <GeometryDrawing Brush="#FF222222">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,1.8 C5.4,1.8 5,4.2 5,6.6 C5,8.2 4.2,9.6 3.2,11 C2.5,12 3,13.2 4.5,13.2 C5.8,13.2 6.5,12.4 8,12.4 C9.5,12.4 10.2,13.2 11.5,13.2 C13,13.2 13.5,12 12.8,11 C11.8,9.6 11,8.2 11,6.6 C11,4.2 10.6,1.8 8,1.8 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Tux White Belly -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M8,5.4 C6.4,5.4 6.2,8 6.2,10 C6.2,11.6 7,12.2 8,12.2 C9,12.2 9.8,11.6 9.8,10 C9.8,8 9.6,5.4 8,5.4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Tux Eyes -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="6.8,4.2" RadiusX="0.8" RadiusY="1.1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="9.2,4.2" RadiusX="0.8" RadiusY="1.1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Pupils -->
+                <GeometryDrawing Brush="#FF000000">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="7.1,4.3" RadiusX="0.4" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF000000">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8.9,4.3" RadiusX="0.4" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Beak Yellow -->
+                <GeometryDrawing Brush="#FFFFA500">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M6.8,5.5 C7.4,5.2 8.6,5.2 9.2,5.5 C9.2,6.5 8,7.2 8,7.2 C8,7.2 6.8,6.5 6.8,5.5 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Feet Yellow -->
+                <GeometryDrawing Brush="#FFFFA500">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M4,13.4 C4,12.8 5.6,12.4 6.2,13.4 C6.2,14 4.5,14.4 4,13.4 Z M12,13.4 C12,12.8 10.4,12.4 9.8,13.4 C9.8,14 11.5,14.4 12,13.4 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- IP Camera -->
+    <DrawingImage x:Key="Icon_Camera">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#1ADB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,16,16" RadiusX="2" RadiusY="2" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Camera body dome -->
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <PathGeometry Figures="M3.5,4 L12.5,4 L13.5,9 Q13.5,10 12.4,10 L3.6,10 Q2.5,10 2.5,9 Z M8,5.2 A2.2,2.2,0,1,0,8,9.6 A2.2,2.2,0,0,0,8,5.2 Z" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Lens -->
+                <GeometryDrawing Brush="#FFFFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="8,7.4" RadiusX="1.1" RadiusY="1.1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Stand -->
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="7.4,10,1.2,2.6" RadiusX="0.4" RadiusY="0.4" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFDB2777">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="5,12.6,6,1.2" RadiusX="0.5" RadiusY="0.5" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+</ResourceDictionary>

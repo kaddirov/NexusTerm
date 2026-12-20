@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    
+    <!-- Assembly information -->
+    <AssemblyName>NexusTerm.Domain</AssemblyName>
+    <RootNamespace>NexusTerm.Domain</RootNamespace>
+    
+    <!-- XML documentation generation -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
+    
+    <!-- Code quality -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    
+    <!-- No dependencies allowed in Domain layer -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn> <!-- Temporarily disable missing XML comments warning for development -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Domain layer has ZERO external dependencies (pure C# only) -->
+    <!-- This is enforced by Clean Architecture principles -->
+  </ItemGroup>
+
+</Project>

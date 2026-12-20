@@ -1,0 +1,74 @@
+<Window x:Class="NexusTerm.Presentation.Views.CommandParametersDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource CmdParam_Title}" Height="380" Width="480"
+        MinWidth="400" MinHeight="260"
+        Icon="/Resources/Icons/icon.png"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Border Background="{DynamicResource DialogBackgroundBrush}"
+            CornerRadius="16"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            Margin="8">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.5" />
+        </Border.Effect>
+
+        <Grid Margin="20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />  <!-- Title Bar -->
+                <RowDefinition Height="Auto" />  <!-- Command Title & Info -->
+                <RowDefinition Height="*" />     <!-- Dynamic Parameters List -->
+                <RowDefinition Height="Auto" />  <!-- Live Preview -->
+                <RowDefinition Height="Auto" />  <!-- Buttons -->
+            </Grid.RowDefinitions>
+
+            <!-- Title Bar -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,12" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <TextBlock Text="✕" DockPanel.Dock="Right"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="16" Cursor="Hand"
+                           VerticalAlignment="Top"
+                           MouseLeftButtonDown="CloseButton_Click" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⚡" FontSize="18" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="DialogTitleText" Text="{DynamicResource CmdParam_Title}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Command Title & Subtitle -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                <TextBlock x:Name="CommandSnippetTitle" Text="{DynamicResource CmdLib_FieldTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                <TextBlock x:Name="CommandSnippetCategory" Text="{DynamicResource CmdLib_FieldCategory}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <!-- Dynamic Parameters Container (Scrollable) -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
+                <StackPanel x:Name="ParametersPanel" />
+            </ScrollViewer>
+
+            <!-- Live Preview -->
+            <Border Grid.Row="3" Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{DynamicResource CmdParam_Preview}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4" />
+                    <TextBlock Grid.Row="1" x:Name="CommandPreviewText" Text="..." FontFamily="Consolas, monospace" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource Common_Cancel}" Click="btnCancel_Click" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,8,0" Padding="14,6" />
+                <Button Content="{DynamicResource CmdParam_Execute}" Click="btnExecute_Click" IsDefault="True" Style="{DynamicResource PrimaryButtonStyle}" Padding="16,6" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
