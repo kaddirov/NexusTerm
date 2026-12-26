@@ -42,13 +42,24 @@ public sealed class SessionTemplate
         IReadOnlyDictionary<string, string>? defaultOptions = null)
     {
         if (string.IsNullOrWhiteSpace(name))
+        {
             throw new DomainValidationException("Template name cannot be empty.");
+        }
+
         if (protocol == ProtocolType.None)
+        {
             throw new DomainValidationException("A valid protocol must be specified for the template.");
+        }
+
         if (protocol != ProtocolType.Shell && protocol != ProtocolType.Serial && (defaultPort <= 0 || defaultPort > 65535))
+        {
             throw new DomainValidationException("Invalid default port number.");
+        }
+
         if (protocol == ProtocolType.Serial && defaultPort <= 0)
+        {
             throw new DomainValidationException("Invalid baud rate.");
+        }
 
         Id = id ?? Guid.NewGuid();
         Name = name.Trim();

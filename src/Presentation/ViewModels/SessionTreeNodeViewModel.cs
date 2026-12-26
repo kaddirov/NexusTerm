@@ -60,6 +60,42 @@ public sealed class SessionTreeNodeViewModel : ViewModelBase
         set => SetProperty(ref _isConnected, value);
     }
 
+    private string? _tabColor;
+    /// <summary>
+    /// Optional hex color accent for this node (e.g. "#ef4444" for PROD, "#22c55e" for DEV).
+    /// </summary>
+    public string? TabColor
+    {
+        get => _tabColor;
+        set
+        {
+            if (SetProperty(ref _tabColor, value))
+            {
+                OnPropertyChanged(nameof(HasTabColor));
+            }
+        }
+    }
+
+    public bool HasTabColor => !string.IsNullOrWhiteSpace(_tabColor);
+
+    private string _environmentBadge = string.Empty;
+    /// <summary>
+    /// Optional environment badge label for this node (e.g. "PROD", "DEV", "STAGING").
+    /// </summary>
+    public string EnvironmentBadge
+    {
+        get => _environmentBadge;
+        set
+        {
+            if (SetProperty(ref _environmentBadge, value))
+            {
+                OnPropertyChanged(nameof(HasEnvironmentBadge));
+            }
+        }
+    }
+
+    public bool HasEnvironmentBadge => !string.IsNullOrWhiteSpace(_environmentBadge);
+
     /// <summary>
     /// Gets or sets the indentation depth of this node for flat list rendering.
     /// </summary>

@@ -31,18 +31,26 @@ public sealed class SshTunnelConfig
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(BindAddress))
+        {
             throw new DomainValidationException("Tunnel bind address cannot be empty.");
+        }
 
         if (LocalPort is < 1 or > 65535)
+        {
             throw new DomainValidationException($"Tunnel local port must be between 1 and 65535 (got {LocalPort}).");
+        }
 
         if (Type != SshTunnelType.DynamicSocks)
         {
             if (string.IsNullOrWhiteSpace(RemoteHost))
+            {
                 throw new DomainValidationException("Tunnel remote host cannot be empty for Local/Remote forwarding.");
+            }
 
             if (RemotePort is < 1 or > 65535)
+            {
                 throw new DomainValidationException($"Tunnel remote port must be between 1 and 65535 (got {RemotePort}).");
+            }
         }
     }
 }

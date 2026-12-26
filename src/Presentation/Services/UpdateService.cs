@@ -24,12 +24,12 @@ public static class UpdateService
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("NexusTerm-Updater/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("NexusTerm-Updater/1.1.0");
         return client;
     }
 
     public static Version CurrentVersion =>
-        Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
+        Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 1, 0);
 
     public static UpdateInfo? LatestUpdate { get; private set; }
 

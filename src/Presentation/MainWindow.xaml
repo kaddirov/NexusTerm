@@ -503,8 +503,32 @@
                                     <ControlTemplate TargetType="TabItem">
                                         <Border x:Name="border" Background="{DynamicResource TertiaryBackgroundBrush}" 
                                                 Padding="16,8" Margin="0,0,2,0" CornerRadius="6,6,0,0">
-                                            <StackPanel Orientation="Horizontal">
+                                            <Grid>
+                                                <!-- Soft tinted background overlay (Option 2) -->
+                                                <Border Margin="-16,-8,-16,-8"
+                                                        CornerRadius="6,6,0,0"
+                                                        Opacity="0.16"
+                                                        IsHitTestVisible="False"
+                                                        Background="{Binding TabColor, TargetNullValue=Transparent}"
+                                                        Visibility="{Binding HasTabColor, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                <!-- Top 3px accent bar -->
+                                                <Border Height="3"
+                                                        VerticalAlignment="Top"
+                                                        Margin="-16,-8,-16,0"
+                                                        CornerRadius="6,6,0,0"
+                                                        IsHitTestVisible="False"
+                                                        Background="{Binding TabColor, TargetNullValue=Transparent}"
+                                                        Visibility="{Binding HasTabColor, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                <StackPanel Orientation="Horizontal">
                                                 <TextBlock x:Name="tabIcon" Text="{Binding RemoteIconEmoji, FallbackValue='💻'}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" />
+                                                <Border Background="{Binding TabColor, FallbackValue='#ef4444'}"
+                                                        CornerRadius="3"
+                                                        Padding="4,1"
+                                                        Margin="0,0,6,0"
+                                                        VerticalAlignment="Center"
+                                                        Visibility="{Binding HasEnvironmentBadge, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <TextBlock Text="{Binding EnvironmentBadge}" FontSize="9" FontWeight="Bold" Foreground="White" />
+                                                </Border>
                                                 <TextBlock x:Name="tabText" Text="{Binding Title}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" FontSize="12" />
                                                 <!-- Disconnected Warning Badge -->
                                                 <Border x:Name="disconnectedBadge"
@@ -528,7 +552,8 @@
                                                         <Binding Path="Protocol" Converter="{StaticResource ProtocolToVisibilityConverter}" ConverterParameter="Session" />
                                                     </Button.Visibility>
                                                 </Button>
-                                            </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsSelected" Value="True">
@@ -617,6 +642,23 @@
                                                                                                TextAlignment="Center" FontSize="13"
                                                                                                TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}" />
                                                                                 </ScrollViewer>
+                                                                                <StackPanel Orientation="Horizontal"
+                                                                                            HorizontalAlignment="Center"
+                                                                                            Margin="0,12,0,0"
+                                                                                            Visibility="{Binding IsAutoReconnecting, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                                                    <TextBlock Text="{Binding AutoReconnectStatus}"
+                                                                                               FontSize="12"
+                                                                                               FontWeight="SemiBold"
+                                                                                               Foreground="{DynamicResource AccentBrush}"
+                                                                                               VerticalAlignment="Center"
+                                                                                               Margin="0,0,10,0" />
+                                                                                    <Button Content="Annuler"
+                                                                                            Command="{Binding CancelAutoReconnectCommand}"
+                                                                                            Style="{DynamicResource GhostButtonStyle}"
+                                                                                            Padding="8,2"
+                                                                                            FontSize="11"
+                                                                                            Cursor="Hand" />
+                                                                                </StackPanel>
                                                                             </StackPanel>
 
                                                                             <UniformGrid Grid.Row="1" Columns="2">
@@ -741,6 +783,44 @@
                                 </Style>
                             </Button.Style>
                         </Button>
+                        <Button Command="{Binding SelectedSession.ToggleRecordingCommand}"
+                                Content="● REC"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Padding="4,0"
+                                Height="20"
+                                Margin="10,0,0,0"
+                                AutomationProperties.Name="Session Log Record/Stop"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                    <Setter Property="ToolTip" Value="{DynamicResource Terminal_StartLog}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="SSH">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="Serial">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="Shell">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.IsRecording}" Value="True">
+                                            <Setter Property="Foreground" Value="#EF4444" />
+                                            <Setter Property="ToolTip" Value="{DynamicResource Terminal_StopLog}" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </StackPanel>
 
                     <!-- Center/Right: Session Status Info (Styled like MobaXterm) -->
@@ -776,7 +856,7 @@
                     </StackPanel>
 
                     <!-- Right: App Version -->
-                    <TextBlock Grid.Column="4" Text="NexusTerm V1.0" FontSize="11" Foreground="{DynamicResource DimTextBrush}" VerticalAlignment="Center" Margin="16,0,16,0" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="4" Text="NexusTerm V1.1.0" FontSize="11" Foreground="{DynamicResource DimTextBrush}" VerticalAlignment="Center" Margin="16,0,16,0" HorizontalAlignment="Right" />
                 </Grid>
             </Border>
         </Grid>

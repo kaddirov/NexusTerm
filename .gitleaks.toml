@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore bundled xterm.js false positive (t.TwoKeyMap=void) and publish outputs"
+paths = [
+    '''(^|/)xterm\.js$''',
+    '''^publish_[^/]+/''',
+]

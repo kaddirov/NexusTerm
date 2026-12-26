@@ -404,33 +404,6 @@
 
     <!-- ═══════════ DataGrid Styles ═══════════ -->
 
-    <Style x:Key="DarkDataGridStyle" TargetType="DataGrid">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="RowBackground" Value="Transparent" />
-        <Setter Property="AlternatingRowBackground" Value="{DynamicResource CardBackgroundBrush}" />
-        <Setter Property="GridLinesVisibility" Value="None" />
-        <Setter Property="HeadersVisibility" Value="Column" />
-        <Setter Property="SelectionMode" Value="Single" />
-        <Setter Property="CanUserAddRows" Value="False" />
-        <Setter Property="CanUserDeleteRows" Value="False" />
-        <Setter Property="AutoGenerateColumns" Value="False" />
-        <Setter Property="IsReadOnly" Value="True" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="RowHeight" Value="48" />
-    </Style>
-
-    <Style x:Key="DarkDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="16,12" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    </Style>
-
     <Style TargetType="GridViewColumnHeader">
         <Setter Property="Background" Value="{DynamicResource SecondaryBackgroundBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
@@ -438,41 +411,6 @@
         <Setter Property="BorderThickness" Value="0,0,1,1" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-    </Style>
-
-    <Style x:Key="DarkDataGridCellStyle" TargetType="DataGridCell">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="DataGridCell">
-                    <Border Background="{TemplateBinding Background}"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center" />
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-        <Style.Triggers>
-            <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-
-    <Style x:Key="DarkDataGridRowStyle" TargetType="DataGridRow">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
-            </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
-            </Trigger>
-        </Style.Triggers>
     </Style>
 
     <!-- ═══════════ Label / Text Styles ═══════════ -->
@@ -495,59 +433,7 @@
         <Setter Property="FontSize" Value="13" />
     </Style>
 
-    <!-- ═══════════ Protocol Badge ═══════════ -->
 
-    <Style x:Key="ProtocolBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
-        <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="Padding" Value="8,3" />
-        <Setter Property="Margin" Value="0,0,4,0" />
-    </Style>
-
-    <!-- ═══════════ ScrollBar ═══════════ -->
-
-    <!-- ═══════════ Ribbon Button Style ═══════════ -->
-    <Style x:Key="RibbonButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-        <Setter Property="Width" Value="64" />
-        <Setter Property="Height" Value="64" />
-        <Setter Property="Margin" Value="2,0" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="border"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="4"
-                            Padding="4">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock x:Name="icon" 
-                                       Text="{TemplateBinding Tag}" 
-                                       FontSize="24" 
-                                       HorizontalAlignment="Center"
-                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI Symbol" />
-                            <ContentPresenter HorizontalAlignment="Center" Margin="0,2,0,0">
-                                <ContentPresenter.Resources>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="FontSize" Value="10" />
-                                    </Style>
-                                </ContentPresenter.Resources>
-                            </ContentPresenter>
-                        </StackPanel>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
     <!-- ═══════════ Sidebar Vertical Tab Style ═══════════ -->
     <Style x:Key="SidebarTabStyle" TargetType="RadioButton">

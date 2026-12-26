@@ -1,8 +1,8 @@
-namespace NexusTerm.Domain.Models;
 
 using NexusTerm.Domain.Exceptions;
 using System.Text.RegularExpressions;
 
+namespace NexusTerm.Domain.Models;
 /// <summary>
 /// Represents the global application settings.
 /// </summary>
@@ -44,6 +44,41 @@ public class AppSettings
     public bool ConfirmTabClose { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets whether dropped remote sessions automatically attempt to reconnect with exponential backoff.
+    /// </summary>
+    public bool AutoReconnectEnabled { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the maximum number of automatic reconnection attempts (1..20).
+    /// </summary>
+    public int AutoReconnectMaxAttempts { get; set; } = 5;
+
+    /// <summary>
+    /// Gets or sets the initial delay in seconds before the first automatic reconnection attempt (1..60).
+    /// </summary>
+    public int AutoReconnectInitialDelaySeconds { get; set; } = 3;
+
+    /// <summary>
+    /// Gets or sets user-customized keyboard shortcuts (ActionId -> Gesture string, e.g. "Ctrl+Shift+P").
+    /// </summary>
+    public Dictionary<string, string> KeyboardShortcuts { get; set; } = GetDefaultKeyboardShortcuts();
+
+    /// <summary>
+    /// Returns the default keyboard shortcut bindings.
+    /// </summary>
+    public static Dictionary<string, string> GetDefaultKeyboardShortcuts() => new()
+    {
+        ["Tab.Next"] = "Ctrl+Tab",
+        ["Tab.Previous"] = "Ctrl+Shift+Tab",
+        ["Tab.Close"] = "Ctrl+W",
+        ["Session.Reconnect"] = "R",
+        ["Session.CloseDisconnected"] = "F",
+        ["Terminal.Search"] = "Ctrl+F",
+        ["CommandPalette.Open"] = "Ctrl+Shift+P",
+        ["Settings.Open"] = "Ctrl+OemComma"
+    };
+
+    /// <summary>
     /// Gets or sets custom user command snippets.
     /// </summary>
     public List<CommandSnippet> UserCommands { get; set; } = new();
@@ -74,6 +109,61 @@ public class AppSettings
     public int CrashLogMaxTotalSizeMb { get; set; } = 50;
 
     /// <summary>
+    /// Gets or sets the custom directory for session output logs.
+    /// When empty, defaults to %LOCALAPPDATA%\NexusTerm\SessionLogs.
+    /// </summary>
+    public string SessionLogDirectory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets whether dynamic regex keyword highlighting is enabled in terminals.
+    /// </summary>
+    public bool EnableKeywordHighlighting { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the list of regex keyword highlighting rules.
+    /// </summary>
+    public List<KeywordHighlightRule> KeywordHighlightRules { get; set; } = GetDefaultHighlightRules();
+
+    /// <summary>
+    /// Returns the default network/system keyword highlighting rules.
+    /// </summary>
+    public static List<KeywordHighlightRule> GetDefaultHighlightRules() => new()
+    {
+        new()
+        {
+            IsEnabled = true,
+            Name = "Erreurs / Down",
+            Pattern = @"\b(ERROR|FAIL|FAILED|DOWN|DENIED|CRITICAL|REFUSED|ERR)\b",
+            ColorHex = "#f87171",
+            IgnoreCase = true
+        },
+        new()
+        {
+            IsEnabled = true,
+            Name = "Avertissements",
+            Pattern = @"\b(WARN|WARNING|TIMEOUT|RETRY|DEGRADED)\b",
+            ColorHex = "#fbbf24",
+            IgnoreCase = true
+        },
+        new()
+        {
+            IsEnabled = true,
+            Name = "Succès / Up",
+            Pattern = @"\b(UP|OK|SUCCESS|CONNECTED|ESTABLISHED|ACTIVE|ENABLED)\b",
+            ColorHex = "#4ade80",
+            IgnoreCase = true
+        },
+        new()
+        {
+            IsEnabled = true,
+            Name = "Adresses IPv4",
+            Pattern = @"\b(?:\d{1,3}\.){3}\d{1,3}\b",
+            ColorHex = "#22d3ee",
+            IgnoreCase = false
+        }
+    };
+
+    /// <summary>
     /// Validates all settings invariants, throwing <see cref="DomainValidationException"/>
     /// on the first violation. Intended for explicit call sites that persist user input
     /// (e.g. the settings dialog) — NOT inside repositories, where unrelated invalid
@@ -83,25 +173,49 @@ public class AppSettings
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(Theme))
+        {
             throw new DomainValidationException("Theme cannot be empty.");
+        }
 
         if (ConnectionTimeout is < 1 or > 300)
+        {
             throw new DomainValidationException($"Connection timeout must be between 1 and 300 seconds (got {ConnectionTimeout}).");
+        }
 
         if (InactivityTimeout is < 0 or > 1440)
+        {
             throw new DomainValidationException($"Inactivity timeout must be between 0 and 1440 minutes, 0 disables it (got {InactivityTimeout}).");
+        }
 
         if (LogRetentionDays is < 1 or > 3650)
+        {
             throw new DomainValidationException($"Log retention days must be between 1 and 3650 (got {LogRetentionDays}).");
+        }
 
         if (AuditLogMaxFileSizeMb is < 1 or > 1024)
+        {
             throw new DomainValidationException($"Audit log max file size must be between 1 and 1024 MB (got {AuditLogMaxFileSizeMb}).");
+        }
 
         if (AuditLogMaxTotalSizeMb is < 5 or > 10240)
+        {
             throw new DomainValidationException($"Audit log max total size must be between 5 and 10240 MB (got {AuditLogMaxTotalSizeMb}).");
+        }
 
         if (CrashLogMaxTotalSizeMb is < 5 or > 10240)
+        {
             throw new DomainValidationException($"Crash log max total size must be between 5 and 10240 MB (got {CrashLogMaxTotalSizeMb}).");
+        }
+
+        if (AutoReconnectMaxAttempts is < 1 or > 20)
+        {
+            throw new DomainValidationException($"Auto-reconnect max attempts must be between 1 and 20 (got {AutoReconnectMaxAttempts}).");
+        }
+
+        if (AutoReconnectInitialDelaySeconds is < 1 or > 60)
+        {
+            throw new DomainValidationException($"Auto-reconnect initial delay must be between 1 and 60 seconds (got {AutoReconnectInitialDelaySeconds}).");
+        }
 
         Ssh.Validate();
     }
@@ -201,32 +315,65 @@ public partial class SshSettings
     internal void Validate()
     {
         if (string.IsNullOrWhiteSpace(FontFamily))
+        {
             throw new DomainValidationException("SSH font family cannot be empty.");
+        }
 
         if (FontSize is < 6 or > 72)
+        {
             throw new DomainValidationException($"SSH font size must be between 6 and 72 (got {FontSize}).");
+        }
 
         if (Scrollback is < 100 or > 1_000_000)
+        {
             throw new DomainValidationException($"Scrollback buffer must be between 100 and 1,000,000 lines (got {Scrollback}).");
+        }
 
         if (AntiIdleIntervalSeconds is < 5 or > 3600)
+        {
             throw new DomainValidationException($"Anti-idle interval must be between 5 and 3600 seconds (got {AntiIdleIntervalSeconds}).");
+        }
 
         ValidateHexColor(BackgroundColor, nameof(BackgroundColor));
         ValidateHexColor(ForegroundColor, nameof(ForegroundColor));
-        if (!string.IsNullOrWhiteSpace(AnsiGreen)) ValidateHexColor(AnsiGreen, nameof(AnsiGreen));
-        if (!string.IsNullOrWhiteSpace(AnsiBlue)) ValidateHexColor(AnsiBlue, nameof(AnsiBlue));
-        if (!string.IsNullOrWhiteSpace(AnsiRed)) ValidateHexColor(AnsiRed, nameof(AnsiRed));
-        if (!string.IsNullOrWhiteSpace(AnsiYellow)) ValidateHexColor(AnsiYellow, nameof(AnsiYellow));
-        if (!string.IsNullOrWhiteSpace(AnsiCyan)) ValidateHexColor(AnsiCyan, nameof(AnsiCyan));
-        if (!string.IsNullOrWhiteSpace(AnsiMagenta)) ValidateHexColor(AnsiMagenta, nameof(AnsiMagenta));
+        if (!string.IsNullOrWhiteSpace(AnsiGreen))
+        {
+            ValidateHexColor(AnsiGreen, nameof(AnsiGreen));
+        }
+
+        if (!string.IsNullOrWhiteSpace(AnsiBlue))
+        {
+            ValidateHexColor(AnsiBlue, nameof(AnsiBlue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(AnsiRed))
+        {
+            ValidateHexColor(AnsiRed, nameof(AnsiRed));
+        }
+
+        if (!string.IsNullOrWhiteSpace(AnsiYellow))
+        {
+            ValidateHexColor(AnsiYellow, nameof(AnsiYellow));
+        }
+
+        if (!string.IsNullOrWhiteSpace(AnsiCyan))
+        {
+            ValidateHexColor(AnsiCyan, nameof(AnsiCyan));
+        }
+
+        if (!string.IsNullOrWhiteSpace(AnsiMagenta))
+        {
+            ValidateHexColor(AnsiMagenta, nameof(AnsiMagenta));
+        }
     }
 
     private static void ValidateHexColor(string value, string fieldName)
     {
         if (!HexColorPattern.IsMatch(value ?? string.Empty))
+        {
             throw new DomainValidationException(
                 $"{fieldName} must be an hex color like #RRGGBB or #AARRGGBB (got '{value}').");
+        }
     }
 }
 

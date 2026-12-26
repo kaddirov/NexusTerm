@@ -17,7 +17,9 @@ public static class SecureStringExtensions
     public static string ToNormalString(this SecureString secureString)
     {
         if (secureString == null)
+        {
             return string.Empty;
+        }
 
         IntPtr valuePtr = IntPtr.Zero;
         try

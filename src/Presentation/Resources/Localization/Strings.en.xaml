@@ -30,7 +30,7 @@
     <!-- About Window -->
     <system:String x:Key="About_Title">About NexusTerm</system:String>
     <system:String x:Key="About_AppName">NexusTerm</system:String>
-    <system:String x:Key="About_Version">Version 1.0.0</system:String>
+    <system:String x:Key="About_Version">Version 1.1.0</system:String>
     <system:String x:Key="About_Description">A secure and high-performance terminal multiplexer supporting SSH, SFTP, and RDP for Windows.</system:String>
     <system:String x:Key="About_Copyright">Copyright © 2026 NexusTerm Project</system:String>
     <system:String x:Key="About_License">Distributed under the MIT License.</system:String>
@@ -90,6 +90,9 @@
     <system:String x:Key="Term_QuickCommands">Quick Commands</system:String>
     <system:String x:Key="Term_LoadRoot">Load Root</system:String>
     <system:String x:Key="Term_ExportHistory">Export History...</system:String>
+    <system:String x:Key="Terminal_StartLog">Record session output</system:String>
+    <system:String x:Key="Terminal_StopLog">Stop recording session output</system:String>
+    <system:String x:Key="Terminal_OpenLogsFolder">Open session logs folder</system:String>
 
     <!-- Settings Window -->
     <system:String x:Key="Settings_Title">Application Settings</system:String>

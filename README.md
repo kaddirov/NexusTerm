@@ -49,7 +49,7 @@ dotnet run --project src/Presentation/NexusTerm.Presentation.csproj
 
 ### Release build
 
-This outputs the standalone folder expected by `installer.iss` (Inno Setup) to `publish_standalone_full\`:
+`installer.iss` (Inno Setup) packages the Release `win-x64` output from `src\Presentation\bin\Release\net8.0-windows\win-x64\` together with `prerequisites\windowsdesktop-runtime-8-win-x64.exe`, outputting the installer to `dist\`:
 
 ```powershell
 dotnet publish src\Presentation\NexusTerm.Presentation.csproj -p:PublishProfile=win-x64

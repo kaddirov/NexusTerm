@@ -12,6 +12,7 @@ using System.Runtime.InteropServices;
 using NexusTerm.Application.Interfaces;
 using NexusTerm.Domain.Enums;
 using NexusTerm.Domain.Models;
+using NexusTerm.Infrastructure.Logging;
 using NexusTerm.Presentation.Core;
 using NexusTerm.Presentation.Services;
 
@@ -32,6 +33,11 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
     private string? _errorMessage;
     private string _remoteOsInfo = string.Empty;
     private readonly IToastService _toastService;
+    private readonly ISessionOutputLogger _outputLogger = new SessionOutputLogger();
+    private bool _isRecording;
+    private System.Threading.CancellationTokenSource? _reconnectCts;
+    private bool _isAutoReconnecting;
+    private string _autoReconnectStatus = string.Empty;
 
     // Parsed OS Info fields
     private string _remoteDist = string.Empty;
@@ -102,6 +108,8 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         ReconnectCommand = new AsyncRelayCommand(ReconnectAsync);
         SearchCommand = new RelayCommand(RequestSearch);
         ExportCommand = new RelayCommand(RequestExport);
+        ToggleRecordingCommand = new RelayCommand(ToggleRecording);
+        CancelAutoReconnectCommand = new RelayCommand(CancelAutoReconnect);
     }
 
     private void OnRemoteOsInfoDetected(string osInfo)
@@ -178,6 +186,66 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         _session = session;
         OnPropertyChanged(nameof(Session));
         OnPropertyChanged(nameof(ConnectionInfo));
+        OnPropertyChanged(nameof(TabColor));
+        OnPropertyChanged(nameof(HasTabColor));
+        OnPropertyChanged(nameof(EnvironmentBadge));
+        OnPropertyChanged(nameof(HasEnvironmentBadge));
+    }
+
+    /// <summary>
+    /// Optional hex color accent for the tab (e.g. "#ef4444" for PROD, "#22c55e" for DEV).
+    /// Stored in <see cref="Session.Options"/> under key "tab_color".
+    /// </summary>
+    public string? TabColor =>
+        _session?.Options != null && _session.Options.TryGetValue("tab_color", out var c) && !string.IsNullOrWhiteSpace(c)
+            ? c
+            : null;
+
+    /// <summary>
+    /// True when this tab has an explicit color accent configured.
+    /// </summary>
+    public bool HasTabColor => !string.IsNullOrEmpty(TabColor);
+
+    /// <summary>
+    /// Optional environment badge label for the tab (e.g. "PROD", "DEV", "STAGING").
+    /// Stored in <see cref="Session.Options"/> under key "env_badge".
+    /// </summary>
+    public string EnvironmentBadge =>
+        _session?.Options != null && _session.Options.TryGetValue("env_badge", out var b) && !string.IsNullOrWhiteSpace(b)
+            ? b.Trim().ToUpperInvariant()
+            : string.Empty;
+
+    /// <summary>
+    /// True when this tab has an environment badge label configured.
+    /// </summary>
+    public bool HasEnvironmentBadge => !string.IsNullOrEmpty(EnvironmentBadge);
+
+    /// <summary>
+    /// Updates the in-memory environment badge and tab color on the underlying session options.
+    /// </summary>
+    public void SetEnvironmentBadge(string? badge, string? colorHex)
+    {
+        if (_session == null) return;
+        var options = new Dictionary<string, string>(_session.Options);
+        if (string.IsNullOrWhiteSpace(badge))
+            options.Remove("env_badge");
+        else
+            options["env_badge"] = badge.Trim().ToUpperInvariant();
+
+        if (string.IsNullOrWhiteSpace(colorHex))
+            options.Remove("tab_color");
+        else
+            options["tab_color"] = colorHex.Trim();
+
+        UpdateSession(_session.WithDetails(
+            _session.Name,
+            _session.Host,
+            _session.Port,
+            _session.CredentialId,
+            _session.IconKey,
+            _session.UseLegacyMode,
+            options,
+            _session.FolderPath));
     }
 
     public string ConnectionInfo => _protocol == ProtocolType.Shell 
@@ -212,6 +280,26 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
     public ICommand ReconnectCommand { get; }
     public ICommand SearchCommand { get; }
     public ICommand ExportCommand { get; }
+    public ICommand ToggleRecordingCommand { get; }
+    public ICommand CancelAutoReconnectCommand { get; }
+
+    public bool IsAutoReconnecting
+    {
+        get => _isAutoReconnecting;
+        private set => SetProperty(ref _isAutoReconnecting, value);
+    }
+
+    public string AutoReconnectStatus
+    {
+        get => _autoReconnectStatus;
+        private set => SetProperty(ref _autoReconnectStatus, value);
+    }
+
+    public bool IsRecording
+    {
+        get => _isRecording;
+        private set => SetProperty(ref _isRecording, value);
+    }
 
     public event Action<SessionEntryViewModel>? CloseRequested;
     public event Func<SessionEntryViewModel, Task>? ReconnectRequested;
@@ -249,8 +337,111 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
                 
                 // Play warning sound
                 System.Media.SystemSounds.Hand.Play();
+
+                // Start smart exponential-backoff auto-reconnect for remote sessions
+                StartAutoReconnectIfEnabled();
             });
         }
+    }
+
+    private void StartAutoReconnectIfEnabled()
+    {
+        if (_isClosing || _protocol is ProtocolType.Shell or ProtocolType.None || ReconnectRequested == null)
+            return;
+
+        bool enabled = true;
+        int maxAttempts = 5;
+        int initialDelaySeconds = 3;
+
+        try
+        {
+            if (System.Windows.Application.Current is App app &&
+                app.ServiceProvider.GetService(typeof(ISettingsRepository)) is ISettingsRepository settingsRepo)
+            {
+                var settings = settingsRepo.LoadSettings();
+                enabled = settings.AutoReconnectEnabled;
+                maxAttempts = Math.Clamp(settings.AutoReconnectMaxAttempts, 1, 20);
+                initialDelaySeconds = Math.Clamp(settings.AutoReconnectInitialDelaySeconds, 1, 60);
+            }
+        }
+        catch
+        {
+            // Fall back to defaults
+        }
+
+        if (!enabled)
+            return;
+
+        CancelAutoReconnect();
+        var cts = new System.Threading.CancellationTokenSource();
+        _reconnectCts = cts;
+        IsAutoReconnecting = true;
+
+        _ = RunAutoReconnectLoopAsync(maxAttempts, initialDelaySeconds, cts.Token);
+    }
+
+    private async Task RunAutoReconnectLoopAsync(int maxAttempts, int initialDelaySeconds, System.Threading.CancellationToken ct)
+    {
+        try
+        {
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                int delaySeconds = (int)Math.Min(initialDelaySeconds * Math.Pow(2, attempt - 1), 60);
+
+                for (int remaining = delaySeconds; remaining > 0; remaining--)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
+                    {
+                        AutoReconnectStatus = $"Reconnexion dans {remaining}s ({attempt}/{maxAttempts})...";
+                    });
+                    await Task.Delay(1000, ct);
+                }
+
+                ct.ThrowIfCancellationRequested();
+                System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
+                {
+                    AutoReconnectStatus = $"Reconnexion en cours ({attempt}/{maxAttempts})...";
+                });
+
+                if (ReconnectRequested != null)
+                {
+                    await ReconnectRequested.Invoke(this);
+                }
+
+                if (!IsDisconnected)
+                {
+                    return;
+                }
+            }
+
+            System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                AutoReconnectStatus = $"Échec après {maxAttempts} tentatives.";
+                IsAutoReconnecting = false;
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
+            {
+                AutoReconnectStatus = string.Empty;
+                IsAutoReconnecting = false;
+            });
+        }
+    }
+
+    public void CancelAutoReconnect()
+    {
+        var cts = _reconnectCts;
+        _reconnectCts = null;
+        if (cts != null)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+        IsAutoReconnecting = false;
+        AutoReconnectStatus = string.Empty;
     }
 
     private async Task ReconnectAsync()
@@ -271,6 +462,75 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         ExportRequested?.Invoke(this);
     }
 
+    private void ToggleRecording()
+    {
+        if (IsRecording)
+        {
+            StopRecording(showToast: true);
+        }
+        else
+        {
+            StartRecording();
+        }
+    }
+
+    private void StartRecording()
+    {
+        if (_host == null || IsRecording) return;
+
+        string? outputDir = null;
+        try
+        {
+            if (System.Windows.Application.Current is App app &&
+                app.ServiceProvider.GetService(typeof(ISettingsRepository)) is ISettingsRepository settingsRepo)
+            {
+                var configuredDir = settingsRepo.LoadSettings().SessionLogDirectory;
+                if (!string.IsNullOrWhiteSpace(configuredDir))
+                {
+                    outputDir = configuredDir;
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to default SessionLogs directory
+        }
+
+        string filePath = _outputLogger.Start(Title, _session?.Host, outputDir);
+        _host.DataReceived += OnHostDataReceived;
+        IsRecording = true;
+
+        _toastService.Show(
+            System.IO.Path.GetFileName(filePath),
+            LocalizationManager.GetString("Terminal_StartLog", "Enregistrement démarré"));
+    }
+
+    private void StopRecording(bool showToast)
+    {
+        if (_host != null)
+        {
+            _host.DataReceived -= OnHostDataReceived;
+        }
+
+        if (!IsRecording && !_outputLogger.IsRecording) return;
+
+        string? filePath = _outputLogger.CurrentFilePath;
+        _outputLogger.Stop();
+        IsRecording = false;
+
+        if (showToast && !string.IsNullOrEmpty(filePath))
+        {
+            _toastService.Show(
+                System.IO.Path.GetFileName(filePath),
+                LocalizationManager.GetString("Terminal_StopLog", "Enregistrement arrêté"));
+        }
+    }
+
+    private void OnHostDataReceived(string data)
+    {
+        _outputLogger.Append(data);
+    }
+
     private void Close()
     {
         CloseRequested?.Invoke(this);
@@ -280,12 +540,15 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
     {
         if (_isClosing) return;
         _isClosing = true;
+        CancelAutoReconnect();
         DetachHost();
+        _outputLogger.Dispose();
         _sftpBrowser?.Dispose();
     }
 
     public void DetachHost()
     {
+        StopRecording(showToast: false);
         if (_host != null)
         {
             _host.SessionTerminated -= OnSessionTerminated;
@@ -303,6 +566,7 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         {
             _host.SessionTerminated += OnSessionTerminated;
             _host.RemoteOsInfoDetected += OnRemoteOsInfoDetected;
+            CancelAutoReconnect();
             IsDisconnected = false;
             ErrorMessage = null;
             if (!string.IsNullOrEmpty(_host.RemoteOsInfo) && !_host.RemoteOsInfo.StartsWith("Inconnu"))

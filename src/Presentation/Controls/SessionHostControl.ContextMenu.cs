@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -165,6 +165,32 @@ public sealed partial class SessionHostControl
         else if (Host != null && !string.IsNullOrWhiteSpace(Host.RemoteOsInfo))
         {
             remoteOsRaw = Host.RemoteOsInfo;
+        }
+
+        // If OS is not yet reliably detected when the context menu opens, sniff the buffered stream synchronously
+        if (sessionVm != null && !sessionVm.IsNetworkDevice &&
+            (string.IsNullOrWhiteSpace(remoteOsRaw) || remoteOsRaw.StartsWith("Linux", StringComparison.OrdinalIgnoreCase) || remoteOsRaw.StartsWith("Inconnu", StringComparison.OrdinalIgnoreCase)))
+        {
+            string bufferedText;
+            lock (_sniffLock)
+            {
+                bufferedText = _sniffBuffer.ToString();
+            }
+
+            if (!string.IsNullOrWhiteSpace(bufferedText))
+            {
+                string clean = AnsiRegex.Replace(bufferedText, "");
+                clean = System.Text.RegularExpressions.Regex.Replace(clean, @"[\x00-\x08\x0B\x0C\x0E-\x1F]+", "");
+                if (!string.IsNullOrWhiteSpace(clean))
+                {
+                    var detected = NexusTerm.Application.Services.NetworkDeviceDetector.SniffFromStream(clean, Host?.ServerVersion);
+                    if (detected != null)
+                    {
+                        remoteOsRaw = detected.ToDelimitedString();
+                        sessionVm.RemoteOsInfo = remoteOsRaw;
+                    }
+                }
+            }
         }
 
         string detectedDistro = string.Empty;

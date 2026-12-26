@@ -85,3 +85,11 @@ dev-tools/
 publish_*/
 publish/
 
+# Secrets & certificates (NEVER commit)
+.env*
+*.pem
+*.key
+*.pfx
+appsettings*.json
+secrets.json
+

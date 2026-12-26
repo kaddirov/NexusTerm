@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddSingleton<ISessionHostFactory, SessionHostFactory>();
         services.AddSingleton<ISecureAuditLogger, SecureAuditLogger>();
         services.AddSingleton<ICrashLogger, CrashLogger>();
+        services.AddTransient<ISessionOutputLogger, SessionOutputLogger>();
         services.AddSingleton<IIconService, FileSystemIconService>();
         services.AddSingleton<ISettingsRepository, JsonSettingsRepository>();
         services.AddSingleton<IArchiveService, ArchiveService>();

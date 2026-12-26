@@ -22,6 +22,22 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                     <Button Command="{Binding GoUpCommand}" Content="⮝" FontSize="13" Width="28" Height="28" Padding="2" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_GoUp}"/>
                     <Button Command="{Binding RefreshCommand}" Content="🔄" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Common_Refresh}"/>
+                    <Button Command="{Binding ToggleBookmarkCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" ToolTip="Ajouter / retirer ce dossier des favoris SFTP">
+                        <TextBlock FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="☆" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCurrentPathBookmarked}" Value="True">
+                                            <Setter Property="Text" Value="★" />
+                                            <Setter Property="Foreground" Value="#F59E0B" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
                     <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="4,4" />
                     <Button Command="{Binding CreateFileCommand}" Content="📄+" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFile}"/>
                     <Button Command="{Binding CreateDirectoryCommand}" Content="📁+" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFolder}"/>
@@ -79,6 +95,42 @@
                               VerticalAlignment="Center"
                               ToolTip="{DynamicResource Sftp_AutoFollowTooltip}"
                               Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                    <!-- SFTP Bookmarks Strip -->
+                    <ItemsControl ItemsSource="{Binding Bookmarks}" Margin="0,4,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource TertiaryBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Margin="0,0,4,3"
+                                        Padding="4,1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{Binding}"
+                                                Command="{Binding DataContext.NavigateToBookmarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Background="Transparent" BorderThickness="0"
+                                                Foreground="{DynamicResource PrimaryTextBrush}"
+                                                FontSize="10" Cursor="Hand" Padding="2,0"
+                                                ToolTip="Ouvrir ce dossier" />
+                                        <Button Content="✕"
+                                                Command="{Binding DataContext.RemoveBookmarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Background="Transparent" BorderThickness="0"
+                                                Foreground="{DynamicResource MutedTextBrush}"
+                                                FontSize="9" Cursor="Hand" Padding="3,0,0,0"
+                                                ToolTip="Retirer des favoris" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </StackPanel>
         </Border>
