@@ -24,7 +24,10 @@ public class CommandSnippet
     public List<CommandParameter> ExtractParameters()
     {
         var parameters = new List<CommandParameter>();
-        if (string.IsNullOrWhiteSpace(CommandText)) return parameters;
+        if (string.IsNullOrWhiteSpace(CommandText))
+        {
+            return parameters;
+        }
 
         var matches = VariableRegex.Matches(CommandText);
         var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

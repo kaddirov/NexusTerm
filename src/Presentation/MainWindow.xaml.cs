@@ -162,17 +162,15 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Check modifiers: allow None or Shift (so 'r' and 'R', 'f' and 'F' work identically)
-        // Block Ctrl, Alt, or Windows key combinations
+        // Check configured shortcuts for disconnected session actions
         var modifiers = System.Windows.Input.Keyboard.Modifiers;
-        if ((modifiers & (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Alt | System.Windows.Input.ModifierKeys.Windows)) != 0)
-        {
-            return;
-        }
-
-        // Virtual key codes: 'R' is 0x52, 'F' is 0x46
         int vk = (int)msg.wParam;
-        if (vk == 0x52) // R or r
+
+        var shortcuts = GetConfiguredShortcuts();
+        string reconnectShortcut = shortcuts.TryGetValue("Session.Reconnect", out var rs) ? rs : "R";
+        string closeShortcut = shortcuts.TryGetValue("Session.CloseDisconnected", out var cs) ? cs : "F";
+
+        if (Services.ShortcutHelper.MatchesVirtualKey(reconnectShortcut, vk, modifiers))
         {
             if (selectedSession.ReconnectCommand.CanExecute(null))
             {
@@ -180,7 +178,7 @@ public partial class MainWindow : Window
                 selectedSession.ReconnectCommand.Execute(null);
             }
         }
-        else if (vk == 0x46) // F or f
+        else if (Services.ShortcutHelper.MatchesVirtualKey(closeShortcut, vk, modifiers))
         {
             if (selectedSession.CloseCommand.CanExecute(null))
             {
@@ -188,6 +186,29 @@ public partial class MainWindow : Window
                 selectedSession.CloseCommand.Execute(null);
             }
         }
+    }
+
+    private static IReadOnlyDictionary<string, string> GetConfiguredShortcuts()
+    {
+        try
+        {
+            if (System.Windows.Application.Current is App app)
+            {
+                var settingsRepo = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                    .GetService<NexusTerm.Application.Interfaces.ISettingsRepository>(app.ServiceProvider);
+                var shortcuts = settingsRepo?.LoadSettings().KeyboardShortcuts;
+                if (shortcuts != null && shortcuts.Count > 0)
+                {
+                    return shortcuts;
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to defaults
+        }
+
+        return NexusTerm.Domain.Models.AppSettings.GetDefaultKeyboardShortcuts();
     }
 
     private void ApplyMicaEffect()

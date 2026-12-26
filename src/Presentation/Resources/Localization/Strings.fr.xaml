@@ -30,7 +30,7 @@
     <!-- About Window -->
     <system:String x:Key="About_Title">À propos de NexusTerm</system:String>
     <system:String x:Key="About_AppName">NexusTerm</system:String>
-    <system:String x:Key="About_Version">Version 1.0.0</system:String>
+    <system:String x:Key="About_Version">Version 1.1.0</system:String>
     <system:String x:Key="About_Description">Un multiplexeur de terminaux sécurisé et performant supportant SSH, SFTP et RDP pour Windows.</system:String>
     <system:String x:Key="About_Copyright">Copyright © 2026 NexusTerm Project</system:String>
     <system:String x:Key="About_License">Distribué sous licence MIT.</system:String>
@@ -90,6 +90,9 @@
     <system:String x:Key="Term_QuickCommands">Commandes rapides</system:String>
     <system:String x:Key="Term_LoadRoot">Load Root</system:String>
     <system:String x:Key="Term_ExportHistory">Exporter l'historique...</system:String>
+    <system:String x:Key="Terminal_StartLog">Enregistrer la sortie de session</system:String>
+    <system:String x:Key="Terminal_StopLog">Arrêter l'enregistrement de session</system:String>
+    <system:String x:Key="Terminal_OpenLogsFolder">Ouvrir le dossier des journaux de session</system:String>
 
     <!-- Settings Window -->
     <system:String x:Key="Settings_Title">Paramètres de l'application</system:String>

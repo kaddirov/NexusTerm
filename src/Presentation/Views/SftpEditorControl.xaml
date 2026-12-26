@@ -61,6 +61,28 @@
                             <TextBlock Text="{DynamicResource Editor_Search}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
+
+                    <!-- Diff Button -->
+                    <Button x:Name="DiffButton" Style="{DynamicResource GhostButtonStyle}" 
+                            Padding="10,5" Margin="4,0,0,0" Click="DiffButton_Click"
+                            ToolTip="Comparer les modifications locales avec la version actuelle sur le serveur">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⇄" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Diff" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Separator -->
+                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="6,2" />
+
+                    <!-- Auto-Save Toggle -->
+                    <CheckBox x:Name="AutoSaveCheckBox" Content="Auto-Save"
+                              VerticalAlignment="Center" Margin="4,0,0,0"
+                              Foreground="{DynamicResource SecondaryTextBrush}"
+                              FontSize="12"
+                              ToolTip="Sauvegarde automatique sur le serveur (2 s après la dernière frappe) avec détection de conflit"
+                              Checked="AutoSaveCheckBox_Changed"
+                              Unchecked="AutoSaveCheckBox_Changed" />
                 </StackPanel>
                 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">

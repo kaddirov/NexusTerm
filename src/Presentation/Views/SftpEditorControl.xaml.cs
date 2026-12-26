@@ -18,6 +18,8 @@ public partial class SftpEditorControl : System.Windows.Controls.UserControl
     private string _originalContent = string.Empty;
     private int _lastSearchIndex = -1;
     private bool _isDirty = false;
+    private bool _isSaving = false;
+    private readonly System.Windows.Threading.DispatcherTimer _autoSaveTimer;
 
     public event EventHandler? DirtyStateChanged;
     public event EventHandler? FileSaved;
@@ -38,6 +40,12 @@ public partial class SftpEditorControl : System.Windows.Controls.UserControl
         EditorText.TextArea.Caret.PositionChanged += Caret_PositionChanged;
         
         SetupSyntaxHighlighting();
+
+        _autoSaveTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(2)
+        };
+        _autoSaveTimer.Tick += AutoSaveTimer_Tick;
         
         Loaded += async (s, e) => await LoadFileAsync();
     }
@@ -67,18 +75,66 @@ public partial class SftpEditorControl : System.Windows.Controls.UserControl
         }
     }
 
-    public async Task SaveFileAsync()
+    public Task SaveFileAsync() => SaveFileAsync(isAutoSave: false);
+
+    public async Task SaveFileAsync(bool isAutoSave)
     {
+        if (_isSaving) return;
         if (EditorText.Text == _originalContent)
         {
-            StatusTextBlock.Text = "Aucune modification";
+            if (!isAutoSave)
+            {
+                StatusTextBlock.Text = "Aucune modification";
+            }
             return;
         }
 
+        _isSaving = true;
+        _autoSaveTimer.Stop();
         try
         {
-            LoadingOverlay.Visibility = Visibility.Visible;
-            StatusTextBlock.Text = "Enregistrement en cours...";
+            LoadingOverlay.Visibility = isAutoSave ? Visibility.Collapsed : Visibility.Visible;
+            StatusTextBlock.Text = isAutoSave ? "Auto-save..." : "Enregistrement en cours...";
+
+            // Conflict detection: compare current remote content against the version loaded at open/last save
+            try
+            {
+                string currentRemote = await _sftpService.ReadTextFileAsync(_remotePath);
+                if (currentRemote != _originalContent)
+                {
+                    if (isAutoSave)
+                    {
+                        StatusTextBlock.Text = "⚠ Conflit détecté — auto-save suspendu (cliquez Diff)";
+                        return;
+                    }
+
+                    var choice = CustomMessageBox.Show(
+                        Window.GetWindow(this) ?? System.Windows.Application.Current.MainWindow,
+                        "Ce fichier a été modifié sur le serveur depuis son ouverture.\n\nOui : Écraser la version du serveur\nNon : Recharger la version du serveur",
+                        "Conflit détecté",
+                        MessageBoxButton.YesNoCancel,
+                        MessageBoxImage.Warning);
+
+                    if (choice == MessageBoxResult.No)
+                    {
+                        _originalContent = currentRemote;
+                        EditorText.Text = currentRemote;
+                        _isDirty = false;
+                        DirtyStateChanged?.Invoke(this, EventArgs.Empty);
+                        StatusTextBlock.Text = "Rechargé depuis le serveur";
+                        return;
+                    }
+                    if (choice != MessageBoxResult.Yes)
+                    {
+                        StatusTextBlock.Text = "Enregistrement annulé (conflit)";
+                        return;
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore read failure during conflict check and let write/sudo fallback handle permissions
+            }
             
             await TryWriteFileWithSudoFallbackAsync();
             
@@ -86,15 +142,21 @@ public partial class SftpEditorControl : System.Windows.Controls.UserControl
             _isDirty = false;
             DirtyStateChanged?.Invoke(this, EventArgs.Empty);
             FileSaved?.Invoke(this, EventArgs.Empty);
-            StatusTextBlock.Text = $"Enregistré à {DateTime.Now:HH:mm:ss}";
+            StatusTextBlock.Text = isAutoSave
+                ? $"Auto-enregistré à {DateTime.Now:HH:mm:ss}"
+                : $"Enregistré à {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
         {
-            CustomMessageBox.Show(Window.GetWindow(this) ?? System.Windows.Application.Current.MainWindow, $"Erreur lors de l'enregistrement:\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (!isAutoSave)
+            {
+                CustomMessageBox.Show(Window.GetWindow(this) ?? System.Windows.Application.Current.MainWindow, $"Erreur lors de l'enregistrement:\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             StatusTextBlock.Text = "Erreur d'enregistrement";
         }
         finally
         {
+            _isSaving = false;
             LoadingOverlay.Visibility = Visibility.Collapsed;
         }
     }
@@ -136,14 +198,25 @@ public partial class SftpEditorControl : System.Windows.Controls.UserControl
 
     private void SetupSyntaxHighlighting()
     {
-        string extension = System.IO.Path.GetExtension(_remotePath);
-        if (!string.IsNullOrEmpty(extension))
+        string extension = System.IO.Path.GetExtension(_remotePath).ToLowerInvariant();
+        if (string.IsNullOrEmpty(extension)) return;
+
+        var def = HighlightingManager.Instance.GetDefinitionByExtension(extension);
+        if (def == null)
         {
-            var def = HighlightingManager.Instance.GetDefinitionByExtension(extension);
-            if (def != null)
+            def = extension switch
             {
-                EditorText.SyntaxHighlighting = def;
-            }
+                ".conf" or ".cfg" or ".ini" or ".env" => HighlightingManager.Instance.GetDefinition("INI")
+                    ?? HighlightingManager.Instance.GetDefinitionByExtension(".xml"),
+                ".sh" or ".bash" or ".zsh" => HighlightingManager.Instance.GetDefinition("PowerShell"),
+                ".yaml" or ".yml" or ".json" => HighlightingManager.Instance.GetDefinition("JavaScript"),
+                _ => null
+            };
+        }
+
+        if (def != null)
+        {
+            EditorText.SyntaxHighlighting = def;
         }
     }
 
@@ -155,6 +228,123 @@ public partial class SftpEditorControl : System.Windows.Controls.UserControl
         {
             DirtyStateChanged?.Invoke(this, EventArgs.Empty);
         }
+
+        if (_isDirty && AutoSaveCheckBox?.IsChecked == true && !_isSaving)
+        {
+            _autoSaveTimer.Stop();
+            _autoSaveTimer.Start();
+        }
+    }
+
+    private async void AutoSaveTimer_Tick(object? sender, EventArgs e)
+    {
+        _autoSaveTimer.Stop();
+        if (_isDirty && AutoSaveCheckBox?.IsChecked == true && !_isSaving)
+        {
+            await SaveFileAsync(isAutoSave: true);
+        }
+    }
+
+    private void AutoSaveCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (AutoSaveCheckBox?.IsChecked == true)
+        {
+            StatusTextBlock.Text = "Auto-Save activé (2s)";
+            if (_isDirty)
+            {
+                _autoSaveTimer.Stop();
+                _autoSaveTimer.Start();
+            }
+        }
+        else
+        {
+            _autoSaveTimer.Stop();
+            StatusTextBlock.Text = "Auto-Save désactivé";
+        }
+    }
+
+    private async void DiffButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            StatusTextBlock.Text = "Calcul du diff...";
+            string remoteNow = await _sftpService.ReadTextFileAsync(_remotePath);
+            ShowDiffWindow(remoteNow, EditorText.Text);
+            StatusTextBlock.Text = "Prêt";
+        }
+        catch (Exception ex)
+        {
+            CustomMessageBox.Show(Window.GetWindow(this) ?? System.Windows.Application.Current.MainWindow, $"Impossible de lire le fichier distant pour le diff :\n{ex.Message}", "Erreur Diff", MessageBoxButton.OK, MessageBoxImage.Error);
+            StatusTextBlock.Text = "Erreur Diff";
+        }
+    }
+
+    private void ShowDiffWindow(string remoteText, string localText)
+    {
+        var remoteLines = remoteText.Replace("\r\n", "\n").Split('\n');
+        var localLines = localText.Replace("\r\n", "\n").Split('\n');
+        int max = Math.Max(remoteLines.Length, localLines.Length);
+        int added = 0, removed = 0;
+
+        var panel = new StackPanel();
+        for (int i = 0; i < max; i++)
+        {
+            string? r = i < remoteLines.Length ? remoteLines[i] : null;
+            string? l = i < localLines.Length ? localLines[i] : null;
+
+            if (r == l)
+            {
+                panel.Children.Add(MakeDiffLine($"  {i + 1,4} | {l}", "#94a3b8", "Transparent"));
+            }
+            else
+            {
+                if (r != null)
+                {
+                    removed++;
+                    panel.Children.Add(MakeDiffLine($"- {i + 1,4} | {r}", "#fca5a5", "#3b1717"));
+                }
+                if (l != null)
+                {
+                    added++;
+                    panel.Children.Add(MakeDiffLine($"+ {i + 1,4} | {l}", "#86efac", "#16331e"));
+                }
+            }
+        }
+
+        var win = new Window
+        {
+            Title = $"Diff local / distant — {FileName} (+{added} / -{removed})",
+            Width = 860,
+            Height = 560,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Window.GetWindow(this),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(15, 23, 42)),
+            Content = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Content = panel,
+                Padding = new Thickness(8)
+            }
+        };
+        win.ShowDialog();
+    }
+
+    private static TextBlock MakeDiffLine(string text, string fgHex, string bgHex)
+    {
+        var tb = new TextBlock
+        {
+            Text = text,
+            FontFamily = new System.Windows.Media.FontFamily("Consolas"),
+            FontSize = 12,
+            Padding = new Thickness(6, 1, 6, 1),
+            Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(fgHex)!
+        };
+        if (bgHex != "Transparent")
+        {
+            tb.Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(bgHex)!;
+        }
+        return tb;
     }
 
     private void Caret_PositionChanged(object? sender, EventArgs e)

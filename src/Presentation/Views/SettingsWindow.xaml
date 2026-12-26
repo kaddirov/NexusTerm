@@ -21,20 +21,43 @@
         <converters:StringToBrushConverter x:Key="StringToBrushConverter" />
         
         <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-            <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-            <Setter Property="Margin" Value="0,0,2,0" />
-            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            <Setter Property="Margin" Value="0,1,0,1" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderThickness="0" CornerRadius="4,4,0,0">
-                            <ContentPresenter ContentSource="Header" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="0"
+                                CornerRadius="6"
+                                Cursor="Hand">
+                            <Grid>
+                                <Border x:Name="ActiveBar"
+                                        Width="3"
+                                        Height="16"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        CornerRadius="2"
+                                        Background="{DynamicResource AccentBrush}"
+                                        Visibility="Collapsed" />
+                                <ContentPresenter ContentSource="Header"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center" />
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                            </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SecondaryBackgroundBrush}" />
+                                <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible" />
                                 <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -47,6 +70,194 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+
+        <!-- Modern Pill Badge Slider + Stepper Buttons (Option 4 + 5) -->
+        <Style x:Key="PillBadgeSliderStyle" TargetType="Slider">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="SmallChange" Value="1" />
+            <Setter Property="LargeChange" Value="1" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <RepeatButton Grid.Column="0"
+                                          Command="Slider.DecreaseLarge"
+                                          Content="−"
+                                          Width="22" Height="22"
+                                          Margin="0,0,8,0"
+                                          Padding="0"
+                                          FontSize="13"
+                                          FontWeight="Bold"
+                                          Cursor="Hand"
+                                          Foreground="{DynamicResource PrimaryTextBrush}"
+                                          Background="{DynamicResource DialogBackgroundBrush}"
+                                          BorderBrush="{DynamicResource BorderBrush}"
+                                          BorderThickness="1">
+                                <RepeatButton.Template>
+                                    <ControlTemplate TargetType="RepeatButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="5">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+
+                            <Track x:Name="PART_Track" Grid.Column="1" VerticalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Cursor="Hand">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="5" CornerRadius="3,0,0,3" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Cursor="Hand">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="5" CornerRadius="0,3,3,0" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Cursor="Hand" FocusVisualStyle="{x:Null}">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="{DynamicResource AccentBrush}"
+                                                        CornerRadius="10"
+                                                        Padding="8,2"
+                                                        MinWidth="34"
+                                                        Height="20"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Value, RelativeSource={RelativeSource AncestorType=Slider}, StringFormat={}{0:0}}"
+                                                               Foreground="White"
+                                                               FontSize="11"
+                                                               FontWeight="Bold"
+                                                               FontFamily="Consolas"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+
+                            <RepeatButton Grid.Column="2"
+                                          Command="Slider.IncreaseLarge"
+                                          Content="+"
+                                          Width="22" Height="22"
+                                          Margin="8,0,0,0"
+                                          Padding="0"
+                                          FontSize="13"
+                                          FontWeight="Bold"
+                                          Cursor="Hand"
+                                          Foreground="{DynamicResource PrimaryTextBrush}"
+                                          Background="{DynamicResource DialogBackgroundBrush}"
+                                          BorderBrush="{DynamicResource BorderBrush}"
+                                          BorderThickness="1">
+                                <RepeatButton.Template>
+                                    <ControlTemplate TargetType="RepeatButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="5">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Accordion Expander Style -->
+        <Style x:Key="AccordionExpanderStyle" TargetType="Expander">
+            <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <StackPanel>
+                                <ToggleButton x:Name="HeaderToggle"
+                                              IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Cursor="Hand"
+                                              FocusVisualStyle="{x:Null}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="HdrBd"
+                                                    Background="Transparent"
+                                                    CornerRadius="8"
+                                                    Padding="14,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock x:Name="Chevron"
+                                                               Grid.Column="0"
+                                                               Text="▸"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,10,0" />
+                                                    <ContentPresenter Grid.Column="1"
+                                                                      ContentSource="Content"
+                                                                      VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="HdrBd" Property="Background" Value="{DynamicResource SecondaryBackgroundBrush}" />
+                                                </Trigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="Chevron" Property="Text" Value="▾" />
+                                                    <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                    <ContentPresenter ContentSource="Header" />
+                                </ToggleButton>
+                                <Border x:Name="ContentPanel"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="14,12"
+                                        Visibility="Collapsed">
+                                    <ContentPresenter ContentSource="Content" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ContentPanel" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- Vector Flag DataTemplate for Language Selector -->
@@ -164,9 +375,29 @@
                         WindowChrome.IsHitTestVisibleInChrome="True" />
             </Grid>
 
-            <!-- Tabs row with bottom border -->
-            <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,0,16,0">
-                <TabControl Background="Transparent" BorderThickness="0" x:Name="SettingsTabs">
+            <!-- Sidebar + Content -->
+            <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,1">
+                <TabControl Background="Transparent" BorderThickness="0" x:Name="SettingsTabs" TabStripPlacement="Left">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0"
+                                        Background="{DynamicResource TertiaryBackgroundBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="0,0,1,0"
+                                        Padding="8,12">
+                                    <StackPanel IsItemsHost="True" />
+                                </Border>
+                                <ContentPresenter Grid.Column="1"
+                                                  ContentSource="SelectedContent"
+                                                  Margin="4,0,4,0" />
+                            </Grid>
+                        </ControlTemplate>
+                    </TabControl.Template>
                     <!-- Default content for TabControl is its Items (TabItems) -->
                     
                     <TabItem IsSelected="True">
@@ -176,7 +407,12 @@
                                 <TextBlock Text="{DynamicResource Settings_TabGeneral}" FontWeight="Medium" />
                             </StackPanel>
                         </TabItem.Header>
-                        <Grid Margin="16,16,16,16">
+                        <StackPanel Margin="16,20,16,16">
+                            <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                <Expander.Header>
+                                    <TextBlock Text="Préférences générales" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </Expander.Header>
+                        <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="28" />
@@ -214,10 +450,11 @@
                                     <TextBlock Text="{DynamicResource Settings_TabBehavior}" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
                                 </StackPanel>
 
-                                <CheckBox Content="{DynamicResource Settings_ConfirmTabClose}" 
-                                          IsChecked="{Binding ConfirmTabClose, Mode=TwoWay}" 
+                                <CheckBox IsChecked="{Binding ConfirmTabClose, Mode=TwoWay}" 
                                           Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,10"
-                                          ToolTip="{DynamicResource Settings_ConfirmTabClose}"/>
+                                          ToolTip="{DynamicResource Settings_ConfirmTabClose}">
+                                    <TextBlock Text="{DynamicResource Settings_ConfirmTabClose}" TextWrapping="Wrap" />
+                                </CheckBox>
 
                                 <CheckBox Content="Vérifier les mises à jour au démarrage"
                                           IsChecked="{Binding CheckForUpdatesOnStartup, Mode=TwoWay}"
@@ -244,19 +481,21 @@
                                 </StackPanel>
 
                                 <TextBlock Text="{DynamicResource Settings_TimeoutSeconds}" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
-                                <Grid Margin="0,0,0,24">
-                                    <Slider x:Name="TimeoutSlider" Minimum="1" Maximum="20" IsSnapToTickEnabled="True" TickFrequency="1"
+                                <Grid Margin="0,4,0,22">
+                                    <Slider x:Name="TimeoutSlider" Style="{StaticResource PillBadgeSliderStyle}"
+                                            Minimum="1" Maximum="20" IsSnapToTickEnabled="True" TickFrequency="1"
                                             Value="{Binding ConnectionTimeout, Mode=TwoWay}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Value, ElementName=TimeoutSlider, StringFormat={}{0}s}" 
-                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-25,0,0"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-28,0,0"
                                                Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <TextBlock Text="{DynamicResource Settings_InactivityTimeout}" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,0" />
-                                <Grid Margin="0,0,0,16">
-                                    <Slider x:Name="InactivitySlider" Minimum="0" Maximum="60" IsSnapToTickEnabled="True" TickFrequency="1"
+                                <Grid Margin="0,4,0,16">
+                                    <Slider x:Name="InactivitySlider" Style="{StaticResource PillBadgeSliderStyle}"
+                                            Minimum="0" Maximum="60" IsSnapToTickEnabled="True" TickFrequency="1"
                                             Value="{Binding InactivityTimeout, Mode=TwoWay}" VerticalAlignment="Center" />
-                                    <TextBlock VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,-25,0,0"
+                                    <TextBlock VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,-28,0,0"
                                                Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
@@ -272,6 +511,8 @@
                                 </Grid>
                             </StackPanel>
                         </Grid>
+                            </Expander>
+                        </StackPanel>
                     </TabItem>
                     
                     <TabItem>
@@ -281,7 +522,12 @@
                                 <TextBlock Text="RDP" FontWeight="Medium" />
                             </StackPanel>
                         </TabItem.Header>
-                        <Grid Margin="16,24,16,16">
+                        <StackPanel Margin="16,20,16,16">
+                            <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                <Expander.Header>
+                                    <TextBlock Text="Bureau à distance (RDP)" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </Expander.Header>
+                        <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
@@ -356,6 +602,8 @@
                                 </StackPanel>
                             </Grid>
                         </Grid>
+                            </Expander>
+                        </StackPanel>
                     </TabItem>
                     
                     <TabItem>
@@ -366,114 +614,100 @@
                             </StackPanel>
                         </TabItem.Header>
                         
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <Grid Margin="16,16,16,16">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                
-                                <!-- Top: Options in 2 Columns -->
-                                <Grid Grid.Row="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="28" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                        <Grid Margin="16,12,16,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
 
-                                    <!-- Column 0: Typography & Security / Anti-idle -->
-                                    <StackPanel Grid.Column="0">
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                            <TextBlock Text="A" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="TYPOGRAPHIE" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
-                                        </StackPanel>
+                            <!-- Sticky Live Terminal Preview (always visible while scrolling/expanding) -->
+                            <Border Grid.Row="0" Background="{Binding SshBackgroundColor, Converter={StaticResource StringToBrushConverter}}" 
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,10" Padding="12,8">
+                                <StackPanel>
+                                    <TextBlock Text="APERÇU EN DIRECT" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4" />
+                                    <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}" Margin="0,0,0,2">
+                                        <Run Text="ensp@WORKER-3" Foreground="{Binding SshAnsiGreen, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
+                                        <Run Text=":" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
+                                        <Run Text="~" Foreground="{Binding SshAnsiBlue, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
+                                        <Run Text="$ ls -la" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
+                                    </TextBlock>
+                                    <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}" Margin="0,0,0,2">
+                                        <Run Text="drwxr-xr-x  4 ensp ensp 4096 Sep  6 15:30 " Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
+                                        <Run Text="documents" Foreground="{Binding SshAnsiBlue, Converter={StaticResource StringToBrushConverter}}" FontWeight="Bold" />
+                                    </TextBlock>
+                                    <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}">
+                                        <Run Text="ensp@WORKER-3" Foreground="{Binding SshAnsiGreen, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
+                                        <Run Text=":" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
+                                        <Run Text="~" Foreground="{Binding SshAnsiBlue, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
+                                        <Run Text="$ █" Foreground="{Binding SshAnsiGreen, Converter={StaticResource StringToBrushConverter}}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
 
-                                        <TextBlock Text="Police d'écriture" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
-                                        <ComboBox Style="{DynamicResource DarkComboBoxStyle}" 
-                                                  ItemsSource="{Binding AvailableFontFamilies}"
-                                                  SelectedItem="{Binding SshFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                                                  Margin="0,0,0,4" />
-                                        <TextBlock Text="⚠ Cascadia Code et Fira Code nécessitent une installation manuelle."
-                                                   FontSize="10" FontStyle="Italic"
-                                                   Foreground="{DynamicResource MutedTextBrush}"
-                                                   TextWrapping="Wrap"
-                                                   Margin="0,0,0,10" />
-
-                                        <Grid Margin="0,0,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="12" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="Taille de police" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
-                                                <ComboBox Style="{DynamicResource DarkComboBoxStyle}" 
-                                                          ItemsSource="{Binding AvailableFontSizes}"
-                                                          SelectedValue="{Binding SshFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                                                          SelectedValuePath="Value"
-                                                          DisplayMemberPath="Label" />
-                                            </StackPanel>
-
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock Text="Historique (lignes)" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
-                                                <ComboBox Style="{DynamicResource DarkComboBoxStyle}" 
-                                                          ItemsSource="{Binding AvailableScrollbacks}"
-                                                          SelectedValue="{Binding Scrollback, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                                                          SelectedValuePath="Value"
-                                                          DisplayMemberPath="Label" />
-                                            </StackPanel>
-                                        </Grid>
-
-                                        <!-- Sécurité & Anti-idle -->
-                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
-                                            <TextBlock Text="🛡" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="SÉCURITÉ &amp; COMPATIBILITÉ" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
-                                        </StackPanel>
-
-                                        <CheckBox IsChecked="{Binding DefaultUseLegacyAlgorithms}" 
-                                                  Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,8"
-                                                  ToolTip="Active les algorithmes obsolètes par défaut pour les nouvelles sessions.">
-                                            <TextBlock Text="Autoriser les anciens algorithmes SSH (Cisco / Legacy)" TextWrapping="Wrap" FontSize="11" />
-                                        </CheckBox>
-                                                  
-                                        <CheckBox IsChecked="{Binding DefaultStrictHostKeyChecking}" 
-                                                  Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,12"
-                                                  ToolTip="Exige la validation de l'empreinte de la clé SSH avant la connexion pour les nouvelles sessions.">
-                                            <TextBlock Text="Vérification stricte de la clé d'hôte (Strict Host Key)" TextWrapping="Wrap" FontSize="11" />
-                                        </CheckBox>
-
-                                        <CheckBox IsChecked="{Binding EnableAntiIdle}" 
-                                                  Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,2"
-                                                  ToolTip="Envoie automatiquement un battement terminal invisible toutes les 60s pour empêcher les switchs et serveurs de couper la session d'inactivité.">
-                                            <TextBlock Text="Activer l'Anti-Idle terminal (Maintien actif Cisco)" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="11" />
-                                        </CheckBox>
-                                        <TextBlock Text="Empêche l'EXEC-timeout automatique des switchs par heartbeat transparent."
-                                                   FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="22,0,0,0" />
-                                    </StackPanel>
-
-                                    <!-- Column 1: Spacer -->
-
-                                    <!-- Column 2: Terminal Colors -->
-                                    <StackPanel Grid.Column="2">
-                                        <Grid Margin="0,0,0,12">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="🎨" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="{DynamicResource Settings_TerminalColors}" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                            <Button Command="{Binding ResetSshColorsCommand}"
-                                                    HorizontalAlignment="Right"
-                                                    VerticalAlignment="Center"
-                                                    Style="{DynamicResource GhostButtonStyle}"
-                                                    ToolTip="Rétablir les couleurs par défaut du terminal"
-                                                    Padding="6,2"
-                                                    Cursor="Hand">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="↺" FontSize="12" FontWeight="Bold" Margin="0,0,4,0" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{DynamicResource Settings_ResetColors}" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,4,0">
+                                    <!-- 1. Typographie & Historique -->
+                                    <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="False">
+                                        <Expander.Header>
+                                            <Grid>
+                                                <TextBlock Text="Typographie &amp; Historique" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding SshFontFamily}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Expander.Header>
+                                        <StackPanel>
+                                            <TextBlock Text="Police d'écriture" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <ComboBox Style="{DynamicResource DarkComboBoxStyle}" 
+                                                      ItemsSource="{Binding AvailableFontFamilies}"
+                                                      SelectedItem="{Binding SshFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                                      Margin="0,0,0,4" />
+                                            <TextBlock Text="⚠ Cascadia Code et Fira Code nécessitent une installation manuelle."
+                                                       FontSize="10" FontStyle="Italic"
+                                                       Foreground="{DynamicResource MutedTextBrush}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,0,0,10" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="12" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="Taille de police" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                                    <ComboBox Style="{DynamicResource DarkComboBoxStyle}" 
+                                                              ItemsSource="{Binding AvailableFontSizes}"
+                                                              SelectedValue="{Binding SshFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                                              SelectedValuePath="Value"
+                                                              DisplayMemberPath="Label" />
                                                 </StackPanel>
-                                            </Button>
-                                        </Grid>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="Historique (lignes)" Style="{DynamicResource FormLabelStyle}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                                    <ComboBox Style="{DynamicResource DarkComboBoxStyle}" 
+                                                              ItemsSource="{Binding AvailableScrollbacks}"
+                                                              SelectedValue="{Binding Scrollback, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                                              SelectedValuePath="Value"
+                                                              DisplayMemberPath="Label" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Expander>
+
+                                    <!-- 2. Couleurs du terminal & Palette ANSI -->
+                                    <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                        <Expander.Header>
+                                            <Grid>
+                                                <TextBlock Text="Couleurs du terminal &amp; Palette ANSI" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                                <Button Command="{Binding ResetSshColorsCommand}"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        Style="{DynamicResource GhostButtonStyle}"
+                                                        ToolTip="Rétablir les couleurs par défaut du terminal"
+                                                        Padding="6,1"
+                                                        Cursor="Hand">
+                                                    <TextBlock Text="↺ Rétablir" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+                                                </Button>
+                                            </Grid>
+                                        </Expander.Header>
+                                        <StackPanel>
 
                                         <!-- Fond & Texte par défaut côte à côte -->
                                         <Grid Margin="0,0,0,10">
@@ -561,37 +795,142 @@
                                             </Button>
                                         </Grid>
                                     </StackPanel>
-                                </Grid>
+                                    </Expander>
 
-                                <!-- Row 1: Single Terminal Preview Box (at the bottom) -->
-                                <Border Grid.Row="1" Background="{Binding SshBackgroundColor, Converter={StaticResource StringToBrushConverter}}" 
-                                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,14,0,0" Padding="14,10">
+                                <!-- 3. Sécurité & Compatibilité -->
+                                <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="False">
+                                    <Expander.Header>
+                                        <TextBlock Text="Sécurité &amp; Compatibilité" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    </Expander.Header>
                                     <StackPanel>
-                                        <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}" Margin="0,0,0,4">
-                                            <Run Text="ensp@WORKER-3" Foreground="{Binding SshAnsiGreen, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
-                                            <Run Text=":" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
-                                            <Run Text="~" Foreground="{Binding SshAnsiBlue, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
-                                            <Run Text="$ ls -la" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
-                                        </TextBlock>
-                                        <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}" Margin="0,0,0,4">
-                                            <Run Text="drwxr-xr-x  4 ensp ensp 4096 Sep  6 15:30 " Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
-                                            <Run Text="documents" Foreground="{Binding SshAnsiBlue, Converter={StaticResource StringToBrushConverter}}" FontWeight="Bold" />
-                                        </TextBlock>
-                                        <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}" Margin="0,0,0,4">
-                                            <Run Text="-rw-r--r--  1 ensp ensp  220 Sep  6 15:30 " Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
-                                            <Run Text=".bashrc" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
-                                        </TextBlock>
-                                        <TextBlock FontFamily="{Binding SshFontFamily}" FontSize="{Binding SshFontSize}">
-                                            <Run Text="ensp@WORKER-3" Foreground="{Binding SshAnsiGreen, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
-                                            <Run Text=":" Foreground="{Binding SshForegroundColor, Converter={StaticResource StringToBrushConverter}}" />
-                                            <Run Text="~" Foreground="{Binding SshAnsiBlue, Converter={StaticResource StringToBrushConverter}}" FontWeight="SemiBold" />
-                                            <Run Text="$ █" Foreground="{Binding SshAnsiGreen, Converter={StaticResource StringToBrushConverter}}" />
-                                        </TextBlock>
+                                        <CheckBox IsChecked="{Binding DefaultUseLegacyAlgorithms}" 
+                                                  Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,8"
+                                                  ToolTip="Active les algorithmes obsolètes par défaut pour les nouvelles sessions.">
+                                            <TextBlock Text="Autoriser les anciens algorithmes SSH (Cisco / Legacy)" TextWrapping="Wrap" FontSize="11" />
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding DefaultStrictHostKeyChecking}" 
+                                                  Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,12"
+                                                  ToolTip="Exige la validation de l'empreinte de la clé SSH avant la connexion pour les nouvelles sessions.">
+                                            <TextBlock Text="Vérification stricte de la clé d'hôte (Strict Host Key)" TextWrapping="Wrap" FontSize="11" />
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding EnableAntiIdle}" 
+                                                  Style="{DynamicResource DarkCheckBoxStyle}" Margin="0,0,0,2"
+                                                  ToolTip="Envoie automatiquement un battement terminal invisible toutes les 60s pour empêcher les switchs et serveurs de couper la session d'inactivité.">
+                                            <TextBlock Text="Activer l'Anti-Idle terminal (Maintien actif Cisco)" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="11" />
+                                        </CheckBox>
+                                        <TextBlock Text="Empêche l'EXEC-timeout automatique des switchs par heartbeat transparent."
+                                                   FontSize="10" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="22,0,0,0" />
                                     </StackPanel>
-                                </Border>
+                                </Expander>
 
-                            </Grid>
+                                <!-- 4. Dynamic Keyword Highlighting -->
+                                <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="False">
+                                    <Expander.Header>
+                                        <TextBlock Text="Coloration syntaxique dynamique (Regex)" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    </Expander.Header>
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="COLORATION SYNTAXIQUE DYNAMIQUE (REGEX)" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
+                                        <CheckBox Grid.Column="1" Content="Activer"
+                                                  IsChecked="{Binding EnableKeywordHighlighting}"
+                                                  Foreground="{DynamicResource PrimaryTextBrush}"
+                                                  FontSize="12"
+                                                  FontWeight="SemiBold"
+                                                  VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <ItemsControl ItemsSource="{Binding HighlightRules}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource TertiaryBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="8,3"
+                                                        Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="118" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Activer cette règle" />
+                                                        <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                                 Background="Transparent" BorderThickness="0"
+                                                                 Foreground="{DynamicResource PrimaryTextBrush}"
+                                                                 FontSize="12" FontWeight="SemiBold"
+                                                                 VerticalContentAlignment="Center"
+                                                                 Margin="0,0,8,0" ToolTip="Nom de la règle" />
+                                                        <TextBox Grid.Column="2" Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}"
+                                                                 Background="Transparent" BorderThickness="0"
+                                                                 Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                 FontFamily="Consolas" FontSize="11.5"
+                                                                 VerticalContentAlignment="Center"
+                                                                 Margin="0,0,8,0" ToolTip="Expression régulière" />
+                                                        <Border Grid.Column="3"
+                                                                Background="{DynamicResource CardBackgroundBrush}"
+                                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="6"
+                                                                Padding="6,3"
+                                                                Margin="0,0,8,0"
+                                                                VerticalAlignment="Center">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Border Width="14" Height="14" CornerRadius="4"
+                                                                        Background="{Binding ColorHex, Converter={StaticResource StringToBrushConverter}}"
+                                                                        Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                                <TextBox Text="{Binding ColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                                         Background="Transparent" BorderThickness="0"
+                                                                         Foreground="{DynamicResource PrimaryTextBrush}"
+                                                                         FontFamily="Consolas" FontSize="11.5"
+                                                                         Width="58"
+                                                                         VerticalContentAlignment="Center"
+                                                                         ToolTip="Couleur hexadécimale (ex. #4ade80)" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <CheckBox Grid.Column="4" Content="Aa" IsChecked="{Binding IgnoreCase}"
+                                                                  Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                  FontSize="11.5"
+                                                                  VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Ignorer la casse" />
+                                                        <Button Grid.Column="5" Content="✕"
+                                                                Command="{Binding DataContext.RemoveHighlightRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Background="Transparent" BorderThickness="0"
+                                                                Foreground="{DynamicResource MutedTextBrush}"
+                                                                Cursor="Hand" FontSize="12"
+                                                                Padding="4,2"
+                                                                ToolTip="Supprimer cette règle" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Button Content="+ Ajouter une règle"
+                                                Command="{Binding AddHighlightRuleCommand}"
+                                                Style="{DynamicResource PrimaryButtonStyle}"
+                                                Padding="12,5"
+                                                FontSize="12"
+                                                Margin="0,0,8,0" />
+                                        <Button Content="Réinitialiser par défaut"
+                                                Command="{Binding ResetHighlightRulesCommand}"
+                                                Style="{DynamicResource SecondaryButtonStyle}"
+                                                Padding="12,5"
+                                                FontSize="12" />
+                                    </StackPanel>
+                                </StackPanel>
+                                </Expander>
+                                </StackPanel>
                         </ScrollViewer>
+                        </Grid>
                     </TabItem>
                     <TabItem>
                         <TabItem.Header>
@@ -601,13 +940,18 @@
                             </StackPanel>
                         </TabItem.Header>
                         
-                        <StackPanel Margin="16,24,16,16">
+                        <StackPanel Margin="16,20,16,16">
+                            <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                <Expander.Header>
+                                    <TextBlock Text="Sauvegarde &amp; Restauration (.ntbx)" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </Expander.Header>
+                                <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                 <TextBlock Text="📦" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="BACKUP ET RESTAURATION (.NTBX)" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Settings_BackupRestore}" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
                             </StackPanel>
 
-                            <TextBlock Text="Exportez tous vos paramètres, sessions et identifiants (incluant les clés SSH) dans un seul fichier chiffré." 
+                            <TextBlock Text="{DynamicResource Settings_BackupDesc}" 
                                        TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,24" FontSize="12" LineHeight="18" />
 
                             <Grid>
@@ -619,20 +963,22 @@
 
                                 <Border Grid.Column="0" Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                                     <StackPanel>
-                                        <TextBlock Text="Exporter" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,6" />
+                                        <TextBlock Text="{DynamicResource Settings_ExportBtn}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,6" />
                                         <TextBlock Text="Crée une archive .ntbx." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,12" />
-                                        <Button Content="Exporter" Command="{Binding ExportCommand}" Style="{DynamicResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Padding="0,6" />
+                                        <Button Content="{DynamicResource Settings_ExportBtn}" Command="{Binding ExportCommand}" Style="{DynamicResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Padding="0,6" />
                                     </StackPanel>
                                 </Border>
 
                                 <Border Grid.Column="2" Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                                     <StackPanel>
-                                        <TextBlock Text="Restaurer" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,6" />
+                                        <TextBlock Text="{DynamicResource Settings_RestoreBtn}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,6" />
                                         <TextBlock Text="Restaure une archive .ntbx." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,12" />
-                                        <Button Content="Restaurer" Command="{Binding ImportCommand}" Style="{DynamicResource SecondaryButtonStyle}" HorizontalAlignment="Stretch" Padding="0,6" />
+                                        <Button Content="{DynamicResource Settings_RestoreBtn}" Command="{Binding ImportCommand}" Style="{DynamicResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Padding="0,6" />
                                     </StackPanel>
                                 </Border>
                             </Grid>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </TabItem>
                     <TabItem>
@@ -654,9 +1000,49 @@
                                 <TextBlock Text="RACCOURCIS CLAVIER DISPONIBLES" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
                             </StackPanel>
 
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <StackPanel Margin="0,0,8,0">
-                                    <Border Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
+                                <StackPanel Margin="0,0,4,0">
+                                    <!-- 1. Raccourcis personnalisables -->
+                                    <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                        <Expander.Header>
+                                            <Grid>
+                                                <TextBlock Text="Raccourcis personnalisables" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                                <Button Command="{Binding ResetShortcutsCommand}"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center"
+                                                        Style="{DynamicResource GhostButtonStyle}"
+                                                        ToolTip="Réinitialiser les raccourcis par défaut"
+                                                        Padding="6,1"
+                                                        Cursor="Hand">
+                                                    <TextBlock Text="↺ Réinitialiser" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+                                                </Button>
+                                            </Grid>
+                                        </Expander.Header>
+                                        <ItemsControl ItemsSource="{Binding KeyboardShortcuts}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{DynamicResource DialogBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,5">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="150" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding ActionId}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                                            <TextBox Grid.Column="1" Text="{Binding Gesture, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="12" Padding="6,2" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
+
+                                    <!-- 2. Aide-mémoire des raccourcis intégrés -->
+                                    <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="False">
+                                        <Expander.Header>
+                                            <TextBlock Text="Aide-mémoire des raccourcis intégrés" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                        </Expander.Header>
+                                        <StackPanel>
+                                    <Border Background="{DynamicResource DialogBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -704,6 +1090,8 @@
                                             </Border>
                                         </Grid>
                                     </Border>
+                                        </StackPanel>
+                                    </Expander>
                                 </StackPanel>
                             </ScrollViewer>
                         </Grid>
@@ -727,8 +1115,12 @@
                                 <TextBlock Text="RÉINITIALISER L'APPLICATION" Style="{DynamicResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
                             </StackPanel>
 
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <StackPanel Margin="0,0,8,0">
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
+                                <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                    <Expander.Header>
+                                        <TextBlock Text="Maintenance &amp; Réinitialisation" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                    </Expander.Header>
+                                <StackPanel Margin="0,0,4,0">
                                     <TextBlock Text="Sélectionnez les éléments que vous souhaitez réinitialiser. Attention, certaines actions sont irréversibles." 
                                                TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,20" FontSize="12" LineHeight="18" />
 
@@ -796,6 +1188,7 @@
                                             Style="{DynamicResource DangerButtonStyle}" 
                                             HorizontalAlignment="Left" Padding="20,10" Margin="0,0,0,16" />
                                 </StackPanel>
+                                </Expander>
                             </ScrollViewer>
                         </Grid>
                     </TabItem>
@@ -806,7 +1199,11 @@
                                 <TextBlock Text="{DynamicResource Settings_TabLogs}" FontWeight="Medium" />
                             </StackPanel>
                         </TabItem.Header>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="16,24,16,16">
+                        <ScrollViewer VerticalScrollBarVisibility="Hidden" Margin="16,24,16,16">
+                            <Expander Style="{StaticResource AccordionExpanderStyle}" IsExpanded="True">
+                                <Expander.Header>
+                                    <TextBlock Text="Journaux &amp; Rétention" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                </Expander.Header>
                             <StackPanel Margin="0,0,8,0">
                                 <TextBlock Text="{DynamicResource Settings_LogsHeader}" Style="{DynamicResource SectionHeaderStyle}" Margin="0,0,0,12" />
                                 <Border Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
@@ -887,7 +1284,32 @@
                                         </Grid>
                                     </Grid>
                                 </Border>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding SessionLogDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{DynamicResource DarkTextBoxStyle}"
+                                             ToolTip="%LOCALAPPDATA%\NexusTerm\SessionLogs"
+                                             Margin="0,0,8,0" />
+                                    <Button Grid.Column="1"
+                                            Content="Parcourir..."
+                                            Command="{Binding BrowseSessionLogDirectoryCommand}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
+                                            Padding="12,8"
+                                            Margin="0,0,8,0" />
+                                    <Button Grid.Column="2"
+                                            Content="{DynamicResource Terminal_OpenLogsFolder}"
+                                            Command="{Binding OpenSessionLogsFolderCommand}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
+                                            Padding="12,8" />
+                                </Grid>
                             </StackPanel>
+                            </Expander>
                         </ScrollViewer>
                     </TabItem>
                 </TabControl>

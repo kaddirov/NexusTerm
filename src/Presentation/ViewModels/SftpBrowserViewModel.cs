@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Security;
 using System.Threading;
@@ -38,6 +38,8 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     private Views.SftpMultiTabWindow? _editorWindow;
     private CancellationTokenSource? _searchCts;
     private CancellationTokenSource? _loadDirCts;
+    private string? _homeDirectory;
+    private int _isNavigating;
 
     public SftpBrowserViewModel(ISftpService sftpService, IDialogService dialogService, IEventAggregator eventAggregator)
     {
@@ -47,6 +49,23 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         Files = new ObservableCollection<RemoteFileDto>();
 
         RefreshCommand = new RelayCommand(async _ => await LoadDirectoryAsync(_currentDirectory));
+        ToggleBookmarkCommand = new RelayCommand(_ => ToggleBookmark());
+        NavigateToBookmarkCommand = new RelayCommand(async obj =>
+        {
+            if (obj is string path && !string.IsNullOrWhiteSpace(path))
+            {
+                await LoadDirectoryAsync(path);
+            }
+        });
+        RemoveBookmarkCommand = new RelayCommand(obj =>
+        {
+            if (obj is string path && Bookmarks.Remove(path))
+            {
+                SaveBookmarks();
+                OnPropertyChanged(nameof(IsCurrentPathBookmarked));
+            }
+        });
+        LoadBookmarks();
         ItemDoubleClickedCommand = new RelayCommand(async obj =>
         {
             if (obj is RemoteFileDto file)
@@ -136,6 +155,64 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<RemoteFileDto> Files { get; }
     public ObservableCollection<SftpTransferItem> ActiveTransfers { get; } = new();
+    public ObservableCollection<string> Bookmarks { get; } = new();
+
+    public ICommand ToggleBookmarkCommand { get; }
+    public ICommand NavigateToBookmarkCommand { get; }
+    public ICommand RemoveBookmarkCommand { get; }
+
+    public bool IsCurrentPathBookmarked => Bookmarks.Contains(_currentDirectory, StringComparer.Ordinal);
+
+    private static string BookmarksFilePath =>
+        Path.Combine(NexusTerm.Domain.Common.AppDataPaths.BaseDataDirectory, "sftp_bookmarks.json");
+
+    private string GetBookmarkSessionKey() =>
+        string.IsNullOrWhiteSpace(_sftpService.CurrentDirectory) ? "default" : (_sftpService.GetType().Name + ":" + (_homeDirectory ?? "default"));
+
+    private void ToggleBookmark()
+    {
+        if (string.IsNullOrWhiteSpace(_currentDirectory)) return;
+        if (Bookmarks.Contains(_currentDirectory, StringComparer.Ordinal))
+        {
+            Bookmarks.Remove(_currentDirectory);
+        }
+        else
+        {
+            Bookmarks.Add(_currentDirectory);
+        }
+        SaveBookmarks();
+        OnPropertyChanged(nameof(IsCurrentPathBookmarked));
+    }
+
+    private void LoadBookmarks()
+    {
+        try
+        {
+            if (!File.Exists(BookmarksFilePath)) return;
+            var json = File.ReadAllText(BookmarksFilePath);
+            var list = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<string>>(json);
+            if (list == null) return;
+            Bookmarks.Clear();
+            foreach (var p in list.Distinct(StringComparer.Ordinal))
+            {
+                if (!string.IsNullOrWhiteSpace(p)) Bookmarks.Add(p);
+            }
+            OnPropertyChanged(nameof(IsCurrentPathBookmarked));
+        }
+        catch { }
+    }
+
+    private void SaveBookmarks()
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(BookmarksFilePath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            var json = System.Text.Json.JsonSerializer.Serialize(Bookmarks.ToList(), new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(BookmarksFilePath, json);
+        }
+        catch { }
+    }
 
     public ICommand RefreshCommand { get; }
     public ICommand ItemDoubleClickedCommand { get; }
@@ -158,7 +235,13 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     public string CurrentDirectory
     {
         get => _currentDirectory;
-        set => SetProperty(ref _currentDirectory, value);
+        set
+        {
+            if (SetProperty(ref _currentDirectory, value))
+            {
+                OnPropertyChanged(nameof(IsCurrentPathBookmarked));
+            }
+        }
     }
 
     public bool IsLoading
@@ -302,6 +385,7 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     {
         if (_sftpService.IsConnected)
         {
+            _homeDirectory = _sftpService.CurrentDirectory;
             CurrentDirectory = _sftpService.CurrentDirectory;
             await LoadDirectoryAsync(CurrentDirectory);
         }
@@ -314,16 +398,37 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     {
         if (string.IsNullOrWhiteSpace(directoryPath)) return;
         if (!_sftpService.IsConnected) return;
-        if (string.Equals(CurrentDirectory.TrimEnd('/'), directoryPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return;
+
+        string targetPath = directoryPath.Trim();
+        if (targetPath == "~" || targetPath.StartsWith("~/", StringComparison.Ordinal))
+        {
+            if (string.IsNullOrWhiteSpace(_homeDirectory)) return;
+
+            string home = _homeDirectory.TrimEnd('/');
+            targetPath = targetPath == "~"
+                ? (string.IsNullOrEmpty(home) ? "/" : home)
+                : $"{home}{targetPath.Substring(1)}";
+        }
+
+        if (string.Equals(CurrentDirectory.TrimEnd('/'), targetPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return;
+        if (Interlocked.CompareExchange(ref _isNavigating, 1, 0) != 0) return;
 
         try
         {
-            await _sftpService.ChangeDirectoryAsync(directoryPath);
+            await _sftpService.ChangeDirectoryAsync(targetPath);
             await LoadDirectoryAsync(_sftpService.CurrentDirectory);
+        }
+        catch (OperationCanceledException)
+        {
+            // Ignore cancelled or stale navigation updates
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"NavigateToDirectoryAsync failed: {ex.Message}");
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _isNavigating, 0);
         }
     }
 

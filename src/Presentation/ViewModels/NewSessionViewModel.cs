@@ -36,6 +36,31 @@ public sealed class NewSessionViewModel : ViewModelBase
     private string _errorMessage = string.Empty;
     private bool _isBusy;
     private string _iconKey = string.Empty;
+    private string _selectedTabColor = string.Empty;
+    private string _selectedEnvironmentBadge = string.Empty;
+
+    public string TabColorHex
+    {
+        get => _selectedTabColor;
+        set
+        {
+            if (SetProperty(ref _selectedTabColor, value ?? string.Empty))
+            {
+                OnPropertyChanged(nameof(HasCustomTabColor));
+            }
+        }
+    }
+
+    public bool HasCustomTabColor => !string.IsNullOrWhiteSpace(_selectedTabColor);
+
+    public string EnvironmentBadgeText
+    {
+        get => _selectedEnvironmentBadge;
+        set => SetProperty(ref _selectedEnvironmentBadge, value ?? string.Empty);
+    }
+
+    public ICommand PickTabColorCommand { get; }
+    public ICommand ClearTabColorCommand { get; }
 
     // Edit mode fields
     private bool _isEditMode;
@@ -101,6 +126,8 @@ public sealed class NewSessionViewModel : ViewModelBase
         SaveOnlyCommand = new AsyncRelayCommand(DoSaveOnlyAsync, CanConnect);
         CancelCommand = new RelayCommand(() => _eventAggregator.Publish(new CloseNewSessionMessage(false)));
         ChooseIconCommand = new AsyncRelayCommand(ChooseIconAsync);
+        PickTabColorCommand = new RelayCommand(PickTabColor);
+        ClearTabColorCommand = new RelayCommand(() => TabColorHex = string.Empty);
         AddCredentialCommand = new RelayCommand(ExecuteOpenAddCredential);
         RefreshSerialPortsCommand = new RelayCommand(RefreshSerialPorts);
 
@@ -231,6 +258,9 @@ public sealed class NewSessionViewModel : ViewModelBase
             if (options.TryGetValue("Parity", out var par) && Enum.TryParse<System.IO.Ports.Parity>(par, true, out var parVal)) SerialParity = parVal;
             if (options.TryGetValue("StopBits", out var sb) && Enum.TryParse<System.IO.Ports.StopBits>(sb, true, out var sbVal)) SerialStopBits = sbVal;
             if (options.TryGetValue("FlowControl", out var fc) && Enum.TryParse<System.IO.Ports.Handshake>(fc, true, out var fcVal)) SerialFlowControl = fcVal;
+            // Tab badge / color
+            EnvironmentBadgeText = options.TryGetValue("env_badge", out var eb) ? eb : string.Empty;
+            TabColorHex = options.TryGetValue("tab_color", out var tc) ? tc : string.Empty;
         }
         // Mirror useLegacyMode for SSH
         if (protocol == ProtocolType.SSH) SshLegacyAlgorithms = useLegacyMode;
@@ -709,7 +739,7 @@ public sealed class NewSessionViewModel : ViewModelBase
     
     private Dictionary<string, string> GetSessionOptions()
     {
-        return new Dictionary<string, string>
+        var opts = new Dictionary<string, string>
         {
             // RDP options
             ["RdpRedirectDrives"] = RedirectDrives.ToString(),
@@ -729,6 +759,39 @@ public sealed class NewSessionViewModel : ViewModelBase
             ["StopBits"] = SerialStopBits.ToString(),
             ["FlowControl"] = SerialFlowControl.ToString()
         };
+
+        if (!string.IsNullOrWhiteSpace(_selectedEnvironmentBadge))
+            opts["env_badge"] = _selectedEnvironmentBadge;
+        if (!string.IsNullOrWhiteSpace(_selectedTabColor))
+            opts["tab_color"] = _selectedTabColor;
+
+        return opts;
+    }
+
+    private void PickTabColor()
+    {
+        using var dialog = new System.Windows.Forms.ColorDialog
+        {
+            FullOpen = true
+        };
+
+        if (!string.IsNullOrWhiteSpace(_selectedTabColor))
+        {
+            try
+            {
+                var mediaColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(_selectedTabColor);
+                dialog.Color = System.Drawing.Color.FromArgb(mediaColor.A, mediaColor.R, mediaColor.G, mediaColor.B);
+            }
+            catch
+            {
+                // Ignore invalid existing color string
+            }
+        }
+
+        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+        {
+            TabColorHex = $"#{dialog.Color.R:X2}{dialog.Color.G:X2}{dialog.Color.B:X2}";
+        }
     }
 
     private async Task ChooseIconAsync(object? _)

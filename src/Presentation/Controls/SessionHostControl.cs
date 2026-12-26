@@ -148,6 +148,7 @@ public sealed partial class SessionHostControl : ContentControl
     
     // Rolling buffer and state for background network device sniffing & OSC processing
     private readonly StringBuilder _sniffBuffer = new();
+    private readonly StringBuilder _oscBuffer = new();
     private readonly object _sniffLock = new();
     private bool _isSniffPending = false;
 
@@ -435,7 +436,7 @@ public sealed partial class SessionHostControl : ContentControl
             try
             {
                 var uri = new Uri(cleanPath);
-                cleanPath = uri.AbsolutePath;
+                cleanPath = Uri.UnescapeDataString(uri.AbsolutePath);
             }
             catch
             {
@@ -524,6 +525,17 @@ public sealed partial class SessionHostControl : ContentControl
 
             await _webView.CoreWebView2.ExecuteScriptAsync(
                 $"initTerminal({Js(font)}, {size}, {Js(bg)}, {Js(fg)}, {scrollback}, {Js(ansiColors)});");
+
+            var highlightRulesPayload = (settingsToApply.KeywordHighlightRules ?? new()).Select(r => new
+            {
+                isEnabled = r.IsEnabled,
+                name = r.Name,
+                pattern = r.Pattern,
+                colorHex = r.ColorHex,
+                ignoreCase = r.IgnoreCase
+            });
+            await _webView.CoreWebView2.ExecuteScriptAsync(
+                $"if (window.setHighlightConfig) setHighlightConfig({Js(settingsToApply.EnableKeywordHighlighting)}, {Js(highlightRulesPayload)});");
             
             _isTerminalReady = true;
             if (_startupBuffer.Length > 0)
@@ -657,6 +669,12 @@ public sealed partial class SessionHostControl : ContentControl
                 _sniffBuffer.Remove(0, _sniffBuffer.Length - 4096);
             }
 
+            _oscBuffer.Append(data);
+            if (_oscBuffer.Length > 8192)
+            {
+                _oscBuffer.Remove(0, _oscBuffer.Length - 8192);
+            }
+
             if (!_isSniffPending)
             {
                 _isSniffPending = true;
@@ -699,21 +717,31 @@ public sealed partial class SessionHostControl : ContentControl
         try
         {
             string sniffData;
+            string oscData;
+            bool hasCarryOver;
             lock (_sniffLock)
             {
                 sniffData = _sniffBuffer.ToString();
+                oscData = _oscBuffer.ToString();
+                _oscBuffer.Clear();
+                hasCarryOver = _oscCarryOver.Length > 0;
                 _isSniffPending = false;
             }
 
-            if (string.IsNullOrEmpty(sniffData)) return;
+            if (string.IsNullOrEmpty(sniffData) && string.IsNullOrEmpty(oscData)) return;
 
             // Background sniffing of network devices (regex heavy)
-            SniffNetworkDeviceStream(sniffData);
+            if (!string.IsNullOrEmpty(sniffData))
+            {
+                SniffNetworkDeviceStream(sniffData);
+            }
 
             // Background extraction of OSC sequences (OSC 7 for CWD, OSC 0/2 for title)
-            if (sniffData.Contains("\x1b]7;") || sniffData.Contains("\x1b]0;") || sniffData.Contains("\x1b]2;"))
+            // Only scan newly arrived bytes (plus any incomplete carry-over), never the rolling sniff buffer.
+            if (!string.IsNullOrEmpty(oscData) &&
+                (hasCarryOver || oscData.Contains("\x1b]7;") || oscData.Contains("\x1b]0;") || oscData.Contains("\x1b]2;")))
             {
-                ExtractOscFromRawData(sniffData);
+                ExtractOscFromRawData(oscData);
             }
         }
         catch (Exception ex)
@@ -761,41 +789,81 @@ public sealed partial class SessionHostControl : ContentControl
         }
     }
 
+    private const int MaxOscCarryOverLength = 2048;
+    private string _oscCarryOver = string.Empty;
+
     private void ExtractOscFromRawData(string text)
     {
         try
         {
+            string data;
+            lock (_sniffLock)
+            {
+                data = _oscCarryOver.Length > 0 ? _oscCarryOver + text : text;
+                _oscCarryOver = string.Empty;
+            }
+
+            string pendingCarryOver = string.Empty;
+
             // OSC 7: ESC ] 7 ; url ST or BEL
-            int osc7Idx = text.IndexOf("\x1b]7;");
+            int osc7Idx = data.IndexOf("\x1b]7;");
             while (osc7Idx >= 0)
             {
                 int start = osc7Idx + 4;
-                int end = text.IndexOfAny(new[] { '\a', '\x1b' }, start);
+                int end = data.IndexOfAny(new[] { '\a', '\x1b' }, start);
+                if (end < 0)
+                {
+                    if (data.Length - osc7Idx <= MaxOscCarryOverLength)
+                    {
+                        pendingCarryOver = data.Substring(osc7Idx);
+                    }
+                    break;
+                }
                 if (end > start)
                 {
-                    string oscUrl = text.Substring(start, end - start);
+                    string oscUrl = data.Substring(start, end - start);
                     NotifyTerminalDirectoryChanged(oscUrl);
                 }
-                osc7Idx = text.IndexOf("\x1b]7;", start);
+                osc7Idx = data.IndexOf("\x1b]7;", end);
             }
 
             // OSC 0 / 2: title changes
-            int oscTitleIdx = text.IndexOf("\x1b]0;");
-            if (oscTitleIdx < 0) oscTitleIdx = text.IndexOf("\x1b]2;");
+            int oscTitleIdx = data.IndexOf("\x1b]0;");
+            int osc2Idx = data.IndexOf("\x1b]2;");
+            if (oscTitleIdx < 0 || (osc2Idx >= 0 && osc2Idx < oscTitleIdx))
+            {
+                oscTitleIdx = osc2Idx;
+            }
             while (oscTitleIdx >= 0)
             {
                 int start = oscTitleIdx + 4;
-                int end = text.IndexOfAny(new[] { '\a', '\x1b' }, start);
+                int end = data.IndexOfAny(new[] { '\a', '\x1b' }, start);
+                if (end < 0)
+                {
+                    if (pendingCarryOver.Length == 0 && data.Length - oscTitleIdx <= MaxOscCarryOverLength)
+                    {
+                        pendingCarryOver = data.Substring(oscTitleIdx);
+                    }
+                    break;
+                }
                 if (end > start)
                 {
-                    string title = text.Substring(start, end - start);
+                    string title = data.Substring(start, end - start);
                     ParseTitleForDirectory(title);
                 }
-                int next0 = text.IndexOf("\x1b]0;", start);
-                int next2 = text.IndexOf("\x1b]2;", start);
+                int next0 = data.IndexOf("\x1b]0;", end);
+                int next2 = data.IndexOf("\x1b]2;", end);
                 if (next0 >= 0 && next2 >= 0) oscTitleIdx = Math.Min(next0, next2);
                 else if (next0 >= 0) oscTitleIdx = next0;
                 else oscTitleIdx = next2;
+            }
+
+            if (pendingCarryOver.Length > 0)
+            {
+                lock (_sniffLock)
+                {
+                    _oscCarryOver = pendingCarryOver;
+                }
             }
         }
         catch (Exception ex)

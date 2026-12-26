@@ -9,6 +9,23 @@ using NexusTerm.Presentation.Services;
 
 namespace NexusTerm.Presentation.ViewModels;
 
+public class KeyboardShortcutItem : ViewModelBase
+{
+    private string _actionId = string.Empty;
+    public string ActionId
+    {
+        get => _actionId;
+        set => SetProperty(ref _actionId, value);
+    }
+
+    private string _gesture = string.Empty;
+    public string Gesture
+    {
+        get => _gesture;
+        set => SetProperty(ref _gesture, value);
+    }
+}
+
 public class SettingsViewModel : ViewModelBase
 {
     private readonly ISettingsRepository _settingsRepository;
@@ -54,11 +71,41 @@ public class SettingsViewModel : ViewModelBase
         ConnectionTimeout = _settings.ConnectionTimeout;
         InactivityTimeout = _settings.InactivityTimeout;
         ConfirmTabClose = _settings.ConfirmTabClose;
+        AutoReconnectEnabled = _settings.AutoReconnectEnabled;
+        AutoReconnectMaxAttempts = _settings.AutoReconnectMaxAttempts;
+        AutoReconnectInitialDelaySeconds = _settings.AutoReconnectInitialDelaySeconds;
+        KeyboardShortcuts = new System.Collections.ObjectModel.ObservableCollection<KeyboardShortcutItem>(
+            AppSettings.GetDefaultKeyboardShortcuts().Select(kvp => new KeyboardShortcutItem
+            {
+                ActionId = kvp.Key,
+                Gesture = _settings.KeyboardShortcuts != null && _settings.KeyboardShortcuts.TryGetValue(kvp.Key, out var custom) && !string.IsNullOrWhiteSpace(custom)
+                    ? custom
+                    : kvp.Value
+            }));
+        ResetShortcutsCommand = new RelayCommand(() =>
+        {
+            KeyboardShortcuts.Clear();
+            foreach (var kvp in AppSettings.GetDefaultKeyboardShortcuts())
+            {
+                KeyboardShortcuts.Add(new KeyboardShortcutItem { ActionId = kvp.Key, Gesture = kvp.Value });
+            }
+        });
         CheckForUpdatesOnStartup = _settings.CheckForUpdatesOnStartup;
         LogRetentionDays = _settings.LogRetentionDays;
         AuditLogMaxFileSizeMb = _settings.AuditLogMaxFileSizeMb;
         AuditLogMaxTotalSizeMb = _settings.AuditLogMaxTotalSizeMb;
         CrashLogMaxTotalSizeMb = _settings.CrashLogMaxTotalSizeMb;
+        SessionLogDirectory = _settings.SessionLogDirectory ?? string.Empty;
+        EnableKeywordHighlighting = _settings.EnableKeywordHighlighting;
+        HighlightRules = new System.Collections.ObjectModel.ObservableCollection<KeywordHighlightRule>(
+            (_settings.KeywordHighlightRules ?? AppSettings.GetDefaultHighlightRules()).Select(r => new KeywordHighlightRule
+            {
+                IsEnabled = r.IsEnabled,
+                Name = r.Name,
+                Pattern = r.Pattern,
+                ColorHex = r.ColorHex,
+                IgnoreCase = r.IgnoreCase
+            }));
         DefaultUseLegacyAlgorithms = _settings.Ssh.DefaultUseLegacyAlgorithms;
         DefaultStrictHostKeyChecking = _settings.Ssh.DefaultStrictHostKeyChecking;
         EnableAntiIdle = _settings.Ssh.EnableAntiIdle;
@@ -84,6 +131,31 @@ public class SettingsViewModel : ViewModelBase
         ExportCommand = new AsyncRelayCommand(ExportAsync);
         ImportCommand = new AsyncRelayCommand(ImportAsync);
         PerformResetCommand = new AsyncRelayCommand(PerformResetAsync);
+        OpenSessionLogsFolderCommand = new RelayCommand(OpenSessionLogsFolder);
+        BrowseSessionLogDirectoryCommand = new RelayCommand(BrowseSessionLogDirectory);
+        AddHighlightRuleCommand = new RelayCommand(() => HighlightRules.Add(new KeywordHighlightRule
+        {
+            IsEnabled = true,
+            Name = "Nouvelle règle",
+            Pattern = "",
+            ColorHex = "#e879f9",
+            IgnoreCase = true
+        }));
+        RemoveHighlightRuleCommand = new RelayCommand(p =>
+        {
+            if (p is KeywordHighlightRule rule)
+            {
+                HighlightRules.Remove(rule);
+            }
+        });
+        ResetHighlightRulesCommand = new RelayCommand(() =>
+        {
+            HighlightRules.Clear();
+            foreach (var r in AppSettings.GetDefaultHighlightRules())
+            {
+                HighlightRules.Add(r);
+            }
+        });
     }
 
     public Action? CloseAction { get; set; }
@@ -246,6 +318,30 @@ public class SettingsViewModel : ViewModelBase
         set => SetProperty(ref _confirmTabClose, value);
     }
 
+    private bool _autoReconnectEnabled = true;
+    public bool AutoReconnectEnabled
+    {
+        get => _autoReconnectEnabled;
+        set => SetProperty(ref _autoReconnectEnabled, value);
+    }
+
+    private int _autoReconnectMaxAttempts = 5;
+    public int AutoReconnectMaxAttempts
+    {
+        get => _autoReconnectMaxAttempts;
+        set => SetProperty(ref _autoReconnectMaxAttempts, value);
+    }
+
+    private int _autoReconnectInitialDelaySeconds = 3;
+    public int AutoReconnectInitialDelaySeconds
+    {
+        get => _autoReconnectInitialDelaySeconds;
+        set => SetProperty(ref _autoReconnectInitialDelaySeconds, value);
+    }
+
+    public System.Collections.ObjectModel.ObservableCollection<KeyboardShortcutItem> KeyboardShortcuts { get; }
+    public ICommand ResetShortcutsCommand { get; }
+
     private bool _checkForUpdatesOnStartup;
     public bool CheckForUpdatesOnStartup
     {
@@ -280,6 +376,22 @@ public class SettingsViewModel : ViewModelBase
         get => _crashLogMaxTotalSizeMb;
         set => SetProperty(ref _crashLogMaxTotalSizeMb, value);
     }
+
+    private string _sessionLogDirectory = string.Empty;
+    public string SessionLogDirectory
+    {
+        get => _sessionLogDirectory;
+        set => SetProperty(ref _sessionLogDirectory, value);
+    }
+
+    private bool _enableKeywordHighlighting = true;
+    public bool EnableKeywordHighlighting
+    {
+        get => _enableKeywordHighlighting;
+        set => SetProperty(ref _enableKeywordHighlighting, value);
+    }
+
+    public System.Collections.ObjectModel.ObservableCollection<KeywordHighlightRule> HighlightRules { get; private set; } = new();
 
     private bool _defaultUseLegacyAlgorithms;
     public bool DefaultUseLegacyAlgorithms
@@ -380,6 +492,11 @@ public class SettingsViewModel : ViewModelBase
     public ICommand ExportCommand { get; }
     public ICommand ImportCommand { get; }
     public ICommand PerformResetCommand { get; }
+    public ICommand OpenSessionLogsFolderCommand { get; }
+    public ICommand BrowseSessionLogDirectoryCommand { get; }
+    public ICommand AddHighlightRuleCommand { get; }
+    public ICommand RemoveHighlightRuleCommand { get; }
+    public ICommand ResetHighlightRulesCommand { get; }
 
     // Reset Properties
     private bool _resetSessions;
@@ -443,6 +560,42 @@ public class SettingsViewModel : ViewModelBase
     }
 
 
+
+    private void OpenSessionLogsFolder()
+    {
+        try
+        {
+            string dir = string.IsNullOrWhiteSpace(SessionLogDirectory)
+                ? Path.Combine(NexusTerm.Domain.Common.AppDataPaths.BaseDataDirectory, "SessionLogs")
+                : SessionLogDirectory.Trim();
+            Directory.CreateDirectory(dir);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = dir,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            _toastService.Error(ex.Message);
+        }
+    }
+
+    private void BrowseSessionLogDirectory()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "Session Logs Folder",
+            InitialDirectory = !string.IsNullOrWhiteSpace(SessionLogDirectory) && Directory.Exists(SessionLogDirectory)
+                ? SessionLogDirectory
+                : NexusTerm.Domain.Common.AppDataPaths.BaseDataDirectory
+        };
+
+        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+        {
+            SessionLogDirectory = dialog.FolderName;
+        }
+    }
 
     private void PickColor(Object? parameter)
     {
@@ -534,11 +687,30 @@ public class SettingsViewModel : ViewModelBase
         _settings.ConnectionTimeout = ConnectionTimeout;
         _settings.InactivityTimeout = InactivityTimeout;
         _settings.ConfirmTabClose = ConfirmTabClose;
+        _settings.AutoReconnectEnabled = AutoReconnectEnabled;
+        _settings.AutoReconnectMaxAttempts = Math.Clamp(AutoReconnectMaxAttempts, 1, 20);
+        _settings.AutoReconnectInitialDelaySeconds = Math.Clamp(AutoReconnectInitialDelaySeconds, 1, 60);
+        _settings.KeyboardShortcuts = KeyboardShortcuts
+            .Where(s => !string.IsNullOrWhiteSpace(s.ActionId) && !string.IsNullOrWhiteSpace(s.Gesture))
+            .ToDictionary(s => s.ActionId, s => s.Gesture.Trim());
         _settings.CheckForUpdatesOnStartup = CheckForUpdatesOnStartup;
         _settings.LogRetentionDays = LogRetentionDays;
         _settings.AuditLogMaxFileSizeMb = AuditLogMaxFileSizeMb;
         _settings.AuditLogMaxTotalSizeMb = AuditLogMaxTotalSizeMb;
         _settings.CrashLogMaxTotalSizeMb = CrashLogMaxTotalSizeMb;
+        _settings.SessionLogDirectory = SessionLogDirectory?.Trim() ?? string.Empty;
+        _settings.EnableKeywordHighlighting = EnableKeywordHighlighting;
+        _settings.KeywordHighlightRules = HighlightRules
+            .Where(r => !string.IsNullOrWhiteSpace(r.Pattern))
+            .Select(r => new KeywordHighlightRule
+            {
+                IsEnabled = r.IsEnabled,
+                Name = r.Name?.Trim() ?? string.Empty,
+                Pattern = r.Pattern.Trim(),
+                ColorHex = string.IsNullOrWhiteSpace(r.ColorHex) ? "#22d3ee" : r.ColorHex.Trim(),
+                IgnoreCase = r.IgnoreCase
+            })
+            .ToList();
 
         NexusTerm.Infrastructure.Logging.SecureAuditLogger.ConfigureRetention(
             LogRetentionDays, AuditLogMaxFileSizeMb, AuditLogMaxTotalSizeMb);

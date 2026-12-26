@@ -2,7 +2,7 @@
 ; NexusTerm - Inno Setup Script
 ; =====================================================================
 
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 
 [Setup]
 AppId={{D3FA7F52-3E89-4D88-97F7-C1E9A4B8F32C}
@@ -53,7 +53,7 @@ Type: filesandordirs; Name: "{app}"
 
 [Run]
 Filename: "{tmp}\windowsdesktop-runtime-8-win-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installation de .NET 8 Desktop Runtime..."; Flags: waituntilterminated; Check: NeedsDotNet8
-Description: "{cm:LaunchProgram,NexusTerm}"; Filename: "{app}\NexusTerm.exe"; Flags: nowait postinstall skipifsilent
+Description: "{cm:LaunchProgram,NexusTerm}"; Filename: "{app}\NexusTerm.exe"; Flags: nowait postinstall
 
 [Code]
 function NeedsDotNet8(): Boolean;

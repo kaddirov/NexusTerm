@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$src = "d:\ANTGRAVTY\Moba\src\Presentation\Themes\GitHubLightTheme.xaml"
+$src = Join-Path $PSScriptRoot "GitHubLightTheme.xaml"
 
 $themes = @(
     @{
@@ -126,7 +126,7 @@ foreach ($theme in $themes) {
         $content = $content -replace [regex]::Escape($key), $val
     }
 
-    $destPath = Join-Path "d:\ANTGRAVTY\Moba\src\Presentation\Themes" $theme.FileName
+    $destPath = Join-Path $PSScriptRoot $theme.FileName
     Set-Content $destPath $content
 }
 

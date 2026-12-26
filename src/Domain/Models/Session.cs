@@ -35,14 +35,20 @@ public sealed class Session
     internal static bool IsValidHost(string host)
     {
         if (string.IsNullOrWhiteSpace(host))
+        {
             return false;
+        }
 
         host = host.Trim();
         if (host.Contains(' '))
+        {
             return false;
+        }
 
         if (HostnamePattern.IsMatch(host))
+        {
             return true;
+        }
 
         // IPv6 path: only strings containing ':' are candidates, so the loose
         // IPAddress.TryParse fallback can never accept plain integers like "1".
@@ -84,17 +90,34 @@ public sealed class Session
         DateTime? lastConnectedAt = null)
     {
         if (string.IsNullOrWhiteSpace(name))
+        {
             throw new DomainValidationException("Session name cannot be empty.");
+        }
+
         if (string.IsNullOrWhiteSpace(host))
+        {
             throw new DomainValidationException("Host address cannot be empty.");
+        }
+
         if (!IsValidHost(host))
+        {
             throw new DomainValidationException("Host address contains invalid characters.");
+        }
+
         if (protocol != ProtocolType.Shell && protocol != ProtocolType.Serial && (port <= 0 || port > 65535))
+        {
             throw new DomainValidationException("Invalid port number.");
+        }
+
         if (protocol == ProtocolType.Serial && port <= 0)
+        {
             throw new DomainValidationException("Invalid baud rate.");
+        }
+
         if (protocol == ProtocolType.None)
+        {
             throw new DomainValidationException("A valid protocol must be specified.");
+        }
 
         Id = id ?? Guid.NewGuid();
         Name = name.Trim();
@@ -218,15 +241,29 @@ public sealed class Session
         string? folderPath = null)
     {
         if (string.IsNullOrWhiteSpace(name))
+        {
             throw new DomainValidationException("Session name cannot be empty.");
+        }
+
         if (string.IsNullOrWhiteSpace(host))
+        {
             throw new DomainValidationException("Host address cannot be empty.");
+        }
+
         if (!IsValidHost(host))
+        {
             throw new DomainValidationException("Host address contains invalid characters.");
+        }
+
         if (Protocol != ProtocolType.Shell && Protocol != ProtocolType.Serial && (port <= 0 || port > 65535))
+        {
             throw new DomainValidationException("Invalid port number.");
+        }
+
         if (Protocol == ProtocolType.Serial && port <= 0)
+        {
             throw new DomainValidationException("Invalid baud rate.");
+        }
 
         Name = name.Trim();
         Host = host.Trim();
@@ -235,8 +272,10 @@ public sealed class Session
         IconKey = iconKey;
         UseLegacyMode = useLegacyMode;
         if (folderPath != null)
+        {
             FolderPath = folderPath;
-        
+        }
+
         if (options != null)
         {
             Options = new Dictionary<string, string>(options);

@@ -30,7 +30,7 @@
     <!-- About Window -->
     <system:String x:Key="About_Title">حول NexusTerm</system:String>
     <system:String x:Key="About_AppName">NexusTerm</system:String>
-    <system:String x:Key="About_Version">الإصدار 1.0.0</system:String>
+    <system:String x:Key="About_Version">الإصدار 1.1.0</system:String>
     <system:String x:Key="About_Description">مجمّع طرفيات آمن وعالي الأداء يدعم بروتوكولات SSH و SFTP و RDP لنظام Windows.</system:String>
     <system:String x:Key="About_Copyright">جميع الحقوق محفوظة © 2026 مشروع NexusTerm</system:String>
     <system:String x:Key="About_License">موزّع تحت رخصة MIT.</system:String>
@@ -87,6 +87,9 @@
     <system:String x:Key="Term_QuickCommands">أوامر سريعة</system:String>
     <system:String x:Key="Term_LoadRoot">تحميل الجذر (Root)</system:String>
     <system:String x:Key="Term_ExportHistory">تصدير السجل...</system:String>
+    <system:String x:Key="Terminal_StartLog">تسجيل مخرجات الجلسة</system:String>
+    <system:String x:Key="Terminal_StopLog">إيقاف تسجيل مخرجات الجلسة</system:String>
+    <system:String x:Key="Terminal_OpenLogsFolder">فتح مجلد سجلات الجلسات</system:String>
 
     <!-- Settings Window -->
     <system:String x:Key="Settings_Title">إعدادات التطبيق</system:String>

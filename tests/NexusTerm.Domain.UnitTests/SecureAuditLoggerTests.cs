@@ -21,7 +21,7 @@ public sealed class SecureAuditLoggerTests
             CredentialId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
             CredentialName = "Production Server",
             Action = "DecryptPassword",
-            UserSid = "S-1-5-21-3623811015-3361044348-30300820-1013",
+            UserSid = "S-1-5-21-0000000000-0000000000-0000000000-1001",
             MachineName = "DESKTOP-TEST"
         };
 
