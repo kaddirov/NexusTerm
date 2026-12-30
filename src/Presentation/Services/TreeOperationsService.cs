@@ -36,17 +36,29 @@ public sealed class TreeOperationsService
     /// Checks whether a node is equal to or a descendant of the target parent node.
     /// </summary>
     public bool IsDescendantOf(
-        SessionTreeNodeViewModel child, 
-        SessionTreeNodeViewModel parent, 
+        SessionTreeNodeViewModel child,
+        SessionTreeNodeViewModel parent,
         ObservableCollection<SessionTreeNodeViewModel> rootNodes)
     {
-        if (child == parent) return true;
+        if (child == parent)
+        {
+            return true;
+        }
+
         var current = child;
         while (true)
         {
             var (_, parentNode) = FindParentCollection(rootNodes, current);
-            if (parentNode == null) break;
-            if (parentNode == parent) return true;
+            if (parentNode == null)
+            {
+                break;
+            }
+
+            if (parentNode == parent)
+            {
+                return true;
+            }
+
             current = parentNode;
         }
         return false;
@@ -56,25 +68,33 @@ public sealed class TreeOperationsService
     /// Finds the containing collection and immediate parent node for a given tree item.
     /// </summary>
     public (ObservableCollection<SessionTreeNodeViewModel>? Collection, SessionTreeNodeViewModel? ParentNode) FindParentCollection(
-        ObservableCollection<SessionTreeNodeViewModel> rootNodes, 
+        ObservableCollection<SessionTreeNodeViewModel> rootNodes,
         SessionTreeNodeViewModel node)
     {
         if (rootNodes.Contains(node))
+        {
             return (rootNodes, null);
+        }
+
         return FindParentCollectionRecursive(rootNodes, node);
     }
 
     private (ObservableCollection<SessionTreeNodeViewModel>? Collection, SessionTreeNodeViewModel? ParentNode) FindParentCollectionRecursive(
-        IEnumerable<SessionTreeNodeViewModel> nodes, 
+        IEnumerable<SessionTreeNodeViewModel> nodes,
         SessionTreeNodeViewModel target)
     {
         foreach (var node in nodes.Where(n => n.IsFolder))
         {
             if (node.Children.Contains(target))
+            {
                 return (node.Children, node);
+            }
+
             var found = FindParentCollectionRecursive(node.Children, target);
             if (found.Collection != null)
+            {
                 return found;
+            }
         }
         return (null, null);
     }
@@ -86,7 +106,9 @@ public sealed class TreeOperationsService
     {
         if (nodes.Contains(target)) { nodes.Remove(target); return; }
         foreach (var node in nodes.Where(n => n.IsFolder))
+        {
             RemoveNodeFromTree(node.Children, target);
+        }
     }
 
     /// <summary>
@@ -96,7 +118,10 @@ public sealed class TreeOperationsService
     {
         int count = folder.Children.Count(n => !n.IsFolder);
         foreach (var sub in folder.Children.Where(n => n.IsFolder))
+        {
             count += CountSessions(sub);
+        }
+
         return count;
     }
 
@@ -107,8 +132,14 @@ public sealed class TreeOperationsService
     {
         foreach (var child in folder.Children)
         {
-            if (child.IsFolder) CollectAllSessions(child, sessions);
-            else sessions.Add(child);
+            if (child.IsFolder)
+            {
+                CollectAllSessions(child, sessions);
+            }
+            else
+            {
+                sessions.Add(child);
+            }
         }
     }
 

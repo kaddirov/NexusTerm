@@ -67,13 +67,63 @@
 
                 <TextBlock Text="{DynamicResource Backup_MasterPassword}" Style="{DynamicResource FormLabelStyle}" />
                 <PasswordBox x:Name="MasterPassBox" Style="{DynamicResource DarkPasswordBoxStyle}" PasswordChanged="MasterPassBox_PasswordChanged" />
-                <TextBlock Text="{DynamicResource Backup_MasterPasswordHint}" FontSize="10" FontStyle="Italic" Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0" />
+                <TextBlock Text="{DynamicResource Backup_MasterPasswordHint}" FontSize="11" FontStyle="Italic" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                <!-- Selective Credential Export (Export mode only) -->
+                <StackPanel Margin="0,16,0,0" Visibility="{Binding IsExport, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock Text="{DynamicResource Backup_CredsToExport}" Style="{DynamicResource FormLabelStyle}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                        <RadioButton Content="{DynamicResource Backup_AllCreds}"
+                                     IsChecked="{Binding ExportAllCredentials, Mode=TwoWay}"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     Margin="0,0,18,0"
+                                     VerticalAlignment="Center" />
+                        <RadioButton Content="{DynamicResource Backup_SelectCreds}"
+                                     IsChecked="{Binding ExportSelectedCredentials, Mode=TwoWay}"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Background="{DynamicResource TertiaryBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8"
+                            Visibility="{Binding ExportSelectedCredentials, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="{DynamicResource Common_All}" Command="{Binding SelectAllCommand}" Style="{DynamicResource GhostButtonStyle}" Padding="8,2" FontSize="11" Margin="0,0,4,0" />
+                                    <Button Content="{DynamicResource Common_None}" Command="{Binding SelectNoneCommand}" Style="{DynamicResource GhostButtonStyle}" Padding="8,2" FontSize="11" />
+                                </StackPanel>
+                                <TextBlock Text="{DynamicResource Backup_UncheckedNote}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Credentials}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Foreground="{DynamicResource PrimaryTextBrush}"
+                                                      Margin="0,2">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" />
+                                                    <TextBlock Text=" — " Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                                                    <TextBlock Text="{Binding Username}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" FontFamily="Consolas" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </StackPanel>
 
             <!-- Actions -->
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,12,0" />
-                <Button Content="{Binding ActionLabel}" Command="{Binding ConfirmCommand}" Style="{DynamicResource PrimaryButtonStyle}" Width="100" />
+                <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" IsCancel="True" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,12,0" />
+                <Button Content="{Binding ActionLabel}" Command="{Binding ConfirmCommand}" IsDefault="True" Style="{DynamicResource PrimaryButtonStyle}" Width="100" />
             </StackPanel>
         </Grid>
     </Border>

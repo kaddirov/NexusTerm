@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using NexusTerm.Application.Interfaces;
 using NexusTerm.Domain.Common;
+using NexusTerm.Domain.Security;
 
 namespace NexusTerm.Infrastructure.Logging;
 
@@ -89,10 +90,10 @@ public sealed class SessionOutputLogger : ISessionOutputLogger
 
             var headerBuilder = new StringBuilder();
             headerBuilder.AppendLine("=== NexusTerm Session Log ===");
-            headerBuilder.AppendLine($"Session: {sessionName}");
+            headerBuilder.AppendLine($"Session: {SecretRedactor.Redact(sessionName)}");
             if (!string.IsNullOrWhiteSpace(host))
             {
-                headerBuilder.AppendLine($"Host: {host}");
+                headerBuilder.AppendLine($"Host: {SecretRedactor.Redact(host)}");
             }
             headerBuilder.AppendLine($"Started: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
             headerBuilder.AppendLine(new string('=', 40));
@@ -116,7 +117,7 @@ public sealed class SessionOutputLogger : ISessionOutputLogger
             return;
         }
 
-        string cleaned = StripAnsi(rawData);
+        string cleaned = SecretRedactor.Redact(StripAnsi(rawData));
         if (string.IsNullOrEmpty(cleaned))
         {
             return;
@@ -199,7 +200,7 @@ public sealed class SessionOutputLogger : ISessionOutputLogger
 
     private void FlushLineLocked()
     {
-        string line = _lineBuffer.ToString();
+        string line = SecretRedactor.Redact(_lineBuffer.ToString());
         _lineBuffer.Clear();
 
         if (!_hasWrittenContent && string.IsNullOrWhiteSpace(line))
@@ -251,7 +252,7 @@ public sealed class SessionOutputLogger : ISessionOutputLogger
         {
             if (_lineBuffer.Length > 0)
             {
-                string remaining = _lineBuffer.ToString();
+                string remaining = SecretRedactor.Redact(_lineBuffer.ToString());
                 _lineBuffer.Clear();
 
                 if (_hasWrittenContent || !string.IsNullOrWhiteSpace(remaining))

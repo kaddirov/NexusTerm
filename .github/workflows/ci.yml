@@ -22,7 +22,8 @@ jobs:
       - name: Restore & Test
         run: |
           dotnet restore
-          dotnet test --no-restore -p:EnforceCodeStyleInBuild=false --verbosity normal
+          dotnet test --no-restore -p:EnforceCodeStyleInBuild=true --verbosity normal
+          dotnet build -c Release --no-restore
 
   secret-scan:
     runs-on: ubuntu-latest

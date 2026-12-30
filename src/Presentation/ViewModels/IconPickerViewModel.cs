@@ -85,7 +85,9 @@ public sealed class IconPickerViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _selectedCategory, value))
+            {
                 ApplyFilter();
+            }
         }
     }
 
@@ -95,7 +97,9 @@ public sealed class IconPickerViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _searchText, value))
+            {
                 ApplyFilter();
+            }
         }
     }
 

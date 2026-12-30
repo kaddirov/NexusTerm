@@ -8,117 +8,246 @@
              d:DesignHeight="450" d:DesignWidth="800"
              Background="{DynamicResource PrimaryBackgroundBrush}"
              Foreground="{DynamicResource PrimaryTextBrush}">
+    <UserControl.Resources>
+        <Style x:Key="EditorIconButtonStyle" TargetType="Button" BasedOn="{StaticResource GhostButtonStyle}">
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="EditorToggleButtonStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StatusBarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolbarIconPathStyle" TargetType="Path">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" />
+            <Setter Property="StrokeThickness" Value="1.75" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+        </Style>
+    </UserControl.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /> <!-- Toolbar -->
-            <RowDefinition Height="Auto" /> <!-- Search Bar -->
+            <RowDefinition Height="Auto" /> <!-- Reserved (native SearchPanel overlays editor) -->
             <RowDefinition Height="*" />    <!-- Editor -->
-            <RowDefinition Height="Auto" /> <!-- Local Status (Optional) -->
+            <RowDefinition Height="Auto" /> <!-- Status Bar -->
         </Grid.RowDefinitions>
 
-        <!-- Local Toolbar -->
+        <!-- Toolbar -->
         <Border Grid.Row="0" Background="{DynamicResource SecondaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-            <DockPanel Margin="8,4">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <!-- Save Button -->
-                    <Button x:Name="SaveButton" Style="{DynamicResource PrimaryButtonStyle}" 
-                            Margin="0,0,4,0" Padding="10,5" Click="SaveButton_Click" 
+            <WrapPanel Margin="8,4" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- File Actions -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SaveButton" Style="{DynamicResource PrimaryButtonStyle}"
+                            Margin="0,0,4,0" Padding="10,5" Click="SaveButton_Click"
                             ToolTip="{DynamicResource Editor_SaveRemoteTooltip}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="💾" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,6,0"
+                                  Data="{StaticResource Geom_Save}" />
                             <TextBlock Text="{DynamicResource Editor_SaveRemote}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    
-                    <!-- Save Local Button -->
-                    <Button x:Name="SaveLocalButton" Style="{DynamicResource GhostButtonStyle}" 
-                            Margin="0,0,4,0" Padding="10,5" Click="SaveLocalButton_Click" 
+
+                    <Button x:Name="SaveLocalButton" Style="{DynamicResource GhostButtonStyle}"
+                            Margin="0,0,4,0" Padding="10,5" Click="SaveLocalButton_Click"
                             ToolTip="{DynamicResource Editor_SaveLocal}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="📥" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,6,0"
+                                  Data="{StaticResource Geom_Download}" />
                             <TextBlock Text="{DynamicResource Editor_SaveLocal}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    
-                    <!-- Reload Button -->
-                    <Button x:Name="ReloadButton" Style="{DynamicResource GhostButtonStyle}" 
-                            Padding="10,5" Margin="0,0,4,0" Click="ReloadButton_Click">
+
+                    <Button x:Name="ReloadButton" Style="{DynamicResource GhostButtonStyle}"
+                            Padding="10,5" Margin="0,0,4,0" Click="ReloadButton_Click"
+                            ToolTip="{DynamicResource Editor_Reload}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="🔄" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,6,0"
+                                  Data="{StaticResource Geom_Refresh}" />
                             <TextBlock Text="{DynamicResource Editor_Reload}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    
-                    <!-- Separator -->
-                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="4,2" />
-                    
-                    <!-- Search Button -->
-                    <Button x:Name="SearchButton" Style="{DynamicResource GhostButtonStyle}" 
-                            Padding="10,5" Margin="4,0,0,0" Click="SearchButton_Click"
+                </StackPanel>
+
+                <!-- Separator -->
+                <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="6,4" />
+
+                <!-- History Actions -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="UndoButton" Style="{StaticResource EditorIconButtonStyle}"
+                            Margin="0,0,2,0" Click="UndoButton_Click" IsEnabled="False"
+                            ToolTip="{DynamicResource Editor_Undo}">
+                        <Path Style="{StaticResource ToolbarIconPathStyle}"
+                              Data="{StaticResource Geom_Undo}" />
+                    </Button>
+
+                    <Button x:Name="RedoButton" Style="{StaticResource EditorIconButtonStyle}"
+                            Click="RedoButton_Click" IsEnabled="False"
+                            ToolTip="{DynamicResource Editor_Redo}">
+                        <Path Style="{StaticResource ToolbarIconPathStyle}"
+                              Data="{StaticResource Geom_Redo}" />
+                    </Button>
+                </StackPanel>
+
+                <!-- Separator -->
+                <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="6,4" />
+
+                <!-- Search & Diff -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SearchButton" Style="{DynamicResource GhostButtonStyle}"
+                            Padding="10,5" Margin="0,0,4,0" Click="SearchButton_Click"
                             ToolTip="{DynamicResource Editor_SearchTooltip}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="🔍" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,6,0"
+                                  Data="{StaticResource Geom_Search}" />
                             <TextBlock Text="{DynamicResource Editor_Search}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
-                    <!-- Diff Button -->
-                    <Button x:Name="DiffButton" Style="{DynamicResource GhostButtonStyle}" 
-                            Padding="10,5" Margin="4,0,0,0" Click="DiffButton_Click"
-                            ToolTip="Comparer les modifications locales avec la version actuelle sur le serveur">
+                    <Button x:Name="DiffButton" Style="{DynamicResource GhostButtonStyle}"
+                            Padding="10,5" Margin="0,0,4,0" Click="DiffButton_Click"
+                            ToolTip="{DynamicResource Editor_DiffTooltip}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⇄" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Diff" VerticalAlignment="Center" />
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,6,0"
+                                  Data="{StaticResource Geom_ArrowLeftRight}" />
+                            <TextBlock Text="{DynamicResource Editor_Diff}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
-                    <!-- Separator -->
-                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="6,2" />
-
-                    <!-- Auto-Save Toggle -->
-                    <CheckBox x:Name="AutoSaveCheckBox" Content="Auto-Save"
-                              VerticalAlignment="Center" Margin="4,0,0,0"
-                              Foreground="{DynamicResource SecondaryTextBrush}"
-                              FontSize="12"
-                              ToolTip="Sauvegarde automatique sur le serveur (2 s après la dernière frappe) avec détection de conflit"
-                              Checked="AutoSaveCheckBox_Changed"
-                              Unchecked="AutoSaveCheckBox_Changed" />
+                    <Button x:Name="ValidateButton" Style="{DynamicResource GhostButtonStyle}"
+                            Padding="8,5" Click="ValidateButton_Click"
+                            ToolTip="{DynamicResource Editor_ValidateTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,5,0"
+                                  Data="{StaticResource Geom_Check}" />
+                            <TextBlock Text="{DynamicResource Editor_Validate}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-                
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="LineColTextBlock" Text="Ln 1, Col 1" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" Margin="0,0,16,0" />
-                    <TextBlock x:Name="StatusTextBlock" Text="{DynamicResource Common_Ready}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                </StackPanel>
-            </DockPanel>
-        </Border>
 
-        <!-- Search Bar -->
-        <Border x:Name="SearchBar" Grid.Row="1" Background="{DynamicResource TertiaryBackgroundBrush}" 
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Visibility="Collapsed">
-            <DockPanel Margin="8,6">
-                <Button DockPanel.Dock="Right" Content="✕" Width="24" Height="24" 
-                        Style="{DynamicResource GhostButtonStyle}" 
-                        Foreground="{DynamicResource MutedTextBrush}" 
-                        Click="CloseSearch_Click" Margin="4,0,0,0" />
-                
-                <Button DockPanel.Dock="Right" Style="{DynamicResource GhostButtonStyle}" 
-                        Padding="6,4" Margin="2,0,0,0" Click="SearchNext_Click" ToolTip="{DynamicResource Editor_Next}">
-                    <TextBlock Text="▼" FontSize="10" />
-                </Button>
-                <Button DockPanel.Dock="Right" Style="{DynamicResource GhostButtonStyle}" 
-                        Padding="6,4" Margin="2,0,0,0" Click="SearchPrev_Click" ToolTip="{DynamicResource Editor_Previous}">
-                    <TextBlock Text="▲" FontSize="10" />
-                </Button>
-                
-                <TextBlock x:Name="SearchResultsText" DockPanel.Dock="Right" 
-                           Text="" Foreground="{DynamicResource MutedTextBrush}" 
-                           VerticalAlignment="Center" Margin="8,0" FontSize="12" />
-                
-                <TextBox x:Name="SearchTextBox" Style="{DynamicResource DarkTextBoxStyle}" 
-                         Padding="6,4" FontSize="13"
-                         KeyDown="SearchTextBox_KeyDown" 
-                         TextChanged="SearchTextBox_TextChanged" />
-            </DockPanel>
+                <!-- Separator -->
+                <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="6,4" />
+
+                <!-- View Toggles -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="WordWrapToggle" Style="{StaticResource EditorToggleButtonStyle}"
+                                  Margin="0,0,2,0"
+                                  Checked="WordWrapToggle_Changed"
+                                  Unchecked="WordWrapToggle_Changed"
+                                  ToolTip="{DynamicResource Editor_WordWrap}">
+                        <Path Style="{StaticResource ToolbarIconPathStyle}"
+                              Data="{StaticResource Geom_WordWrap}" />
+                    </ToggleButton>
+
+                    <ToggleButton x:Name="WhitespaceToggle" Style="{StaticResource EditorToggleButtonStyle}"
+                                  Checked="WhitespaceToggle_Changed"
+                                  Unchecked="WhitespaceToggle_Changed"
+                                  ToolTip="{DynamicResource Editor_ShowWhitespace}">
+                        <Path Style="{StaticResource ToolbarIconPathStyle}"
+                              Data="{StaticResource Geom_Whitespace}" />
+                    </ToggleButton>
+
+                    <ToggleButton x:Name="TailToggle" Style="{StaticResource EditorToggleButtonStyle}"
+                                  Margin="2,0,0,0" Padding="8,5"
+                                  Checked="TailToggle_Checked"
+                                  Unchecked="TailToggle_Unchecked"
+                                  ToolTip="{DynamicResource Editor_TailTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconPathStyle}" Margin="0,0,5,0"
+                                  Data="{StaticResource Geom_Activity}" />
+                            <TextBlock Text="{DynamicResource Editor_Tail}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+
+                <!-- Separator -->
+                <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="6,4" />
+
+                <!-- Auto-Save Toggle -->
+                <CheckBox x:Name="AutoSaveCheckBox" Content="{DynamicResource Editor_AutoSave}"
+                          VerticalAlignment="Center" Margin="2,0,0,0"
+                          Foreground="{DynamicResource SecondaryTextBrush}"
+                          FontSize="12"
+                          ToolTip="{DynamicResource Editor_AutoSaveTooltip}"
+                          Checked="AutoSaveCheckBox_Changed"
+                          Unchecked="AutoSaveCheckBox_Changed" />
+            </WrapPanel>
         </Border>
 
         <!-- Editor -->
@@ -127,13 +256,205 @@
                                ShowLineNumbers="True"
                                BorderThickness="0"
                                Padding="8"
-                               PreviewKeyDown="EditorText_KeyDown" />
-                 
+                               PreviewKeyDown="EditorText_KeyDown"
+                               PreviewMouseWheel="EditorText_PreviewMouseWheel" />
+
+        <!-- Inline Side-by-Side Diff View (same window) -->
+        <Grid x:Name="InlineDiffPanel" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource DialogBackgroundBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Compact diff header -->
+            <Border Grid.Row="0" Background="{DynamicResource TertiaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,5">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource EditorIconButtonStyle}"
+                            Click="CloseInlineDiff_Click"
+                            ToolTip="{DynamicResource Common_Close}">
+                        <Path Data="{StaticResource Geom_X}" Style="{StaticResource ToolbarIconPathStyle}" Width="12" Height="12" />
+                    </Button>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="InlineDiffAddedText" Text="+0" FontFamily="{DynamicResource MonospaceFontFamily}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,10,0" />
+                        <TextBlock x:Name="InlineDiffRemovedText" Text="-0" FontFamily="{DynamicResource MonospaceFontFamily}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" Margin="0,0,14,0" />
+                        <TextBlock x:Name="InlineDiffNoteText" Text="" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Column headers -->
+            <Grid Grid.Row="1" Background="{DynamicResource PrimaryBackgroundBrush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,1" Padding="10,4">
+                    <TextBlock Text="Distant (serveur)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" />
+                </Border>
+                <Border Grid.Column="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,4">
+                    <TextBlock Text="Local (éditeur)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" />
+                </Border>
+            </Grid>
+
+            <!-- Virtualized side-by-side rows -->
+            <ListBox x:Name="InlineDiffListBox"
+                     Grid.Row="2"
+                     Background="{DynamicResource DialogBackgroundBrush}"
+                     Foreground="{DynamicResource PrimaryTextBrush}"
+                     BorderThickness="0"
+                     FontFamily="{DynamicResource MonospaceFontFamily}"
+                     FontSize="12"
+                     VirtualizingStackPanel.IsVirtualizing="True"
+                     VirtualizingStackPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.CanContentScroll="True"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid MinHeight="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+                                <Grid>
+                                    <Border IsHitTestVisible="False">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LeftKind}" Value="Removed">
+                                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                                        <Setter Property="Opacity" Value="0.16" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LeftKind}" Value="Empty">
+                                                        <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                                        <Setter Property="Opacity" Value="0.55" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
+                                    <Grid Margin="3,0,8,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="42" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding LeftLineText}" TextAlignment="Right" Padding="0,2,8,2" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding LeftText}" Padding="2,2,0,2" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Column="1">
+                                <Border IsHitTestVisible="False">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RightKind}" Value="Added">
+                                                    <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+                                                    <Setter Property="Opacity" Value="0.16" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding RightKind}" Value="Empty">
+                                                    <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                                    <Setter Property="Opacity" Value="0.55" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                                <Grid Margin="3,0,8,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="42" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding RightLineText}" TextAlignment="Right" Padding="0,2,8,2" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding RightText}" Padding="2,2,0,2" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
         <!-- Loading Overlay -->
         <Border x:Name="LoadingOverlay" Grid.Row="2" Background="{DynamicResource LoadingOverlayBrush}" Visibility="Collapsed">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource Common_Loading}" Foreground="White" FontSize="16" HorizontalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Common_Loading}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="16" HorizontalAlignment="Center" />
             </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="3" Background="{DynamicResource SecondaryBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+                Padding="10,4">
+            <DockPanel LastChildFill="False">
+                <!-- Left: Status & Selection -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusTextBlock" Text="{DynamicResource Common_Ready}"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="11" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SelectionTextBlock" Text=""
+                               Foreground="{DynamicResource SecondaryTextBrush}" FontSize="11"
+                               Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                </StackPanel>
+
+                <!-- Right: Path, Syntax, EOL, Caret, Zoom -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="RemotePathTextBlock" Text=""
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                               MaxWidth="260" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+
+                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="0,2,12,2" />
+
+                    <TextBlock x:Name="SyntaxTextBlock" Text="{DynamicResource Editor_PlainText}"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+
+                    <TextBlock x:Name="EncodingTextBlock" Text="UTF-8"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+
+                    <TextBlock x:Name="LineEndingTextBlock" Text="LF"
+                               FontSize="11"
+                               VerticalAlignment="Center" Margin="0,0,12,0"
+                               Cursor="Hand"
+                               ToolTip="{DynamicResource Editor_LineEndingTooltip}"
+                               MouseLeftButtonUp="LineEndingTextBlock_MouseLeftButtonUp">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock x:Name="LineColTextBlock" Text="Ln 1, Col 1"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+
+                    <Button x:Name="ZoomButton" Style="{StaticResource StatusBarButtonStyle}"
+                            Content="100%" Click="ZoomButton_Click"
+                            ToolTip="{DynamicResource Editor_ZoomReset}"
+                            VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

@@ -18,16 +18,15 @@ public static class NetworkDeviceDetector
     // MUST NOT match Linux (user@host:path$) or Juniper (user@host#) — both contain '@'
     // Requires: no '@' before the '#'/'>', hostname ≥ 2 chars, alphanumeric with hyphens/underscores/dots
     private static readonly Regex CiscoPromptRegex = new(@"(?:^|\r|\n)?\s*(?!.*@)(?<host>[A-Za-z0-9][A-Za-z0-9_.\-]{1,})(?:\([^)]{1,20}\))?[>#]\s*[^a-zA-Z0-9]*$", RegexOptions.Compiled | RegexOptions.Multiline);
-    private static readonly Regex ArubaPromptRegex = new(@"(?:^|\r|\n)?\s*(?!.*@)(?<host>(?:[A-Za-z0-9_.\-]*?(?:2530|2920|2930|5406|Aruba|ProCurve|HPE|HP|SW-|SWITCH-)[A-Za-z0-9_.\-]*)|(?:[A-Za-z0-9_.\-]+))\([^)]{0,20}\)?[>#]\s*[^a-zA-Z0-9]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Multiline);
     private static readonly Regex LinuxPromptRegex = new(@"(?<user>[A-Za-z0-9_.\-]+)@(?<host>[A-Za-z0-9_.\-]+):(?<path>[^$#\n\r]*)[$#][^a-zA-Z0-9]*$", RegexOptions.Compiled | RegexOptions.Multiline);
 
     /// <summary>
     /// Parses and identifies an operating system or network equipment from command execution outputs.
     /// </summary>
     public static RemoteDeviceDetectionResult AnalyzeResponses(
-        string? unixProbeResult, 
-        string? showVersionResult, 
-        string? displayVersionResult, 
+        string? unixProbeResult,
+        string? showVersionResult,
+        string? displayVersionResult,
         string? mikrotikResult,
         string? promptSample,
         string? serverVersion = null)
@@ -42,7 +41,7 @@ public static class NetworkDeviceDetector
             return ParseLinuxProbe(unixProbeResult);
         }
 
-        if (!string.IsNullOrWhiteSpace(unixProbeResult) && 
+        if (!string.IsNullOrWhiteSpace(unixProbeResult) &&
             (unixProbeResult.Contains("FreeBSD", StringComparison.OrdinalIgnoreCase) || unixProbeResult.Contains("OpenBSD", StringComparison.OrdinalIgnoreCase)))
         {
             result.Family = OsFamily.FreeBsd;
@@ -68,8 +67,8 @@ public static class NetworkDeviceDetector
                 (sv.Contains("cisco", StringComparison.OrdinalIgnoreCase) && sv.Contains("processor", StringComparison.OrdinalIgnoreCase)))
             {
                 result.Family = OsFamily.CiscoIos;
-                result.Name = sv.Contains("IOS-XE", StringComparison.OrdinalIgnoreCase) || sv.Contains("C94", StringComparison.OrdinalIgnoreCase) 
-                    ? "Cisco IOS-XE" 
+                result.Name = sv.Contains("IOS-XE", StringComparison.OrdinalIgnoreCase) || sv.Contains("C94", StringComparison.OrdinalIgnoreCase)
+                    ? "Cisco IOS-XE"
                     : "Cisco IOS";
                 result.Version = ExtractCiscoVersion(sv);
                 result.KernelOrBuild = ExtractCiscoModel(sv);
@@ -137,7 +136,7 @@ public static class NetworkDeviceDetector
                 result.Version = ExtractFortiOSVersion(sv);
                 return result;
             }
-            
+
             // HP ProCurve / ArubaOS-Switch
             if (sv.Contains("ProCurve", StringComparison.OrdinalIgnoreCase) ||
                 sv.Contains("ArubaOS", StringComparison.OrdinalIgnoreCase) ||
@@ -200,7 +199,7 @@ public static class NetworkDeviceDetector
         // ─────────────────────────────────────────────────────────────
         // If "show version" gave an error typical of Huawei VRP:
         // "% Unrecognized command found at '^' position." or "% Ambiguous command found"
-        if (!string.IsNullOrWhiteSpace(showVersionResult) && 
+        if (!string.IsNullOrWhiteSpace(showVersionResult) &&
             (showVersionResult.Contains("Unrecognized command found at", StringComparison.OrdinalIgnoreCase) ||
              showVersionResult.Contains("Ambiguous command found at", StringComparison.OrdinalIgnoreCase) ||
              showVersionResult.Contains("Wrong parameter found at", StringComparison.OrdinalIgnoreCase)))
@@ -250,8 +249,16 @@ public static class NetworkDeviceDetector
                 var match = JuniperPromptRegex.Match(promptSample);
                 result.Family = OsFamily.JuniperJunos;
                 result.Name = "Juniper Junos";
-                if (match.Groups["host"].Success) result.Hostname = match.Groups["host"].Value;
-                if (match.Groups["user"].Success) result.Username = match.Groups["user"].Value;
+                if (match.Groups["host"].Success)
+                {
+                    result.Hostname = match.Groups["host"].Value;
+                }
+
+                if (match.Groups["user"].Success)
+                {
+                    result.Username = match.Groups["user"].Value;
+                }
+
                 return result;
             }
 
@@ -331,11 +338,17 @@ public static class NetworkDeviceDetector
             if (state == 0)
             {
                 if (line.StartsWith("NAME=", StringComparison.OrdinalIgnoreCase))
+                {
                     result.Name = line.Substring(5).Trim('"');
+                }
                 else if (line.StartsWith("VERSION=", StringComparison.OrdinalIgnoreCase))
+                {
                     result.Version = line.Substring(8).Trim('"');
+                }
                 else if (string.IsNullOrEmpty(result.Version) && line.StartsWith("VERSION_ID=", StringComparison.OrdinalIgnoreCase))
+                {
                     result.Version = line.Substring(11).Trim('"');
+                }
             }
             else if (state == 1)
             {
@@ -357,19 +370,39 @@ public static class NetworkDeviceDetector
     private static string? ExtractCiscoHostname(string text)
     {
         var m = Regex.Match(text, @"^([A-Za-z0-9_.\-]+)\s+uptime\s+is", RegexOptions.IgnoreCase | RegexOptions.Multiline);
-        if (m.Success) return m.Groups[1].Value.Trim();
+        if (m.Success)
+        {
+            return m.Groups[1].Value.Trim();
+        }
+
         var m2 = Regex.Match(text, @"cisco\s+[A-Za-z0-9\-]+\s+\([^\)]+\)\s+processor.*?\s+with.*?\n([A-Za-z0-9_.\-]+)#", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        if (m2.Success) return m2.Groups[1].Value.Trim();
+        if (m2.Success)
+        {
+            return m2.Groups[1].Value.Trim();
+        }
+
         return null;
     }
 
     private static string? ExtractHostnameFromPrompt(string? prompt)
     {
-        if (string.IsNullOrWhiteSpace(prompt)) return null;
+        if (string.IsNullOrWhiteSpace(prompt))
+        {
+            return null;
+        }
+
         var mCisco = Regex.Match(prompt, @"(?:^|\n|\r)\s*([A-Za-z0-9_.\-]+)(?:\([^)]+\))?[>#]\s*$", RegexOptions.Multiline);
-        if (mCisco.Success) return mCisco.Groups[1].Value.Trim();
+        if (mCisco.Success)
+        {
+            return mCisco.Groups[1].Value.Trim();
+        }
+
         var mHuawei = Regex.Match(prompt, @"(?:<|\[)([A-Za-z0-9_.\-]+)(?:-[^\]]+)?(?:>|\])");
-        if (mHuawei.Success) return mHuawei.Groups[1].Value.Trim();
+        if (mHuawei.Success)
+        {
+            return mHuawei.Groups[1].Value.Trim();
+        }
+
         return null;
     }
 
@@ -382,7 +415,11 @@ public static class NetworkDeviceDetector
     private static string ExtractCiscoModel(string text)
     {
         var m = Regex.Match(text, @"cisco\s+([A-Za-z0-9\-]+)\s+\([^\)]+\)\s+processor", RegexOptions.IgnoreCase);
-        if (m.Success) return m.Groups[1].Value;
+        if (m.Success)
+        {
+            return m.Groups[1].Value;
+        }
+
         var m2 = Regex.Match(text, @"Model number\s*:\s*([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
         return m2.Success ? m2.Groups[1].Value : string.Empty;
     }
@@ -396,7 +433,11 @@ public static class NetworkDeviceDetector
     private static string ExtractJunosVersion(string text)
     {
         var m = Regex.Match(text, @"Junos:\s*([0-9a-zA-Z\.\-R]+)", RegexOptions.IgnoreCase);
-        if (m.Success) return m.Groups[1].Value;
+        if (m.Success)
+        {
+            return m.Groups[1].Value;
+        }
+
         var m2 = Regex.Match(text, @"JUNOS\s+([0-9a-zA-Z\.\-R]+)", RegexOptions.IgnoreCase);
         return m2.Success ? m2.Groups[1].Value : string.Empty;
     }
@@ -410,7 +451,11 @@ public static class NetworkDeviceDetector
     private static string ExtractHuaweiVersion(string text)
     {
         var m = Regex.Match(text, @"VRP\s*\(R\)\s*software,\s*Version\s*([0-9a-zA-Z\.\(\)\-_ ]+?)(?:\r|\n|$)", RegexOptions.IgnoreCase);
-        if (m.Success) return m.Groups[1].Value.Trim();
+        if (m.Success)
+        {
+            return m.Groups[1].Value.Trim();
+        }
+
         var m2 = Regex.Match(text, @"Version\s+([0-9a-zA-Z\.\(\)\-_ ]+?)(?:\r|\n|$)", RegexOptions.IgnoreCase);
         return m2.Success ? m2.Groups[1].Value.Trim() : string.Empty;
     }
@@ -418,7 +463,11 @@ public static class NetworkDeviceDetector
     private static string ExtractHuaweiModel(string text)
     {
         var m = Regex.Match(text, @"HUAWEI\s+([A-Za-z0-9\-]+)\s+uptime", RegexOptions.IgnoreCase);
-        if (m.Success) return m.Groups[1].Value;
+        if (m.Success)
+        {
+            return m.Groups[1].Value;
+        }
+
         var m2 = Regex.Match(text, @"Quidway\s+([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
         return m2.Success ? m2.Groups[1].Value : string.Empty;
     }
@@ -450,7 +499,11 @@ public static class NetworkDeviceDetector
     private static string? ExtractFirstWordAfter(string text, string marker)
     {
         int idx = text.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-        if (idx < 0) return null;
+        if (idx < 0)
+        {
+            return null;
+        }
+
         var sub = text.Substring(idx + marker.Length).Trim();
         var parts = sub.Split(new[] { ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         return parts.Length > 0 ? parts[0] : null;
@@ -461,7 +514,10 @@ public static class NetworkDeviceDetector
     /// </summary>
     public static bool ContainsNetworkKeywords(string text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return false;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
 
         return text.Contains("Cisco IOS", StringComparison.OrdinalIgnoreCase) ||
                text.Contains("IOS-XE", StringComparison.OrdinalIgnoreCase) ||
@@ -490,7 +546,10 @@ public static class NetworkDeviceDetector
     /// </summary>
     public static RemoteDeviceDetectionResult? SniffFromStream(string cleanText, string? serverVersion = null)
     {
-        if (string.IsNullOrWhiteSpace(cleanText)) return null;
+        if (string.IsNullOrWhiteSpace(cleanText))
+        {
+            return null;
+        }
 
         // Pass 1: unmistakable network keywords in banner / text (e.g. "Cisco IOS", "Catalyst", "Huawei VRP", "ArubaOS")
         if (ContainsNetworkKeywords(cleanText))
@@ -517,7 +576,10 @@ public static class NetworkDeviceDetector
     /// </summary>
     public static bool IsCategoryAllowed(string category, string detectedDistro, bool isNetworkDevice)
     {
-        if (string.IsNullOrWhiteSpace(category)) return true;
+        if (string.IsNullOrWhiteSpace(category))
+        {
+            return true;
+        }
 
         if (string.IsNullOrEmpty(detectedDistro))
         {
@@ -527,7 +589,10 @@ public static class NetworkDeviceDetector
 
         if (category.Contains("Paquets", StringComparison.OrdinalIgnoreCase))
         {
-            if (isNetworkDevice) return false;
+            if (isNetworkDevice)
+            {
+                return false;
+            }
 
             bool isDebian = detectedDistro.Contains("debian") || detectedDistro.Contains("ubuntu") || detectedDistro.Contains("mint") || detectedDistro.Contains("proxmox") || detectedDistro.Contains("kali") || detectedDistro.Contains("raspbian") || detectedDistro.Contains("pop");
             bool isRhel = detectedDistro.Contains("rhel") || detectedDistro.Contains("red hat") || detectedDistro.Contains("centos") || detectedDistro.Contains("fedora") || detectedDistro.Contains("rocky") || detectedDistro.Contains("alma") || detectedDistro.Contains("oracle") || detectedDistro.Contains("amazon");
@@ -535,11 +600,31 @@ public static class NetworkDeviceDetector
             bool isSuse = detectedDistro.Contains("suse") || detectedDistro.Contains("opensuse") || detectedDistro.Contains("sles");
             bool isAlpine = detectedDistro.Contains("alpine");
 
-            if (category.Contains("APT", StringComparison.OrdinalIgnoreCase) && !isDebian) return false;
-            if (category.Contains("DNF", StringComparison.OrdinalIgnoreCase) && !isRhel) return false;
-            if (category.Contains("Pacman", StringComparison.OrdinalIgnoreCase) && !isArch) return false;
-            if (category.Contains("Zypper", StringComparison.OrdinalIgnoreCase) && !isSuse) return false;
-            if (category.Contains("APK", StringComparison.OrdinalIgnoreCase) && !isAlpine) return false;
+            if (category.Contains("APT", StringComparison.OrdinalIgnoreCase) && !isDebian)
+            {
+                return false;
+            }
+
+            if (category.Contains("DNF", StringComparison.OrdinalIgnoreCase) && !isRhel)
+            {
+                return false;
+            }
+
+            if (category.Contains("Pacman", StringComparison.OrdinalIgnoreCase) && !isArch)
+            {
+                return false;
+            }
+
+            if (category.Contains("Zypper", StringComparison.OrdinalIgnoreCase) && !isSuse)
+            {
+                return false;
+            }
+
+            if (category.Contains("APK", StringComparison.OrdinalIgnoreCase) && !isAlpine)
+            {
+                return false;
+            }
+
             return true;
         }
 
@@ -553,13 +638,41 @@ public static class NetworkDeviceDetector
             bool isFortinet = detectedDistro.Contains("fortinet") || detectedDistro.Contains("fortios") || detectedDistro.Contains("fortigate");
             bool isArista = detectedDistro.Contains("arista") || detectedDistro.Contains("eos");
 
-            if (category.Contains("Cisco", StringComparison.OrdinalIgnoreCase) && !isCisco) return false;
-            if (category.Contains("Huawei", StringComparison.OrdinalIgnoreCase) && !isHuawei) return false;
-            if (category.Contains("Juniper", StringComparison.OrdinalIgnoreCase) && !isJunos) return false;
-            if (category.Contains("MikroTik", StringComparison.OrdinalIgnoreCase) && !isMikroTik) return false;
-            if ((category.Contains("Aruba", StringComparison.OrdinalIgnoreCase) || category.Contains("HP", StringComparison.OrdinalIgnoreCase) || category.Contains("ProCurve", StringComparison.OrdinalIgnoreCase)) && !isAruba) return false;
-            if (category.Contains("Fortinet", StringComparison.OrdinalIgnoreCase) && !isFortinet) return false;
-            if (category.Contains("Arista", StringComparison.OrdinalIgnoreCase) && !isArista) return false;
+            if (category.Contains("Cisco", StringComparison.OrdinalIgnoreCase) && !isCisco)
+            {
+                return false;
+            }
+
+            if (category.Contains("Huawei", StringComparison.OrdinalIgnoreCase) && !isHuawei)
+            {
+                return false;
+            }
+
+            if (category.Contains("Juniper", StringComparison.OrdinalIgnoreCase) && !isJunos)
+            {
+                return false;
+            }
+
+            if (category.Contains("MikroTik", StringComparison.OrdinalIgnoreCase) && !isMikroTik)
+            {
+                return false;
+            }
+
+            if ((category.Contains("Aruba", StringComparison.OrdinalIgnoreCase) || category.Contains("HP", StringComparison.OrdinalIgnoreCase) || category.Contains("ProCurve", StringComparison.OrdinalIgnoreCase)) && !isAruba)
+            {
+                return false;
+            }
+
+            if (category.Contains("Fortinet", StringComparison.OrdinalIgnoreCase) && !isFortinet)
+            {
+                return false;
+            }
+
+            if (category.Contains("Arista", StringComparison.OrdinalIgnoreCase) && !isArista)
+            {
+                return false;
+            }
+
             return true;
         }
 
@@ -571,7 +684,10 @@ public static class NetworkDeviceDetector
             category.Contains("Système", StringComparison.OrdinalIgnoreCase) ||
             category.Contains("Réseau & Connectivité", StringComparison.OrdinalIgnoreCase))
         {
-            if (isNetworkDevice) return false;
+            if (isNetworkDevice)
+            {
+                return false;
+            }
         }
 
         return true;

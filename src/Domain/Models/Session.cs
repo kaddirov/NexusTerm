@@ -140,11 +140,11 @@ public sealed class Session
     /// Creates a new <see cref="Session"/> instance with updated details (immutable copy pattern).
     /// </summary>
     public Session WithDetails(
-        string name, 
-        string host, 
-        int port, 
-        Guid? credentialId, 
-        string iconKey, 
+        string name,
+        string host,
+        int port,
+        Guid? credentialId,
+        string iconKey,
         bool useLegacyMode,
         IReadOnlyDictionary<string, string>? options = null,
         string? folderPath = null)
@@ -231,11 +231,11 @@ public sealed class Session
     [Obsolete("Prefer using WithDetails(...) for DDD immutable updates where possible.")]
 #pragma warning restore S1133
     public void UpdateDetails(
-        string name, 
-        string host, 
-        int port, 
-        Guid? credentialId, 
-        string iconKey, 
+        string name,
+        string host,
+        int port,
+        Guid? credentialId,
+        string iconKey,
         bool useLegacyMode,
         IReadOnlyDictionary<string, string>? options = null,
         string? folderPath = null)

@@ -25,22 +25,22 @@ public partial class MainWindow : Window
         _eventAggregator = eventAggregator ?? throw new ArgumentNullException(nameof(eventAggregator));
 
         InitializeComponent();
-        
+
         DataContext = _viewModel;
-        
+
         // Subscribe to dialog requests via EventAggregator
         _eventAggregator.Subscribe<ShowCredentialManagerMessage>(this, msg => ShowCredentialManagerWindow(msg.ViewModel));
         _eventAggregator.Subscribe<ShowNewSessionMessage>(this, msg => ShowNewSessionDialog(msg.ViewModel));
         _eventAggregator.Subscribe<ShowEditSessionMessage>(this, msg => ShowEditSessionDialog(msg.ViewModel));
         _eventAggregator.Subscribe<ShowSettingsMessage>(this, msg => ShowSettingsWindow(msg.ViewModel));
         _eventAggregator.Subscribe<ShowCommandLibraryMessage>(this, msg => ShowCommandLibraryWindow(msg.ViewModel));
-        _eventAggregator.Subscribe<ShowAboutMessage>(this, msg => ShowAboutWindow());
+        _eventAggregator.Subscribe<ShowAboutMessage>(this, _ => ShowAboutWindow());
         _eventAggregator.Subscribe<ShowIconManagerMessage>(this, _ => ShowIconManagerDialog());
-        _eventAggregator.Subscribe<ShowSftpPropertiesMessage>(this, msg => ShowSftpPropertiesDialog(msg.Details));
-        
+        _eventAggregator.Subscribe<ShowSftpPropertiesMessage>(this, msg => ShowSftpPropertiesDialog(msg));
+
         _viewModel.SearchRequested += HandleSearchRequested;
         _viewModel.ExportRequested += HandleExportRequested;
-        
+
         // Inactivity monitoring and input shortcuts
         this.PreviewMouseMove += (s, e) =>
         {
@@ -72,11 +72,15 @@ public partial class MainWindow : Window
                 .GetService<NexusTerm.Application.Interfaces.ISettingsRepository>(((App)System.Windows.Application.Current).ServiceProvider);
             var settings = settingsRepo?.LoadSettings();
             if (settings != null && !settings.CheckForUpdatesOnStartup)
+            {
                 return;
+            }
 
             var update = await Services.UpdateService.CheckForUpdateAsync();
             if (update is null)
+            {
                 return;
+            }
 
             _startupUpdateInfo = update;
             UpdateBannerText.Text = $"Mise à jour {Services.UpdateService.FormatVersion(update.LatestVersion)} disponible";
@@ -91,7 +95,9 @@ public partial class MainWindow : Window
     private async void UpdateBannerInstallBtn_Click(object sender, RoutedEventArgs e)
     {
         if (_startupUpdateInfo is null)
+        {
             return;
+        }
 
         UpdateBannerInstallBtn.Visibility = Visibility.Collapsed;
         UpdateBannerText.Text = $"Téléchargement de la version {Services.UpdateService.FormatVersion(_startupUpdateInfo.LatestVersion)}...";
@@ -137,12 +143,19 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         System.Windows.Interop.ComponentDispatcher.ThreadPreprocessMessage -= OnThreadPreprocessMessage;
+        _eventAggregator.Unsubscribe(this);
+        _viewModel.SearchRequested -= HandleSearchRequested;
+        _viewModel.ExportRequested -= HandleExportRequested;
+        _inactivityTimer?.Stop();
         base.OnClosed(e);
     }
 
     private void OnThreadPreprocessMessage(ref System.Windows.Interop.MSG msg, ref bool handled)
     {
-        if (!IsActive) return;
+        if (!IsActive)
+        {
+            return;
+        }
 
         // WM_KEYDOWN = 0x0100, WM_SYSKEYDOWN = 0x0104
         if (msg.message != 0x0100 && msg.message != 0x0104)
@@ -188,24 +201,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private static IReadOnlyDictionary<string, string> GetConfiguredShortcuts()
+    private IReadOnlyDictionary<string, string> GetConfiguredShortcuts()
     {
-        try
+        var shortcuts = _viewModel.Settings.KeyboardShortcuts;
+        if (shortcuts != null && shortcuts.Count > 0)
         {
-            if (System.Windows.Application.Current is App app)
-            {
-                var settingsRepo = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
-                    .GetService<NexusTerm.Application.Interfaces.ISettingsRepository>(app.ServiceProvider);
-                var shortcuts = settingsRepo?.LoadSettings().KeyboardShortcuts;
-                if (shortcuts != null && shortcuts.Count > 0)
-                {
-                    return shortcuts;
-                }
-            }
-        }
-        catch
-        {
-            // Fall back to defaults
+            return shortcuts;
         }
 
         return NexusTerm.Domain.Models.AppSettings.GetDefaultKeyboardShortcuts();
@@ -217,12 +218,12 @@ public partial class MainWindow : Window
         {
             var windowInteropHelper = new WindowInteropHelper(this);
             IntPtr hwnd = windowInteropHelper.Handle;
-            
+
             // DWMWA_SYSTEMBACKDROP_TYPE = 38
             // 2 = Mica
             int backdropType = 2;
             DwmSetWindowAttribute(hwnd, 38, ref backdropType, sizeof(int));
-            
+
             // Dark mode support for title bar
             int darkMode = 1;
             DwmSetWindowAttribute(hwnd, 20, ref darkMode, sizeof(int));
@@ -264,11 +265,15 @@ public partial class MainWindow : Window
         {
             DependencyObject child = System.Windows.Media.VisualTreeHelper.GetChild(obj, i);
             if (child is T t && (predicate == null || predicate(t)))
+            {
                 return t;
-            
+            }
+
             T? childOfChild = FindVisualChild<T>(child, predicate);
             if (childOfChild != null)
+            {
                 return childOfChild;
+            }
         }
         return null;
     }
@@ -285,15 +290,21 @@ public partial class MainWindow : Window
     private void ShowIconManagerDialog()
     {
         var app = System.Windows.Application.Current as App;
-        if (app == null) return;
+        if (app == null)
+        {
+            return;
+        }
 
         var vmFactory = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Func<IconPickerViewModel>>(app.ServiceProvider);
-        if (vmFactory == null) return;
+        if (vmFactory == null)
+        {
+            return;
+        }
 
         var pickerVm = vmFactory();
         var dialog = new IconPickerView(pickerVm)
         {
-            Owner = this
+            Owner = OwnedWindows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? this
         };
         dialog.ShowDialog();
     }
@@ -301,6 +312,15 @@ public partial class MainWindow : Window
     private void ShowSettingsWindow(SettingsViewModel vm)
     {
         var window = new SettingsWindow(vm, _eventAggregator)
+        {
+            Owner = this
+        };
+        window.ShowDialog();
+    }
+
+    private void OpenCommandHistoryButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new Views.CommandHistoryWindow(_viewModel.TabManager)
         {
             Owner = this
         };
@@ -335,7 +355,15 @@ public partial class MainWindow : Window
         {
             Owner = this
         };
-        dialog.ShowDialog();
+        try
+        {
+            dialog.ShowDialog();
+        }
+        finally
+        {
+            vm.ConnectRequested -= _viewModel.Connection.HandleNewSessionConnectAsync;
+            vm.SaveOnlyRequested -= _viewModel.Connection.HandleNewSessionSaveOnlyAsync;
+        }
     }
 
     private void ShowEditSessionDialog(NewSessionViewModel vm)
@@ -347,9 +375,9 @@ public partial class MainWindow : Window
         dialog.ShowDialog();
     }
 
-    private void ShowSftpPropertiesDialog(NexusTerm.Application.DTOs.FileDetailsDto details)
+    private void ShowSftpPropertiesDialog(ShowSftpPropertiesMessage msg)
     {
-        var propWindow = new Views.SftpPropertiesWindow(details)
+        var propWindow = new Views.SftpPropertiesWindow(msg.Details, msg.OnApply, msg.OnPreview)
         {
             Owner = this
         };
@@ -357,19 +385,6 @@ public partial class MainWindow : Window
     }
 
 
-
-    // ─────────────────────────────────────────────────────────────────
-    // Top Bar Handlers
-    // ─────────────────────────────────────────────────────────────────
-    private void OutilsButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is System.Windows.Controls.Button button && button.ContextMenu != null)
-        {
-            button.ContextMenu.PlacementTarget = button;
-            button.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
-            button.ContextMenu.IsOpen = true;
-        }
-    }
 
     // ─────────────────────────────────────────────────────────────────
     // Inactivity Monitoring (Point 24)
@@ -395,10 +410,16 @@ public partial class MainWindow : Window
     private void InactivityTimer_Tick(object? sender, EventArgs e)
     {
         var settings = _viewModel.Settings;
-        if (settings == null) return;
+        if (settings == null)
+        {
+            return;
+        }
 
         int timeoutMinutes = settings.InactivityTimeout;
-        if (timeoutMinutes <= 0) return;
+        if (timeoutMinutes <= 0)
+        {
+            return;
+        }
 
         if ((DateTime.UtcNow - _lastActivityTime).TotalMinutes >= timeoutMinutes)
         {

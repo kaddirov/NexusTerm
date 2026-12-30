@@ -109,8 +109,8 @@ public static class TreeBuilderService
     }
 
     public static SessionTreeNodeViewModel EnsureFolderPath(
-        ObservableCollection<SessionTreeNodeViewModel> rootNodes, 
-        string folderPath, 
+        ObservableCollection<SessionTreeNodeViewModel> rootNodes,
+        string folderPath,
         Dictionary<string, string>? folderMetadataMap = null)
     {
         var parts = folderPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
@@ -157,15 +157,19 @@ public static class TreeBuilderService
     }
 
     public static void SortNodes(
-        ObservableCollection<SessionTreeNodeViewModel> nodes, 
-        string folderPath, 
+        ObservableCollection<SessionTreeNodeViewModel> nodes,
+        string folderPath,
         Dictionary<string, List<TreeOrderItemDto>>? treeOrder)
     {
         if (treeOrder == null || !treeOrder.TryGetValue(folderPath, out var orderedItems))
         {
             var sorted = nodes.OrderBy(n => !n.IsFolder).ThenBy(n => n.Name, StringComparer.OrdinalIgnoreCase).ToList();
             nodes.Clear();
-            foreach (var item in sorted) nodes.Add(item);
+            foreach (var item in sorted)
+            {
+                nodes.Add(item);
+            }
+
             return;
         }
 
@@ -174,19 +178,27 @@ public static class TreeBuilderService
         {
             var key = $"{orderedItems[i].Type}:{orderedItems[i].Id}";
             if (!itemIndexMap.ContainsKey(key))
+            {
                 itemIndexMap[key] = i;
+            }
         }
 
         var sortedNodes = nodes.OrderBy(n =>
         {
             var key = n.IsFolder ? $"Folder:{n.Name}" : $"Session:{n.SessionId}";
             if (itemIndexMap.TryGetValue(key, out var index))
+            {
                 return index;
+            }
+
             return int.MaxValue;
         }).ThenBy(n => n.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
         nodes.Clear();
-        foreach (var item in sortedNodes) nodes.Add(item);
+        foreach (var item in sortedNodes)
+        {
+            nodes.Add(item);
+        }
 
         foreach (var node in nodes.Where(n => n.IsFolder))
         {
@@ -198,7 +210,11 @@ public static class TreeBuilderService
     {
         foreach (var node in nodes.Where(n => n.IsFolder))
         {
-            if (node.IsExpanded) expandedPaths.Add(node.FolderPath);
+            if (node.IsExpanded)
+            {
+                expandedPaths.Add(node.FolderPath);
+            }
+
             CollectExpandedPaths(node.Children, expandedPaths);
         }
     }
@@ -207,7 +223,11 @@ public static class TreeBuilderService
     {
         foreach (var node in nodes.Where(n => n.IsFolder))
         {
-            if (expandedPaths.Contains(node.FolderPath)) node.IsExpanded = true;
+            if (expandedPaths.Contains(node.FolderPath))
+            {
+                node.IsExpanded = true;
+            }
+
             RestoreExpandedPaths(node.Children, expandedPaths);
         }
     }
@@ -225,17 +245,20 @@ public static class TreeBuilderService
     }
 
     private static void AddNodeAndChildrenFlat(
-        SessionTreeNodeViewModel node, 
-        int depth, 
-        List<SessionTreeNodeViewModel> flatList, 
-        List<bool> ancestorHasNext, 
+        SessionTreeNodeViewModel node,
+        int depth,
+        List<SessionTreeNodeViewModel> flatList,
+        List<bool> ancestorHasNext,
         bool hasNext)
     {
         node.Depth = depth;
         node.AncestorHasNext = ancestorHasNext.ToArray();
         node.HasNext = hasNext;
 
-        if (!node.IsVisible) return;
+        if (!node.IsVisible)
+        {
+            return;
+        }
 
         flatList.Add(node);
 
@@ -246,7 +269,7 @@ public static class TreeBuilderService
             {
                 var child = visibleChildren[i];
                 bool childHasNext = (i < visibleChildren.Count - 1);
-                
+
                 var childAncestorHasNext = new List<bool>(ancestorHasNext) { hasNext };
                 AddNodeAndChildrenFlat(child, depth + 1, flatList, childAncestorHasNext, childHasNext);
             }
@@ -254,9 +277,9 @@ public static class TreeBuilderService
     }
 
     public static void GetVisibleDescendantsFlat(
-        SessionTreeNodeViewModel parentNode, 
-        List<SessionTreeNodeViewModel> flatList, 
-        List<bool> parentAncestorHasNext, 
+        SessionTreeNodeViewModel parentNode,
+        List<SessionTreeNodeViewModel> flatList,
+        List<bool> parentAncestorHasNext,
         bool parentHasNext)
     {
         var visibleChildren = parentNode.Children.Where(c => c.IsVisible).ToList();
@@ -264,14 +287,14 @@ public static class TreeBuilderService
         {
             var child = visibleChildren[i];
             bool childHasNext = (i < visibleChildren.Count - 1);
-            
+
             child.Depth = parentNode.Depth + 1;
             var childAncestorHasNext = new List<bool>(parentAncestorHasNext) { parentHasNext };
             child.AncestorHasNext = childAncestorHasNext.ToArray();
             child.HasNext = childHasNext;
-            
+
             flatList.Add(child);
-            
+
             if (child.IsFolder && child.IsExpanded)
             {
                 GetVisibleDescendantsFlat(child, flatList, childAncestorHasNext, childHasNext);

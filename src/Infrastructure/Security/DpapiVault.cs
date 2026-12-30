@@ -55,7 +55,7 @@ public sealed class DpapiVault : IDpapiVault
 {
     private readonly SaltStorage _saltStorage;
     private readonly ILogger<DpapiVault>? _logger;
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DpapiVault"/> class.
     /// </summary>
@@ -66,7 +66,7 @@ public sealed class DpapiVault : IDpapiVault
         _saltStorage = saltStorage ?? throw new ArgumentNullException(nameof(saltStorage));
         _logger = logger;
     }
-    
+
     /// <inheritdoc/>
     public async Task<byte[]> EncryptAsync(SecureString plaintext)
     {
@@ -74,11 +74,11 @@ public sealed class DpapiVault : IDpapiVault
         {
             throw new ArgumentNullException(nameof(plaintext));
         }
-        
+
         // Run on thread pool to avoid blocking UI thread
         return await Task.Run(() => EncryptInternal(plaintext));
     }
-    
+
     /// <inheritdoc/>
     public async Task<SecureString> DecryptAsync(byte[] encryptedData)
     {
@@ -86,39 +86,39 @@ public sealed class DpapiVault : IDpapiVault
         {
             throw new ArgumentNullException(nameof(encryptedData));
         }
-        
+
         // Run on thread pool to avoid blocking UI thread
         return await Task.Run(() => DecryptInternal(encryptedData));
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Private Implementation
     // ─────────────────────────────────────────────────────────────────
-    
+
     private byte[] EncryptInternal(SecureString plaintext)
     {
         IntPtr plaintextPtr = IntPtr.Zero;
-        
+
         try
         {
             // Convert SecureString to unmanaged BSTR (UTF-16)
             plaintextPtr = Marshal.SecureStringToBSTR(plaintext);
-            
+
             // Get byte length (BSTR is null-terminated wide string)
             int plaintextLength = plaintext.Length * 2; // 2 bytes per char (UTF-16)
-            
+
             // Copy to byte array for DPAPI
             byte[] plaintextBytes = new byte[plaintextLength];
             Marshal.Copy(plaintextPtr, plaintextBytes, 0, plaintextLength);
-            
+
             try
             {
                 // Get entropy salt
                 byte[] entropy = _saltStorage.GetOrCreateSalt();
-                
+
                 // Call DPAPI CryptProtectData
                 byte[] encryptedBytes = ProtectData(plaintextBytes, entropy);
-                
+
                 return encryptedBytes;
             }
             finally
@@ -136,22 +136,22 @@ public sealed class DpapiVault : IDpapiVault
             }
         }
     }
-    
+
     private SecureString DecryptInternal(byte[] encryptedData)
     {
         byte[]? plaintextBytes = null;
-        
+
         try
         {
             // Get entropy salt
             byte[] entropy = _saltStorage.GetOrCreateSalt();
-            
+
             // Call DPAPI CryptUnprotectData
             plaintextBytes = UnprotectData(encryptedData, entropy);
-            
+
             // Convert bytes to SecureString
             var secureString = new SecureString();
-            
+
             // Interpret as UTF-16 (wide chars)
             for (int i = 0; i < plaintextBytes.Length; i += 2)
             {
@@ -161,7 +161,7 @@ public sealed class DpapiVault : IDpapiVault
                     secureString.AppendChar(c);
                 }
             }
-            
+
             secureString.MakeReadOnly();
             return secureString;
         }
@@ -169,7 +169,7 @@ public sealed class DpapiVault : IDpapiVault
         {
             // Structured logging of decryption failure without sensitive payload
             _logger?.LogWarning(ex, "DPAPI decryption failed for payload length {PayloadLength}. Data may be corrupted or from another user/machine.", encryptedData.Length);
-            
+
             // Mitigation against side-channel/timing attacks: add randomized delay (10-50ms)
             int jitterMs = RandomNumberGenerator.GetInt32(10, 50);
             Thread.Sleep(jitterMs);
@@ -185,23 +185,23 @@ public sealed class DpapiVault : IDpapiVault
             }
         }
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // DPAPI P/Invoke
     // ─────────────────────────────────────────────────────────────────
-    
+
     private static byte[] ProtectData(byte[] plaintext, byte[] entropy)
     {
         DATA_BLOB plaintextBlob = new DATA_BLOB();
         DATA_BLOB entropyBlob = new DATA_BLOB();
         DATA_BLOB ciphertextBlob = new DATA_BLOB();
-        
+
         try
         {
             // Prepare input blobs
             plaintextBlob = InitDataBlob(plaintext);
             entropyBlob = InitDataBlob(entropy);
-            
+
             // Call CryptProtectData
             bool success = CryptProtectData(
                 ref plaintextBlob,
@@ -209,20 +209,20 @@ public sealed class DpapiVault : IDpapiVault
                 ref entropyBlob,
                 IntPtr.Zero,
                 IntPtr.Zero,
-                CRYPTPROTECT_UI_FORBIDDEN | CRYPTPROTECT_LOCAL_MACHINE_OFF,
+                CRYPTPROTECT_UI_FORBIDDEN,
                 ref ciphertextBlob
             );
-            
+
             if (!success)
             {
                 int errorCode = Marshal.GetLastWin32Error();
                 throw new CryptographicException($"DPAPI encryption failed with error code {errorCode}.");
             }
-            
+
             // Copy encrypted data to managed array
             byte[] encrypted = new byte[ciphertextBlob.cbData];
             Marshal.Copy(ciphertextBlob.pbData, encrypted, 0, ciphertextBlob.cbData);
-            
+
             return encrypted;
         }
         finally
@@ -233,19 +233,19 @@ public sealed class DpapiVault : IDpapiVault
             FreeDataBlob(ref ciphertextBlob);
         }
     }
-    
+
     private static byte[] UnprotectData(byte[] ciphertext, byte[] entropy)
     {
         DATA_BLOB ciphertextBlob = new DATA_BLOB();
         DATA_BLOB entropyBlob = new DATA_BLOB();
         DATA_BLOB plaintextBlob = new DATA_BLOB();
-        
+
         try
         {
             // Prepare input blobs
             ciphertextBlob = InitDataBlob(ciphertext);
             entropyBlob = InitDataBlob(entropy);
-            
+
             // Call CryptUnprotectData
             bool success = CryptUnprotectData(
                 ref ciphertextBlob,
@@ -256,17 +256,17 @@ public sealed class DpapiVault : IDpapiVault
                 CRYPTPROTECT_UI_FORBIDDEN,
                 ref plaintextBlob
             );
-            
+
             if (!success)
             {
                 int errorCode = Marshal.GetLastWin32Error();
                 throw new CryptographicException($"DPAPI decryption failed with error code {errorCode}. Data may be corrupted or encrypted by different user.");
             }
-            
+
             // Copy decrypted data to managed array
             byte[] plaintext = new byte[plaintextBlob.cbData];
             Marshal.Copy(plaintextBlob.pbData, plaintext, 0, plaintextBlob.cbData);
-            
+
             return plaintext;
         }
         finally
@@ -277,7 +277,7 @@ public sealed class DpapiVault : IDpapiVault
             FreeDataBlob(ref plaintextBlob);
         }
     }
-    
+
     private static DATA_BLOB InitDataBlob(byte[] data)
     {
         DATA_BLOB blob = new DATA_BLOB();
@@ -286,31 +286,35 @@ public sealed class DpapiVault : IDpapiVault
         Marshal.Copy(data, 0, blob.pbData, data.Length);
         return blob;
     }
-    
+
     private static void FreeDataBlob(ref DATA_BLOB blob)
     {
         if (blob.pbData != IntPtr.Zero)
         {
+            if (blob.cbData > 0)
+            {
+                byte[] zeros = new byte[blob.cbData];
+                Marshal.Copy(zeros, 0, blob.pbData, blob.cbData);
+            }
             Marshal.FreeHGlobal(blob.pbData);
             blob.pbData = IntPtr.Zero;
             blob.cbData = 0;
         }
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // P/Invoke Declarations
     // ─────────────────────────────────────────────────────────────────
-    
+
     [StructLayout(LayoutKind.Sequential)]
     private struct DATA_BLOB
     {
         public int cbData;
         public IntPtr pbData;
     }
-    
+
     private const int CRYPTPROTECT_UI_FORBIDDEN = 0x1;
-    private const int CRYPTPROTECT_LOCAL_MACHINE_OFF = 0x4;
-    
+
     [DllImport("Crypt32.dll", SetLastError = true, CharSet = CharSet.Auto)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CryptProtectData(
@@ -322,7 +326,7 @@ public sealed class DpapiVault : IDpapiVault
         int dwFlags,
         ref DATA_BLOB pDataOut
     );
-    
+
     [DllImport("Crypt32.dll", SetLastError = true, CharSet = CharSet.Auto)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CryptUnprotectData(

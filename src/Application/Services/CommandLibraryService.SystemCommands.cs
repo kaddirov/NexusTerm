@@ -1,4 +1,4 @@
-﻿using NexusTerm.Application.Interfaces;
+using NexusTerm.Application.Interfaces;
 using NexusTerm.Domain.Models;
 
 namespace NexusTerm.Application.Services;

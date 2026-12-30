@@ -63,7 +63,11 @@ public sealed partial class SessionHostControl : ContentControl
 
     private static string NormalizeHexColor(string? hex, string defaultHex)
     {
-        if (string.IsNullOrWhiteSpace(hex)) return defaultHex;
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return defaultHex;
+        }
+
         hex = hex.Trim();
         if (hex.StartsWith("#") && hex.Length == 9)
         {
@@ -82,7 +86,11 @@ public sealed partial class SessionHostControl : ContentControl
     /// </summary>
     public async void ApplyTerminalSettings(AppSettings? settings)
     {
-        if (settings == null) return;
+        if (settings == null)
+        {
+            return;
+        }
+
         _currentSettings = settings;
 
         // Synchronize WPF control background color to eliminate black border flicker
@@ -101,7 +109,11 @@ public sealed partial class SessionHostControl : ContentControl
             // Ignore parse failures on invalid user-typed colors
         }
 
-        if (!_isTerminalReady || _webView?.CoreWebView2 == null) return;
+        if (!_isTerminalReady || _webView?.CoreWebView2 == null)
+        {
+            return;
+        }
+
         try
         {
             string fg = NormalizeHexColor(settings.Ssh.ForegroundColor, "#c9d1d9");
@@ -145,7 +157,7 @@ public sealed partial class SessionHostControl : ContentControl
     private readonly StringBuilder _incomingBuffer = new();
     private bool _isDispatchPending = false;
     private readonly object _bufferLock = new();
-    
+
     // Rolling buffer and state for background network device sniffing & OSC processing
     private readonly StringBuilder _sniffBuffer = new();
     private readonly StringBuilder _oscBuffer = new();
@@ -160,17 +172,17 @@ public sealed partial class SessionHostControl : ContentControl
     private WindowsFormsHost? _winFormsHost;
     private WinForms.Panel? _containerPanel;
     private RdpShortcutMessageFilter? _rdpMessageFilter;
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Current Settings State
     // ─────────────────────────────────────────────────────────────────
     private AppSettings? _currentSettings;
-    private NexusTerm.Presentation.Core.IEventAggregator? _eventAggregator;
+    private readonly NexusTerm.Presentation.Core.IEventAggregator? _eventAggregator;
 
     public SessionHostControl()
     {
         this.Focusable = true;
-        this.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(13, 17, 23));
+        this.SetResourceReference(BackgroundProperty, "PrimaryBackgroundBrush");
         this.HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch;
         this.VerticalAlignment = System.Windows.VerticalAlignment.Stretch;
         this.HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch;
@@ -238,7 +250,14 @@ public sealed partial class SessionHostControl : ContentControl
                 }
                 if (_webView.CoreWebView2 != null)
                 {
-                    await _webView.CoreWebView2.ExecuteScriptAsync("if (window.term) window.term.focus();");
+                    try
+                    {
+                        await _webView.CoreWebView2.ExecuteScriptAsync("if (window.term) window.term.focus();");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"FocusTerminal ExecuteScriptAsync failed: {ex.Message}");
+                    }
                 }
             }
             else if (_winFormsHost != null)
@@ -294,7 +313,10 @@ public sealed partial class SessionHostControl : ContentControl
     /// <summary>Exports all text history from the terminal to a text file.</summary>
     public async Task ExportSessionTextAsync()
     {
-        if (_webView == null || _webView.CoreWebView2 == null) return;
+        if (_webView == null || _webView.CoreWebView2 == null)
+        {
+            return;
+        }
 
         var vm = DataContext as SessionEntryViewModel;
         string defaultFileName = vm != null
@@ -321,7 +343,7 @@ public sealed partial class SessionHostControl : ContentControl
             {
                 // Run the script to retrieve terminal text
                 string jsonText = await _webView.CoreWebView2.ExecuteScriptAsync("window.getTerminalText ? window.getTerminalText() : ''");
-                
+
                 // Decode the JSON string returned by WebView2
                 string text = System.Text.Json.JsonSerializer.Deserialize<string>(jsonText) ?? string.Empty;
 
@@ -335,13 +357,16 @@ public sealed partial class SessionHostControl : ContentControl
             {
                 var app = (App)System.Windows.Application.Current;
                 var toastService = (IToastService?)app.ServiceProvider.GetService(typeof(IToastService));
+                var exportFailedFmt = System.Windows.Application.Current?.TryFindResource("Session_ExportFailed") as string ?? "Export failed: {0}";
+                var errorTitle = System.Windows.Application.Current?.TryFindResource("Common_Error") as string ?? "Error";
+                var errorMsg = string.Format(exportFailedFmt, ex.Message);
                 if (toastService != null)
                 {
-                    toastService.Error($"Échec de l'exportation : {ex.Message}");
+                    toastService.Error(errorMsg);
                 }
                 else
                 {
-                    System.Windows.MessageBox.Show($"Échec de l'exportation : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(errorMsg, errorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -353,7 +378,10 @@ public sealed partial class SessionHostControl : ContentControl
 
     private static void OnHostChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is not SessionHostControl control) return;
+        if (d is not SessionHostControl control)
+        {
+            return;
+        }
 
         // Clean up old host
         if (e.OldValue is ISessionHost oldHost)
@@ -381,7 +409,11 @@ public sealed partial class SessionHostControl : ContentControl
 
     private void WebView_WebMessageReceived(object? sender, Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (Host == null) return;
+        if (Host == null)
+        {
+            return;
+        }
+
         try
         {
             string json = e.WebMessageAsJson;
@@ -392,7 +424,28 @@ public sealed partial class SessionHostControl : ContentControl
                 string? type = typeProp.GetString();
                 if (type == "data" && root.TryGetProperty("payload", out var payload))
                 {
-                    Host.SendInput(payload.GetString() ?? "");
+                    string data = payload.GetString() ?? "";
+                    var mainVm = System.Windows.Application.Current?.MainWindow?.DataContext as ViewModels.MainWindowViewModel;
+                    if (mainVm != null && mainVm.TabManager.IsBroadcastEnabled)
+                    {
+                        mainVm.TabManager.BroadcastInput(data);
+                    }
+                    else
+                    {
+                        Host.SendInput(data);
+                    }
+                }
+                else if (type == "submit_line" && root.TryGetProperty("payload", out var submitPayload))
+                {
+                    string? rawLine = submitPayload.GetString();
+                    string? command = CommandHistoryHelper.ExtractCommandFromPromptLine(rawLine);
+                    if (!string.IsNullOrEmpty(command) &&
+                        !CommandHistoryHelper.IsLikelyPasswordPrompt(_lastActivePrompt) &&
+                        System.Windows.Application.Current?.MainWindow?.DataContext is ViewModels.MainWindowViewModel mainVm)
+                    {
+                        string? dist = (DataContext as SessionEntryViewModel)?.RemoteDist ?? mainVm.SelectedSession?.RemoteDist;
+                        mainVm.TabManager.RecordTerminalCommand(dist, command);
+                    }
                 }
                 else if (type == "resize")
                 {
@@ -428,7 +481,10 @@ public sealed partial class SessionHostControl : ContentControl
 
     private void NotifyTerminalDirectoryChanged(string rawCwd)
     {
-        if (string.IsNullOrWhiteSpace(rawCwd)) return;
+        if (string.IsNullOrWhiteSpace(rawCwd))
+        {
+            return;
+        }
 
         string cleanPath = rawCwd.Trim();
         if (cleanPath.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
@@ -442,17 +498,26 @@ public sealed partial class SessionHostControl : ContentControl
             {
                 // Fallback to substring if URI parse fails
                 int idx = cleanPath.IndexOf('/', 7);
-                if (idx >= 0) cleanPath = cleanPath.Substring(idx);
+                if (idx >= 0)
+                {
+                    cleanPath = cleanPath.Substring(idx);
+                }
             }
         }
 
         if (cleanPath.StartsWith("//"))
         {
             int idx = cleanPath.IndexOf('/', 2);
-            if (idx >= 0) cleanPath = cleanPath.Substring(idx);
+            if (idx >= 0)
+            {
+                cleanPath = cleanPath.Substring(idx);
+            }
         }
 
-        if (string.IsNullOrWhiteSpace(cleanPath)) return;
+        if (string.IsNullOrWhiteSpace(cleanPath))
+        {
+            return;
+        }
 
         Dispatcher.InvokeAsync(async () =>
         {
@@ -468,7 +533,10 @@ public sealed partial class SessionHostControl : ContentControl
 
     private void ParseTitleForDirectory(string title)
     {
-        if (string.IsNullOrWhiteSpace(title)) return;
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return;
+        }
 
         // Try OSC 7 / file:// in title
         int fileIdx = title.IndexOf("file://", StringComparison.OrdinalIgnoreCase);
@@ -476,7 +544,11 @@ public sealed partial class SessionHostControl : ContentControl
         {
             string urlPart = title.Substring(fileIdx);
             int endIdx = urlPart.IndexOfAny(new[] { ' ', '\t', '\r', '\n', '\a' });
-            if (endIdx > 0) urlPart = urlPart.Substring(0, endIdx);
+            if (endIdx > 0)
+            {
+                urlPart = urlPart.Substring(0, endIdx);
+            }
+
             NotifyTerminalDirectoryChanged(urlPart);
             return;
         }
@@ -495,10 +567,16 @@ public sealed partial class SessionHostControl : ContentControl
 
     private async void WebView_NavigationCompleted(object? sender, Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs e)
     {
-        if (_webView == null) return;
-        
+        if (_webView == null)
+        {
+            return;
+        }
+
         string url = _webView.Source?.ToString() ?? "";
-        if (!url.Contains("terminal.local")) return;
+        if (!url.Contains("terminal.local"))
+        {
+            return;
+        }
 
         var settingsToApply = _currentSettings ?? Settings;
         if (e.IsSuccess && settingsToApply != null)
@@ -509,7 +587,7 @@ public sealed partial class SessionHostControl : ContentControl
             string font = settingsToApply.Ssh.FontFamily;
             int size = settingsToApply.Ssh.FontSize;
             int scrollback = settingsToApply.Ssh.Scrollback > 0 ? settingsToApply.Ssh.Scrollback : 20000;
-            
+
             var ansiColors = new
             {
                 green = NormalizeHexColor(settingsToApply.Ssh.AnsiGreen, "#7EE787"),
@@ -523,20 +601,28 @@ public sealed partial class SessionHostControl : ContentControl
             static string Js(object? value) =>
                 System.Text.Json.JsonSerializer.Serialize(value);
 
-            await _webView.CoreWebView2.ExecuteScriptAsync(
-                $"initTerminal({Js(font)}, {size}, {Js(bg)}, {Js(fg)}, {scrollback}, {Js(ansiColors)});");
-
-            var highlightRulesPayload = (settingsToApply.KeywordHighlightRules ?? new()).Select(r => new
+            try
             {
-                isEnabled = r.IsEnabled,
-                name = r.Name,
-                pattern = r.Pattern,
-                colorHex = r.ColorHex,
-                ignoreCase = r.IgnoreCase
-            });
-            await _webView.CoreWebView2.ExecuteScriptAsync(
-                $"if (window.setHighlightConfig) setHighlightConfig({Js(settingsToApply.EnableKeywordHighlighting)}, {Js(highlightRulesPayload)});");
-            
+                await _webView.CoreWebView2.ExecuteScriptAsync(
+                    $"initTerminal({Js(font)}, {size}, {Js(bg)}, {Js(fg)}, {scrollback}, {Js(ansiColors)});");
+
+                var highlightRulesPayload = (settingsToApply.KeywordHighlightRules ?? new()).Select(r => new
+                {
+                    isEnabled = r.IsEnabled,
+                    name = r.Name,
+                    pattern = r.Pattern,
+                    colorHex = r.ColorHex,
+                    ignoreCase = r.IgnoreCase
+                });
+                await _webView.CoreWebView2.ExecuteScriptAsync(
+                    $"if (window.setHighlightConfig) setHighlightConfig({Js(settingsToApply.EnableKeywordHighlighting)}, {Js(highlightRulesPayload)});");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"WebView_NavigationCompleted ExecuteScriptAsync failed: {ex.Message}");
+                return;
+            }
+
             _isTerminalReady = true;
             if (_startupBuffer.Length > 0)
             {
@@ -635,13 +721,14 @@ public sealed partial class SessionHostControl : ContentControl
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"SetupNativeTerminal Exception: {ex}");
-            Content = new TextBlock
+            var errBlock = new TextBlock
             {
                 Text = $"Terminal WebView2 error:\n{ex.Message}",
-                Foreground = System.Windows.Media.Brushes.OrangeRed,
                 Margin = new Thickness(16),
                 TextWrapping = TextWrapping.Wrap
             };
+            errBlock.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
+            Content = errBlock;
         }
     }
 
@@ -728,7 +815,10 @@ public sealed partial class SessionHostControl : ContentControl
                 _isSniffPending = false;
             }
 
-            if (string.IsNullOrEmpty(sniffData) && string.IsNullOrEmpty(oscData)) return;
+            if (string.IsNullOrEmpty(sniffData) && string.IsNullOrEmpty(oscData))
+            {
+                return;
+            }
 
             // Background sniffing of network devices (regex heavy)
             if (!string.IsNullOrEmpty(sniffData))
@@ -759,7 +849,10 @@ public sealed partial class SessionHostControl : ContentControl
         try
         {
             var sessionVm = Dispatcher.Invoke(() => DataContext as SessionEntryViewModel);
-            if (sessionVm is null) return;
+            if (sessionVm is null)
+            {
+                return;
+            }
 
             // Only skip if we have a high-confidence detection already.
             bool alreadyDetectedReliably = sessionVm.IsNetworkDevice ||
@@ -767,12 +860,18 @@ public sealed partial class SessionHostControl : ContentControl
                  sessionVm.RemoteDist != "Inconnu" &&
                  sessionVm.RemoteDist != "Système distant" &&
                  sessionVm.RemoteDist != "Linux");  // Linux from stream alone is not reliable
-            if (alreadyDetectedReliably) return;
+            if (alreadyDetectedReliably)
+            {
+                return;
+            }
 
             string clean = AnsiRegex.Replace(text, "");
             // Strip any remaining control characters (except newline/CR/tab)
             clean = System.Text.RegularExpressions.Regex.Replace(clean, @"[\x00-\x08\x0B\x0C\x0E-\x1F]+", "");
-            if (string.IsNullOrWhiteSpace(clean)) return;
+            if (string.IsNullOrWhiteSpace(clean))
+            {
+                return;
+            }
 
             var detected = NexusTerm.Application.Services.NetworkDeviceDetector.SniffFromStream(clean, Host?.ServerVersion);
             if (detected != null)
@@ -853,9 +952,18 @@ public sealed partial class SessionHostControl : ContentControl
                 }
                 int next0 = data.IndexOf("\x1b]0;", end);
                 int next2 = data.IndexOf("\x1b]2;", end);
-                if (next0 >= 0 && next2 >= 0) oscTitleIdx = Math.Min(next0, next2);
-                else if (next0 >= 0) oscTitleIdx = next0;
-                else oscTitleIdx = next2;
+                if (next0 >= 0 && next2 >= 0)
+                {
+                    oscTitleIdx = Math.Min(next0, next2);
+                }
+                else if (next0 >= 0)
+                {
+                    oscTitleIdx = next0;
+                }
+                else
+                {
+                    oscTitleIdx = next2;
+                }
             }
 
             if (pendingCarryOver.Length > 0)
@@ -920,7 +1028,7 @@ public sealed partial class SessionHostControl : ContentControl
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"DisposeHost WebView release Exception: {ex.Message}");
-                try { webViewToRelease.Dispose(); } 
+                try { webViewToRelease.Dispose(); }
                 catch (Exception dispEx)
                 {
                     System.Diagnostics.Debug.WriteLine($"DisposeHost nested WebView Dispose Exception: {dispEx.Message}");

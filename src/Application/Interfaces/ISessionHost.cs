@@ -61,7 +61,7 @@ public interface ISessionHost : IDisposable
     /// Notifies native terminals of their character dimensions along with pixel bounds.
     /// Default implementation calls Resize(width, height) for compatibility.
     /// </summary>
-    void ResizeTerminal(int columns, int rows, int width, int height) 
+    void ResizeTerminal(int columns, int rows, int width, int height)
     {
         Resize(width, height);
     }

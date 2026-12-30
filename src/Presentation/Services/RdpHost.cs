@@ -2,7 +2,7 @@
 // NexusTerm - Secure Windows Terminal Multiplexer
 // =====================================================================
 // File: RdpHost.cs
-// Layer: Infrastructure
+// Layer: Presentation
 // Responsibility: RDP session host using RoyalApps RDP control.
 // Architecture: RdpControl is created on the calling (UI/STA) thread and
 //               exposed via EmbeddedControl for direct WindowsFormsHost
@@ -16,9 +16,10 @@ using RoyalApps.Community.Rdp.WinForms.Controls;
 using RdpConfig = RoyalApps.Community.Rdp.WinForms.Configuration;
 using NexusTerm.Application.Interfaces;
 using NexusTerm.Domain.Security;
+using NexusTerm.Infrastructure.Services;
 using WinForms = System.Windows.Forms;
 
-namespace NexusTerm.Infrastructure.Services;
+namespace NexusTerm.Presentation.Services;
 
 /// <summary>
 /// RDP host implementation using RoyalApps.Community.Rdp.WinForms.
@@ -124,24 +125,27 @@ public sealed class RdpHost : ISessionHost
         bool GetOption(string key, bool defaultValue)
         {
             if (session.Options != null && session.Options.TryGetValue(key, out var val))
+            {
                 return bool.TryParse(val, out var result) ? result : defaultValue;
+            }
+
             return defaultValue;
         }
 
         _useDynamicResolution = GetOption(RdpConstants.OptionDynamicResolution, rdpDefaults?.DynamicResolution ?? RdpConstants.DefaultDynamicResolution);
-        _ignoreCertErrors     = GetOption(RdpConstants.OptionIgnoreCertErrors,   rdpDefaults?.IgnoreCertErrors ?? RdpConstants.DefaultIgnoreCertErrors);
+        _ignoreCertErrors = GetOption(RdpConstants.OptionIgnoreCertErrors, rdpDefaults?.IgnoreCertErrors ?? RdpConstants.DefaultIgnoreCertErrors);
 
         // Display
         if (_useDynamicResolution)
         {
-            config.Display.DesktopWidth  = 0;
+            config.Display.DesktopWidth = 0;
             config.Display.DesktopHeight = 0;
             config.Display.ResizeBehavior = RdpConfig.ResizeBehavior.SmartReconnect;
         }
         else
         {
             var bounds = Screen.PrimaryScreen?.Bounds ?? new System.Drawing.Rectangle(0, 0, 1920, 1080);
-            config.Display.DesktopWidth  = bounds.Width;
+            config.Display.DesktopWidth = bounds.Width;
             config.Display.DesktopHeight = bounds.Height;
             config.Display.ResizeBehavior = RdpConfig.ResizeBehavior.SmartSizing;
         }
@@ -149,8 +153,8 @@ public sealed class RdpHost : ISessionHost
         config.Display.ColorDepth = RdpConfig.ColorDepth.ColorDepth32Bpp;
 
         // Redirection
-        config.Redirection.RedirectDrives    = GetOption(RdpConstants.OptionRedirectDrives,    rdpDefaults?.RedirectDrives ?? RdpConstants.DefaultRedirectDrives);
-        config.Redirection.RedirectPrinters  = GetOption(RdpConstants.OptionRedirectPrinters,  rdpDefaults?.RedirectPrinters ?? RdpConstants.DefaultRedirectPrinters);
+        config.Redirection.RedirectDrives = GetOption(RdpConstants.OptionRedirectDrives, rdpDefaults?.RedirectDrives ?? RdpConstants.DefaultRedirectDrives);
+        config.Redirection.RedirectPrinters = GetOption(RdpConstants.OptionRedirectPrinters, rdpDefaults?.RedirectPrinters ?? RdpConstants.DefaultRedirectPrinters);
         config.Redirection.RedirectClipboard = GetOption(RdpConstants.OptionRedirectClipboard, rdpDefaults?.RedirectClipboard ?? RdpConstants.DefaultRedirectClipboard);
 
         // Certificate / Auth level via high-level API
@@ -218,7 +222,11 @@ public sealed class RdpHost : ISessionHost
     {
         lock (_stateLock)
         {
-            if (_isTerminated && reason != null) return;
+            if (_isTerminated && reason != null)
+            {
+                return;
+            }
+
             _isTerminated = true;
         }
 
@@ -236,15 +244,21 @@ public sealed class RdpHost : ISessionHost
             try
             {
                 if (_rdpControl.InvokeRequired)
+                {
                     _rdpControl.Invoke((Action)PerformDisconnect);
+                }
                 else
+                {
                     PerformDisconnect();
+                }
             }
             catch { }
         }
 
         if (reason != null)
+        {
             SessionTerminated?.Invoke(reason);
+        }
     }
 
     private void PerformDisconnect()
@@ -257,7 +271,10 @@ public sealed class RdpHost : ISessionHost
     {
         _logger?.LogInfo("OnRdpClientConfigured fired.", "RDP");
 
-        if (_rdpControl?.RdpClient == null) return;
+        if (_rdpControl?.RdpClient == null)
+        {
+            return;
+        }
 
         // Wire disconnect event
         _rdpControl.RdpClient.OnDisconnected += (_, args) =>
@@ -268,7 +285,10 @@ public sealed class RdpHost : ISessionHost
                 dynamic disconnectArgs = args;
                 int reason = (int)disconnectArgs.discReason;
                 _logger?.LogInfo($"RDP OnDisconnected, reason={reason}", "RDP");
-                if (reason >= 1) DisconnectSafe("The session has been disconnected.");
+                if (reason >= 1)
+                {
+                    DisconnectSafe("The session has been disconnected.");
+                }
             }
             catch
             {
@@ -282,18 +302,18 @@ public sealed class RdpHost : ISessionHost
             lock (_stateLock) { _isConnected = true; }
             _timeoutTimer?.Stop();
             _logger?.LogInfo("RDP OnConnected.", "RDP");
-            
+
             if (_lastWidth > 0 && _lastHeight > 0)
             {
                 // 1. Immediate resizing attempt
                 Resize(_lastWidth, _lastHeight);
-                
+
                 // 2. Defer delayed attempts to ensure graphics engine is ready to scale
-                try 
+                try
                 {
                     await System.Threading.Tasks.Task.Delay(500).ConfigureAwait(false);
                     Resize(_lastWidth, _lastHeight);
-                    
+
                     await System.Threading.Tasks.Task.Delay(1500).ConfigureAwait(false);
                     Resize(_lastWidth, _lastHeight);
                 }
@@ -318,7 +338,10 @@ public sealed class RdpHost : ISessionHost
             bool smartSizingEnabled = !_useDynamicResolution;
             if (_sessionOptions != null && _sessionOptions.TryGetValue("RdpSmartSizing", out var smartSizingStr))
             {
-                if (bool.TryParse(smartSizingStr, out var smartSizingVal)) smartSizingEnabled = smartSizingVal;
+                if (bool.TryParse(smartSizingStr, out var smartSizingVal))
+                {
+                    smartSizingEnabled = smartSizingVal;
+                }
             }
             else if (rdpDefaults != null)
             {
@@ -340,9 +363,9 @@ public sealed class RdpHost : ISessionHost
             // Native timeouts (minimum 15 s per spec)
             try
             {
-                rdp.AdvancedSettings.ConnectTimeout              = _connectTimeoutSeconds;
-                rdp.AdvancedSettings2.overallConnectionTimeout   = _connectTimeoutSeconds;
-                rdp.AdvancedSettings2.singleConnectionTimeout    = _connectTimeoutSeconds;
+                rdp.AdvancedSettings.ConnectTimeout = _connectTimeoutSeconds;
+                rdp.AdvancedSettings2.overallConnectionTimeout = _connectTimeoutSeconds;
+                rdp.AdvancedSettings2.singleConnectionTimeout = _connectTimeoutSeconds;
             }
             catch (Exception ex) { _logger?.LogInfo($"Timeout settings: {ex.Message}", "RDP"); }
 
@@ -354,15 +377,15 @@ public sealed class RdpHost : ISessionHost
 
             if (_useLegacyMode)
             {
-                rdp.AdvancedSettings2.EnableCredSspSupport    = false;
-                rdp.AdvancedSettings9.NegotiateSecurityLayer  = false;
-                rdp.AdvancedSettings9.AuthenticationLevel     = 0;
+                rdp.AdvancedSettings2.EnableCredSspSupport = false;
+                rdp.AdvancedSettings9.NegotiateSecurityLayer = false;
+                rdp.AdvancedSettings9.AuthenticationLevel = 0;
             }
             else
             {
-                rdp.AdvancedSettings2.EnableCredSspSupport    = nlaEnabled;
-                rdp.AdvancedSettings9.NegotiateSecurityLayer  = true;
-                rdp.AdvancedSettings9.AuthenticationLevel     = _ignoreCertErrors ? 0 : 2;
+                rdp.AdvancedSettings2.EnableCredSspSupport = nlaEnabled;
+                rdp.AdvancedSettings9.NegotiateSecurityLayer = true;
+                rdp.AdvancedSettings9.AuthenticationLevel = _ignoreCertErrors ? 0 : 2;
             }
 
             // Connect to console/admin session
@@ -385,18 +408,24 @@ public sealed class RdpHost : ISessionHost
     /// <inheritdoc/>
     public void Resize(int width, int height)
     {
-        if (_rdpControl == null || _isDisposed || width <= 0 || height <= 0) return;
+        if (_rdpControl == null || _isDisposed || width <= 0 || height <= 0)
+        {
+            return;
+        }
 
-        _lastWidth  = width;
+        _lastWidth = width;
         _lastHeight = height;
 
         Action resize = () =>
         {
-            if (_rdpControl == null || _isDisposed) return;
+            if (_rdpControl == null || _isDisposed)
+            {
+                return;
+            }
 
             try
             {
-                _rdpControl.Width  = width;
+                _rdpControl.Width = width;
                 _rdpControl.Height = height;
             }
             catch { }
@@ -416,11 +445,11 @@ public sealed class RdpHost : ISessionHost
                     {
                         try
                         {
-                            rdp.DesktopWidth  = width;
+                            rdp.DesktopWidth = width;
                             rdp.DesktopHeight = height;
                             if (rdp.AdvancedSettings2 != null)
                             {
-                                rdp.AdvancedSettings2.DesktopWidth  = width;
+                                rdp.AdvancedSettings2.DesktopWidth = width;
                                 rdp.AdvancedSettings2.DesktopHeight = height;
                             }
                             rdp.UpdateSessionSize();
@@ -438,12 +467,19 @@ public sealed class RdpHost : ISessionHost
 
         try
         {
-            if (_rdpControl == null || _isDisposed) return;
+            if (_rdpControl == null || _isDisposed)
+            {
+                return;
+            }
 
             if (_rdpControl.InvokeRequired)
+            {
                 _rdpControl.Invoke(resize);
+            }
             else
+            {
                 resize();
+            }
         }
         catch { }
     }
@@ -456,7 +492,11 @@ public sealed class RdpHost : ISessionHost
     {
         lock (_stateLock)
         {
-            if (_isDisposed) return;
+            if (_isDisposed)
+            {
+                return;
+            }
+
             _isDisposed = true;
         }
 
@@ -468,9 +508,13 @@ public sealed class RdpHost : ISessionHost
             try
             {
                 if (_rdpControl.InvokeRequired)
+                {
                     _rdpControl.Invoke(() => DisposeControl());
+                }
                 else
+                {
                     DisposeControl();
+                }
             }
             catch { }
         }
@@ -478,7 +522,11 @@ public sealed class RdpHost : ISessionHost
 
     private void DisposeControl()
     {
-        if (_rdpControl == null) return;
+        if (_rdpControl == null)
+        {
+            return;
+        }
+
         _rdpControl.RdpClientConfigured -= OnRdpClientConfigured;
         try { _rdpControl.Dispose(); } catch { }
         _rdpControl = null;

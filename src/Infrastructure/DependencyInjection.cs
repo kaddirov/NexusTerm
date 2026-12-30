@@ -37,9 +37,6 @@ public static class DependencyInjection
         services.AddSingleton<ISettingsRepository, JsonSettingsRepository>();
         services.AddSingleton<IArchiveService, ArchiveService>();
         services.AddSingleton<IAesEncryptionService, AesEncryptionService>();
-        services.AddSingleton<IMasterPasswordService>(sp =>
-            new MasterPasswordService(sp.GetRequiredService<IAesEncryptionService>()));
-        services.AddSingleton<ISshAgentService, WindowsOpenSshAgentService>();
         services.AddSingleton<ISerialPortDiscoveryService, SerialPortDiscoveryService>();
 
         // ─── Application Services ───

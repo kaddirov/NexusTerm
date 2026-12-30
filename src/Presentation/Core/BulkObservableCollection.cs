@@ -29,14 +29,18 @@ public class BulkObservableCollection<T> : ObservableCollection<T>
     protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
     {
         if (!_suppressNotification)
+        {
             base.OnCollectionChanged(e);
+        }
     }
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         if (!_suppressNotification)
+        {
             base.OnPropertyChanged(e);
+        }
     }
 
     /// <summary>
@@ -45,7 +49,10 @@ public class BulkObservableCollection<T> : ObservableCollection<T>
     /// <param name="collection">The collection to replace the current items with.</param>
     public void ReplaceRange(IEnumerable<T> collection)
     {
-        if (collection == null) throw new ArgumentNullException(nameof(collection));
+        if (collection == null)
+        {
+            throw new ArgumentNullException(nameof(collection));
+        }
 
         _suppressNotification = true;
         try
@@ -72,7 +79,10 @@ public class BulkObservableCollection<T> : ObservableCollection<T>
     /// <param name="collection">The collection whose elements should be inserted.</param>
     public void InsertRange(int index, IEnumerable<T> collection)
     {
-        if (collection == null) throw new ArgumentNullException(nameof(collection));
+        if (collection == null)
+        {
+            throw new ArgumentNullException(nameof(collection));
+        }
 
         _suppressNotification = true;
         try
@@ -100,7 +110,9 @@ public class BulkObservableCollection<T> : ObservableCollection<T>
     public void RemoveRange(int index, int count)
     {
         if (index < 0 || count < 0 || index + count > Items.Count)
+        {
             throw new ArgumentOutOfRangeException(nameof(index), "Index or count is out of range.");
+        }
 
         _suppressNotification = true;
         try

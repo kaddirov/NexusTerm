@@ -35,7 +35,9 @@ public sealed class HostKeyVerifier : IHostKeyVerifier
         if (settings.Ssh.KnownHosts.TryGetValue(key, out var knownFingerprint))
         {
             if (knownFingerprint == fingerprint)
+            {
                 return true;
+            }
 
             // Key mismatch!
             bool accepted = _uiService.ConfirmChangedKey(host, port, algorithm, knownFingerprint, fingerprint);

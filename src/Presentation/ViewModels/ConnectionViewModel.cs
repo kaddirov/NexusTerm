@@ -226,9 +226,20 @@ public sealed class ConnectionViewModel : ViewModelBase
 
             if (sftpVm != null && result.SftpConnectTask != null)
             {
-                _ = InitializeSftpVmAsync(sessionVm, result.SftpConnectTask);
-                _tabManager.IsSftpTabActive = true;
-                _tabManager.IsSessionsTabActive = false;
+                if (sessionVm.IsNetworkDevice)
+                {
+                    // Skip SFTP UI and initialization for detected network devices (switches/routers).
+                    sessionVm.ClearSftpBrowser();
+                    _ = result.SftpConnectTask.ContinueWith(
+                        t => _ = t.Exception,
+                        System.Threading.CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted,
+                        TaskScheduler.Default);
+                }
+                else
+                {
+                    _ = InitializeSftpVmAsync(sessionVm, result.SftpConnectTask);
+                }
             }
 
             _tabManager.SelectedSession = sessionVm;
@@ -280,7 +291,10 @@ public sealed class ConnectionViewModel : ViewModelBase
 
     private async Task HandleReconnectRequestedAsync(SessionEntryViewModel vm)
     {
-        if (vm.Session == null) return;
+        if (vm.Session == null)
+        {
+            return;
+        }
 
         try
         {
@@ -289,7 +303,7 @@ public sealed class ConnectionViewModel : ViewModelBase
             {
                 vm.UpdateSession(session);
             }
-            
+
             var result = await _sessionManager.ConnectAsync(vm.Session);
 
             SftpBrowserViewModel? sftpVm = null;
@@ -332,10 +346,26 @@ public sealed class ConnectionViewModel : ViewModelBase
             await connectTask; // Always observe the exception first.
 
             var vm = sessionVm.SftpBrowser;
-            if (vm == null) return;
+            if (vm == null)
+            {
+                return;
+            }
 
             vm.IsLoading = true;
             await vm.InitializeAsync();
+
+            // Activate SFTP tab only after connection + initialization succeed and host is not a network device.
+            if (sessionVm.IsNetworkDevice)
+            {
+                sessionVm.ClearSftpBrowser();
+                return;
+            }
+
+            if (_tabManager.SelectedSession == sessionVm && sessionVm.SftpBrowser != null)
+            {
+                _tabManager.IsSftpTabActive = true;
+                _tabManager.IsSessionsTabActive = false;
+            }
         }
         catch (Exception ex)
         {
@@ -409,7 +439,10 @@ public sealed class ConnectionViewModel : ViewModelBase
 
     private async Task EditSessionAsync(object? parameter)
     {
-        if (parameter is not SessionTreeNodeViewModel node) return;
+        if (parameter is not SessionTreeNodeViewModel node)
+        {
+            return;
+        }
 
         try
         {
@@ -439,13 +472,16 @@ public sealed class ConnectionViewModel : ViewModelBase
         try
         {
             var session = await _sessionRepository.GetByIdAsync(request.SessionId);
-            if (session == null) return;
+            if (session == null)
+            {
+                return;
+            }
 
             session = session.WithDetails(request.SessionName, request.Host, request.Port,
                                            request.CredentialId, request.IconKey,
                                            request.UseLegacyMode, request.Options);
             await _sessionRepository.SaveAsync(session);
-            
+
             // Also update any open tabs that represent this session
             foreach (var tab in _tabManager.Sessions)
             {
@@ -455,7 +491,7 @@ public sealed class ConnectionViewModel : ViewModelBase
                     tab.Title = session.Name;
                 }
             }
-            
+
             await _sidebar.InitializeAsync();
             _tabManager.UpdateSidebarActiveSessions();
         }

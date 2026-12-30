@@ -56,13 +56,19 @@ public sealed class ConfigurationBackupServiceTests
         public Task<SecureString> DecryptAsync(byte[] encryptedData)
         {
             if (encryptedData.Length < 8 || encryptedData[0] != (byte)'N')
+            {
                 throw new System.Security.Cryptography.CryptographicException("Invalid fake vault payload.");
+            }
 
             int length = BitConverter.ToInt32(encryptedData, 4);
             string plain = Encoding.Unicode.GetString(encryptedData, 8, length);
 
             var secure = new SecureString();
-            foreach (char c in plain) secure.AppendChar(c);
+            foreach (char c in plain)
+            {
+                secure.AppendChar(c);
+            }
+
             secure.MakeReadOnly();
             return Task.FromResult(secure);
         }
@@ -106,7 +112,11 @@ public sealed class ConfigurationBackupServiceTests
         public Task<Credential> GetByIdAsync(Guid id)
         {
             var cred = Credentials.Find(c => c.Id == id);
-            if (cred == null) throw new Exception("Not found");
+            if (cred == null)
+            {
+                throw new Exception("Not found");
+            }
+
             return Task.FromResult(cred);
         }
 
@@ -213,7 +223,10 @@ public sealed class ConfigurationBackupServiceTests
         }
         finally
         {
-            if (File.Exists(tempFile)) File.Delete(tempFile);
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
         }
     }
 
@@ -231,7 +244,10 @@ public sealed class ConfigurationBackupServiceTests
         }
         finally
         {
-            if (File.Exists(tempFile)) File.Delete(tempFile);
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
         }
     }
 
@@ -255,7 +271,10 @@ public sealed class ConfigurationBackupServiceTests
         }
         finally
         {
-            if (File.Exists(tempFile)) File.Delete(tempFile);
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
         }
     }
 
@@ -295,15 +314,26 @@ public sealed class ConfigurationBackupServiceTests
         }
         finally
         {
-            if (File.Exists(tempFile)) File.Delete(tempFile);
-            if (File.Exists(tempKey)) File.Delete(tempKey);
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+
+            if (File.Exists(tempKey))
+            {
+                File.Delete(tempKey);
+            }
         }
     }
 
     private static SecureString MakeSecureString(string value)
     {
         var secure = new SecureString();
-        foreach (char c in value) secure.AppendChar(c);
+        foreach (char c in value)
+        {
+            secure.AppendChar(c);
+        }
+
         secure.MakeReadOnly();
         return secure;
     }

@@ -19,9 +19,13 @@ public sealed partial class SessionHostControl
 {
     private void WebView_ContextMenuRequested(object? sender, Microsoft.Web.WebView2.Core.CoreWebView2ContextMenuRequestedEventArgs e)
     {
-        if (_webView == null) return;
+        if (_webView == null)
+        {
+            return;
+        }
+
         var items = e.MenuItems;
-        
+
         bool hasCopy = false;
         bool hasPaste = false;
         bool hasSelectAll = false;
@@ -34,9 +38,20 @@ public sealed partial class SessionHostControl
             bool isPaste = item.Name == "paste" || (string.IsNullOrEmpty(item.Name) && label.Contains("coller"));
             bool isSelectAll = item.Name == "selectAll" || (string.IsNullOrEmpty(item.Name) && (label.Contains("sélectionner tout") || label.Contains("select all")));
 
-            if (isCopy) hasCopy = true;
-            if (isPaste) hasPaste = true;
-            if (isSelectAll) hasSelectAll = true;
+            if (isCopy)
+            {
+                hasCopy = true;
+            }
+
+            if (isPaste)
+            {
+                hasPaste = true;
+            }
+
+            if (isSelectAll)
+            {
+                hasSelectAll = true;
+            }
 
             if (!isCopy && !isPaste && !isSelectAll)
             {
@@ -116,9 +131,9 @@ public sealed partial class SessionHostControl
         if (!string.IsNullOrWhiteSpace(_lastActivePrompt))
         {
             string trimmed = _lastActivePrompt.Trim();
-            if (trimmed.StartsWith("root@", StringComparison.OrdinalIgnoreCase) || 
+            if (trimmed.StartsWith("root@", StringComparison.OrdinalIgnoreCase) ||
                 trimmed.StartsWith("root:", StringComparison.OrdinalIgnoreCase) ||
-                trimmed.EndsWith("#") || 
+                trimmed.EndsWith("#") ||
                 trimmed.Contains("root@") ||
                 trimmed.Contains("(root)"))
             {
@@ -253,7 +268,11 @@ public sealed partial class SessionHostControl
                         }
 
                         // Keep cache bounded
-                        if (s_cachedCommandGroups.Count > 30) s_cachedCommandGroups.Clear();
+                        if (s_cachedCommandGroups.Count > 30)
+                        {
+                            s_cachedCommandGroups.Clear();
+                        }
+
                         s_cachedCommandGroups[cacheKey] = allowedGroups;
                     }
 
@@ -315,7 +334,10 @@ public sealed partial class SessionHostControl
 
     private async Task ExecuteCommandSnippetAsync(CommandSnippet snippet)
     {
-        if (Host == null || snippet == null) return;
+        if (Host == null || snippet == null)
+        {
+            return;
+        }
 
         var parameters = snippet.ExtractParameters();
 
@@ -345,7 +367,10 @@ public sealed partial class SessionHostControl
     private async Task LoadRootAsync()
     {
         var hostRef = Host;
-        if (hostRef == null) return;
+        if (hostRef == null)
+        {
+            return;
+        }
 
         var sessionVm = DataContext as SessionEntryViewModel;
         var session = sessionVm?.Session;

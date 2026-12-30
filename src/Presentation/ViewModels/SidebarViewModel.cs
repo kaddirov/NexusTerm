@@ -75,7 +75,7 @@ public sealed class SidebarViewModel : ViewModelBase
             {
                 // Debounce search to prevent UI stutter during fast typing
                 _searchDebounceTimer?.Dispose();
-                _searchDebounceTimer = new System.Threading.Timer(_ => 
+                _searchDebounceTimer = new System.Threading.Timer(_ =>
                 {
                     try
                     {
@@ -143,7 +143,11 @@ public sealed class SidebarViewModel : ViewModelBase
 
     public async Task ChangeNodeIconAsync(SessionTreeNodeViewModel? node)
     {
-        if (node == null) return;
+        if (node == null)
+        {
+            return;
+        }
+
         _logger.LogInformation("ChangeNodeIcon requested for '{NodeName}' (IsFolder={IsFolder})", node.Name, node.IsFolder);
         try
         {
@@ -234,7 +238,10 @@ public sealed class SidebarViewModel : ViewModelBase
         foreach (var node in nodes)
         {
             node.IsSelected = false;
-            if (node.IsFolder) DeselectAll(node.Children);
+            if (node.IsFolder)
+            {
+                DeselectAll(node.Children);
+            }
         }
     }
 
@@ -242,7 +249,7 @@ public sealed class SidebarViewModel : ViewModelBase
     {
         foreach (var node in nodes)
         {
-            if (!node.IsFolder && node.SessionId == sessionId) 
+            if (!node.IsFolder && node.SessionId == sessionId)
             {
                 node.IsSelected = true;
                 return node;
@@ -281,10 +288,16 @@ public sealed class SidebarViewModel : ViewModelBase
 
     private async Task RenameFolderAsync(object? parameter)
     {
-        if (parameter is not SessionTreeNodeViewModel folder || !folder.IsFolder) return;
+        if (parameter is not SessionTreeNodeViewModel folder || !folder.IsFolder)
+        {
+            return;
+        }
 
         string? newName = await _dialogService.ShowPromptAsync("Renommer le dossier", "Nouveau nom :", folder.Name);
-        if (string.IsNullOrWhiteSpace(newName)) return;
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            return;
+        }
 
         string oldPath = folder.FolderPath;
         string newPath = oldPath.Substring(0, oldPath.LastIndexOf('/') + 1) + newName;
@@ -300,17 +313,23 @@ public sealed class SidebarViewModel : ViewModelBase
 
     private async Task DeleteFolderAsync(object? parameter)
     {
-        if (parameter is not SessionTreeNodeViewModel folder || !folder.IsFolder) return;
+        if (parameter is not SessionTreeNodeViewModel folder || !folder.IsFolder)
+        {
+            return;
+        }
 
         int sessionCount = _treeOperationsService.CountSessions(folder);
-        string message = sessionCount > 0 
+        string message = sessionCount > 0
             ? _localizationService.Format("Msg_DeleteFolderAndSessionsConfirm", folder.Name, sessionCount)
             : _localizationService.Format("Msg_DeleteEmptyFolderConfirm", folder.Name);
 
         var title = _localizationService.GetString("Cred_DeleteConfirmTitle", "Confirmer la suppression");
 
         bool confirmed = await _dialogService.ShowConfirmationAsync(title, message);
-        if (!confirmed) return;
+        if (!confirmed)
+        {
+            return;
+        }
 
         await _treeOperationsService.MoveChildSessionsToRootAsync(folder);
         _treeOperationsService.RemoveNodeFromTree(_rootNodes, folder);
@@ -323,7 +342,10 @@ public sealed class SidebarViewModel : ViewModelBase
         var parentFolder = parameter as SessionTreeNodeViewModel;
 
         var folderInfo = await _dialogService.ShowNewFolderDialogAsync("Nouveau dossier");
-        if (folderInfo == null || string.IsNullOrWhiteSpace(folderInfo.Value.Name)) return;
+        if (folderInfo == null || string.IsNullOrWhiteSpace(folderInfo.Value.Name))
+        {
+            return;
+        }
 
         string name = folderInfo.Value.Name;
         string iconKey = folderInfo.Value.IconKey;
@@ -347,12 +369,19 @@ public sealed class SidebarViewModel : ViewModelBase
 
     private async Task MoveSessionToFolderAsync(TreeDragDropArgs? parameter)
     {
-        if (parameter == null) return;
+        if (parameter == null)
+        {
+            return;
+        }
+
         var sourceNode = parameter.SourceNode;
         var targetNode = parameter.TargetNode;
         var position = parameter.Position;
 
-        if (sourceNode == null) return;
+        if (sourceNode == null)
+        {
+            return;
+        }
 
         if (targetNode != null && _treeOperationsService.IsDescendantOf(targetNode, sourceNode, _rootNodes))
         {
@@ -371,7 +400,11 @@ public sealed class SidebarViewModel : ViewModelBase
         }
         else if (position == DragDropPosition.Inside)
         {
-            if (!targetNode.IsFolder) return;
+            if (!targetNode.IsFolder)
+            {
+                return;
+            }
+
             targetCollection = targetNode.Children;
             newParentNode = targetNode;
             targetIndex = targetNode.Children.Count;
@@ -382,14 +415,20 @@ public sealed class SidebarViewModel : ViewModelBase
             var parentInfo = _treeOperationsService.FindParentCollection(_rootNodes, targetNode);
             targetCollection = parentInfo.Collection;
             newParentNode = parentInfo.ParentNode;
-            if (targetCollection == null) return;
+            if (targetCollection == null)
+            {
+                return;
+            }
 
             int index = targetCollection.IndexOf(targetNode);
             targetIndex = (position == DragDropPosition.Before) ? index : index + 1;
         }
 
         var (sourceCollection, sourceParentNode) = _treeOperationsService.FindParentCollection(_rootNodes, sourceNode);
-        if (sourceCollection == null) return;
+        if (sourceCollection == null)
+        {
+            return;
+        }
 
         _isBulkUpdating = true;
         try
@@ -430,12 +469,18 @@ public sealed class SidebarViewModel : ViewModelBase
 
     private async Task DuplicateSessionAsync(object? parameter)
     {
-        if (parameter is not SessionTreeNodeViewModel node || node.IsFolder) return;
+        if (parameter is not SessionTreeNodeViewModel node || node.IsFolder)
+        {
+            return;
+        }
 
         try
         {
             var original = await _repository.GetByIdAsync(node.SessionId);
-            if (original == null) return;
+            if (original == null)
+            {
+                return;
+            }
 
             // Simple "(1)" append as requested
             string newName = $"{original.Name} (1)";
@@ -474,7 +519,10 @@ public sealed class SidebarViewModel : ViewModelBase
             selectedNodes.AddRange(_sessionTree.Where(n => n.IsSelected));
         }
 
-        if (selectedNodes.Count == 0) return;
+        if (selectedNodes.Count == 0)
+        {
+            return;
+        }
 
         string confirmMsg = selectedNodes.Count == 1
             ? _localizationService.Format("Msg_DeleteSingleItemConfirm", selectedNodes[0].Name)
@@ -483,7 +531,10 @@ public sealed class SidebarViewModel : ViewModelBase
         var confirmTitle = _localizationService.GetString("Cred_DeleteConfirmTitle", "Confirmer la suppression");
 
         bool confirmed = await _dialogService.ShowConfirmationAsync(confirmTitle, confirmMsg);
-        if (!confirmed) return;
+        if (!confirmed)
+        {
+            return;
+        }
 
         try
         {
@@ -512,7 +563,7 @@ public sealed class SidebarViewModel : ViewModelBase
     public async Task InitializeAsync()
     {
         IsLoading = true;
-        try 
+        try
         {
             await LoadSidebarSessionsAsync();
         }
@@ -533,12 +584,12 @@ public sealed class SidebarViewModel : ViewModelBase
             var sessions = await Task.Run(async () => await _repository.GetAllAsync(decryptOptions: false));
             var folders = await _treePersistenceService.LoadFolderStructureMetadataAsync();
             var treeOrder = await _treePersistenceService.LoadTreeOrderAsync();
-            
+
             _isBulkUpdating = true;
             try
             {
                 Services.TreeBuilderService.BuildSessionTree(_rootNodes, sessions, folders, treeOrder, _folderMetadataCache);
-                
+
                 foreach (var node in _rootNodes)
                 {
                     AttachNodeListener(node);
@@ -578,7 +629,11 @@ public sealed class SidebarViewModel : ViewModelBase
 
     public void RefreshFlatTree()
     {
-        if (_isRefreshingFlatTree) return;
+        if (_isRefreshingFlatTree)
+        {
+            return;
+        }
+
         _isRefreshingFlatTree = true;
         try
         {
@@ -605,7 +660,10 @@ public sealed class SidebarViewModel : ViewModelBase
 
     private void OnNodePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (_isBulkUpdating) return;
+        if (_isBulkUpdating)
+        {
+            return;
+        }
 
         if (e.PropertyName == nameof(SessionTreeNodeViewModel.IsExpanded))
         {

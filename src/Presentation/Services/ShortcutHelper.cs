@@ -13,7 +13,9 @@ public static class ShortcutHelper
         key = Key.None;
 
         if (string.IsNullOrWhiteSpace(gesture))
+        {
             return false;
+        }
 
         var parts = gesture.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         foreach (var part in parts)
@@ -52,7 +54,9 @@ public static class ShortcutHelper
     public static bool MatchesVirtualKey(string? gesture, int virtualKey, ModifierKeys activeModifiers)
     {
         if (!TryParse(gesture, out var expectedMods, out var expectedKey))
+        {
             return false;
+        }
 
         // Ignore Shift when the shortcut itself has no Control/Alt/Win modifiers so 'r' and 'R' both work
         var normalizedActive = activeModifiers;
@@ -65,7 +69,9 @@ public static class ShortcutHelper
         }
 
         if (normalizedActive != normalizedExpected)
+        {
             return false;
+        }
 
         return KeyInterop.VirtualKeyFromKey(expectedKey) == virtualKey;
     }
@@ -73,10 +79,26 @@ public static class ShortcutHelper
     public static string Format(ModifierKeys modifiers, Key key)
     {
         var parts = new List<string>();
-        if (modifiers.HasFlag(ModifierKeys.Control)) parts.Add("Ctrl");
-        if (modifiers.HasFlag(ModifierKeys.Shift)) parts.Add("Shift");
-        if (modifiers.HasFlag(ModifierKeys.Alt)) parts.Add("Alt");
-        if (modifiers.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
+        if (modifiers.HasFlag(ModifierKeys.Control))
+        {
+            parts.Add("Ctrl");
+        }
+
+        if (modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            parts.Add("Shift");
+        }
+
+        if (modifiers.HasFlag(ModifierKeys.Alt))
+        {
+            parts.Add("Alt");
+        }
+
+        if (modifiers.HasFlag(ModifierKeys.Windows))
+        {
+            parts.Add("Win");
+        }
+
         parts.Add(key.ToString());
         return string.Join("+", parts);
     }

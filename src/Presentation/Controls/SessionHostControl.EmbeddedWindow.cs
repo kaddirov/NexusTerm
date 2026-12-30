@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -55,7 +55,7 @@ public sealed partial class SessionHostControl
                     {
                         // Compute pixel-accurate dimensions
                         var dpi = VisualTreeHelper.GetDpi(this);
-                        int w = Math.Max(800, (int)(this.ActualWidth  * dpi.DpiScaleX));
+                        int w = Math.Max(800, (int)(this.ActualWidth * dpi.DpiScaleX));
                         int h = Math.Max(600, (int)(this.ActualHeight * dpi.DpiScaleY));
 
                         System.Diagnostics.Debug.WriteLine($"SessionHostControl [EmbeddedControl]: Resizing to {w}x{h} then connecting.");
@@ -87,7 +87,7 @@ public sealed partial class SessionHostControl
                     try
                     {
                         var dpi = VisualTreeHelper.GetDpi(this);
-                        int pixelWidth  = (int)(this.ActualWidth  * dpi.DpiScaleX);
+                        int pixelWidth = (int)(this.ActualWidth * dpi.DpiScaleX);
                         int pixelHeight = (int)(this.ActualHeight * dpi.DpiScaleY);
                         host.Resize(pixelWidth, pixelHeight);
                     }
@@ -140,7 +140,7 @@ public sealed partial class SessionHostControl
                     if (_containerPanel?.IsHandleCreated == true && host != null)
                     {
                         var dpi = VisualTreeHelper.GetDpi(this);
-                        int w = Math.Max(1, (int)(this.ActualWidth  * dpi.DpiScaleX));
+                        int w = Math.Max(1, (int)(this.ActualWidth * dpi.DpiScaleX));
                         int h = Math.Max(1, (int)(this.ActualHeight * dpi.DpiScaleY));
 
                         // Resize the hosted window to fill the container exactly
@@ -171,7 +171,7 @@ public sealed partial class SessionHostControl
                 try
                 {
                     var dpi = VisualTreeHelper.GetDpi(this);
-                    int w = (int)(this.ActualWidth  * dpi.DpiScaleX);
+                    int w = (int)(this.ActualWidth * dpi.DpiScaleX);
                     int h = (int)(this.ActualHeight * dpi.DpiScaleY);
                     host.Resize(w, h);
                 }
@@ -215,21 +215,27 @@ public sealed partial class SessionHostControl
                             return DispatchToWpf(vm =>
                             {
                                 if (vm.ShowCommandPaletteCommand.CanExecute(null))
+                                {
                                     vm.ShowCommandPaletteCommand.Execute(null);
+                                }
                             });
 
                         case WinForms.Keys.T:
                             return DispatchToWpf(vm =>
                             {
                                 if (vm.StartLocalTerminalCommand.CanExecute(null))
+                                {
                                     vm.StartLocalTerminalCommand.Execute(null);
+                                }
                             });
 
                         case WinForms.Keys.W:
                             return DispatchToWpf(vm =>
                             {
                                 if (vm.SelectedSession?.CloseCommand.CanExecute(null) == true)
+                                {
                                     vm.SelectedSession.CloseCommand.Execute(null);
+                                }
                             });
 
                         case WinForms.Keys.Tab:
@@ -238,7 +244,9 @@ public sealed partial class SessionHostControl
                                 return DispatchToWpf(vm =>
                                 {
                                     if (vm.PreviousTabCommand.CanExecute(null))
+                                    {
                                         vm.PreviousTabCommand.Execute(null);
+                                    }
                                 });
                             }
                             else
@@ -246,7 +254,9 @@ public sealed partial class SessionHostControl
                                 return DispatchToWpf(vm =>
                                 {
                                     if (vm.NextTabCommand.CanExecute(null))
+                                    {
                                         vm.NextTabCommand.Execute(null);
+                                    }
                                 });
                             }
                     }

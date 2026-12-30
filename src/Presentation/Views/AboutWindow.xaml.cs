@@ -9,11 +9,12 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
+        VersionText.Text = $"v{Services.UpdateService.CurrentVersionText}";
         if (Services.UpdateService.LatestUpdate is { } update)
         {
             _pendingUpdate = update;
-            UpdateStatusPanel.Visibility = Visibility.Visible;
             UpdateStatusText.Text = $"Nouvelle version {Services.UpdateService.FormatVersion(update.LatestVersion)} disponible.";
+            UpdateStatusText.Foreground = (System.Windows.Media.Brush)FindResource("AccentBrush");
             CheckUpdateButton.Visibility = Visibility.Collapsed;
             InstallUpdateButton.Visibility = Visibility.Visible;
         }
@@ -44,22 +45,27 @@ public partial class AboutWindow : Window
         CheckUpdateButton.IsEnabled = false;
         CheckUpdateButton.Content = "Vérification...";
         InstallUpdateButton.Visibility = Visibility.Collapsed;
-        UpdateProgressBar.Visibility = Visibility.Collapsed;
+        UpdateProgressBar.IsIndeterminate = true;
+        UpdateProgressBar.Visibility = Visibility.Visible;
         UpdateProgressLabel.Visibility = Visibility.Collapsed;
-        UpdateStatusPanel.Visibility = Visibility.Visible;
-        UpdateStatusText.Text = "Recherche d'une mise à jour...";
+        UpdateStatusText.Foreground = (System.Windows.Media.Brush)FindResource("PrimaryTextBrush");
+        UpdateStatusText.Text = "Recherche d'une mise à jour…";
 
         try
         {
             var update = await Services.UpdateService.CheckForUpdateAsync();
+            UpdateProgressBar.IsIndeterminate = false;
+            UpdateProgressBar.Visibility = Visibility.Collapsed;
             if (update is null)
             {
                 _pendingUpdate = null;
-                UpdateStatusText.Text = $"✓ Vous utilisez déjà la dernière version ({Services.UpdateService.FormatVersion(Services.UpdateService.CurrentVersion)}).";
+                UpdateStatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
+                UpdateStatusText.Text = $"✓ À jour ({Services.UpdateService.FormatVersion(Services.UpdateService.CurrentVersion)}).";
                 return;
             }
 
             _pendingUpdate = update;
+            UpdateStatusText.Foreground = (System.Windows.Media.Brush)FindResource("AccentBrush");
             UpdateStatusText.Text = $"Nouvelle version {Services.UpdateService.FormatVersion(update.LatestVersion)} disponible.";
             CheckUpdateButton.Visibility = Visibility.Collapsed;
             InstallUpdateButton.Visibility = Visibility.Visible;
@@ -67,6 +73,9 @@ public partial class AboutWindow : Window
         catch (Exception ex)
         {
             _pendingUpdate = null;
+            UpdateProgressBar.IsIndeterminate = false;
+            UpdateProgressBar.Visibility = Visibility.Collapsed;
+            UpdateStatusText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
             UpdateStatusText.Text = $"Erreur : {ex.Message}";
         }
         finally
@@ -79,7 +88,9 @@ public partial class AboutWindow : Window
     private async void InstallUpdateButton_Click(object sender, RoutedEventArgs e)
     {
         if (_pendingUpdate is null)
+        {
             return;
+        }
 
         InstallUpdateButton.IsEnabled = false;
         CheckUpdateButton.Visibility = Visibility.Collapsed;

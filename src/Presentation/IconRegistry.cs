@@ -161,7 +161,9 @@ public static class IconRegistry
         foreach (var icon in AllIcons)
         {
             if (string.Equals(icon.Key, key, StringComparison.OrdinalIgnoreCase))
+            {
                 return icon;
+            }
         }
         return null;
     }
@@ -174,7 +176,9 @@ public static class IconRegistry
         foreach (var icon in AllIcons)
         {
             if (string.Equals(icon.ResourceKey, resourceKey, StringComparison.OrdinalIgnoreCase))
+            {
                 return icon;
+            }
         }
         return null;
     }
@@ -187,7 +191,9 @@ public static class IconRegistry
         foreach (var icon in AllIcons)
         {
             if (string.Equals(icon.Category, category, StringComparison.OrdinalIgnoreCase))
+            {
                 yield return icon;
+            }
         }
     }
 
@@ -196,6 +202,7 @@ public static class IconRegistry
     /// </summary>
     public static string GetFolderIconKey(string folderName)
     {
+        _ = folderName;
         return "folder:default";
     }
 

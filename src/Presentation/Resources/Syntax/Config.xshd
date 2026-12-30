@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Config" extensions=".conf;.cfg;.ini;.service;.timer;.socket;.target;.mount;.path" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A8A5C" fontStyle="italic" />
+  <Color name="Section" foreground="#9C64B8" fontWeight="bold" />
+  <Color name="Key" foreground="#3E7CC4" />
+  <Color name="String" foreground="#C26B3F" />
+  <Color name="BoolNull" foreground="#B85482" />
+  <Color name="Number" foreground="#2E8C7D" />
+
+  <RuleSet ignoreCase="false">
+    <Span color="String" begin="&quot;" end="&quot;" multiline="true">
+      <RuleSet>
+        <Span begin="\\" end="." />
+      </RuleSet>
+    </Span>
+    <Span color="String" begin="'" end="'" multiline="true" />
+
+    <Span color="Comment" begin="(?&lt;=^|\s)#" />
+    <Span color="Comment" begin="^\s*;" />
+
+    <Rule color="Section">^\s*\[[^\]\r\n]+\]</Rule>
+    <Rule color="Key">^\s*[A-Za-z_][A-Za-z0-9_.\-]*(?=\s*(?:=|\s\S))</Rule>
+
+    <Keywords color="BoolNull">
+      <Word>true</Word>
+      <Word>false</Word>
+      <Word>yes</Word>
+      <Word>no</Word>
+      <Word>on</Word>
+      <Word>off</Word>
+      <Word>null</Word>
+    </Keywords>
+
+    <Rule color="Number">(?&lt;![A-Za-z0-9_\-])-?\d+(?:\.\d+)?(?![A-Za-z0-9_])</Rule>
+  </RuleSet>
+</SyntaxDefinition>

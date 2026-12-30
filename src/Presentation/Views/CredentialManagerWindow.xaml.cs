@@ -15,7 +15,7 @@ public partial class CredentialManagerWindow : Window
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         _eventAggregator = eventAggregator ?? throw new ArgumentNullException(nameof(eventAggregator));
         InitializeComponent();
-        
+
         DataContext = _viewModel;
         CredentialManager.DataContext = _viewModel;
 
@@ -24,7 +24,7 @@ public partial class CredentialManagerWindow : Window
 
         // Load credentials on startup
         Loaded += async (_, _) => await _viewModel.LoadCredentialsAsync();
-        
+
         // Clean up subscriptions
         Unloaded += (_, _) => _eventAggregator.Unsubscribe(this);
     }

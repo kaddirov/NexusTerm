@@ -7,6 +7,7 @@
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:behaviors="clr-namespace:NexusTerm.Presentation.Behaviors"
         xmlns:utils="clr-namespace:NexusTerm.Presentation.Utils"
+        xmlns:services="clr-namespace:NexusTerm.Presentation.Services"
         Title="NexusTerm — Professional Terminal &amp; Session Manager"
         Icon="/Resources/Icons/icon.png"
         Width="1280" Height="800"
@@ -60,6 +61,26 @@
                     
                     <Button Content="{DynamicResource Nav_NewSession}" Command="{Binding NewSessionCommand}" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" BorderThickness="0" Padding="12,6" Margin="0,0,8,0" />
                     <Button Content="{DynamicResource Nav_NewFolder}" Command="{Binding NewFolderCommand}" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" BorderThickness="0" Padding="12,6" Margin="0" />
+
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrush}" Margin="12,0" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="1" Command="{Binding TabManager.SetSplitModeCommand}" CommandParameter="Single"
+                                Style="{DynamicResource GhostButtonStyle}" FontWeight="Bold" Padding="8,4" Margin="0,0,2,0"
+                                AutomationProperties.Name="Vue simple (1 panneau)"
+                                ToolTip="Vue simple (1 panneau)" />
+                        <Button Content="◫" Command="{Binding TabManager.SetSplitModeCommand}" CommandParameter="Horizontal"
+                                Style="{DynamicResource GhostButtonStyle}" FontSize="13" Padding="8,4" Margin="0,0,2,0"
+                                AutomationProperties.Name="Split horizontal (côte à côte)"
+                                ToolTip="Split horizontal (côte à côte)" />
+                        <Button Content="⬓" Command="{Binding TabManager.SetSplitModeCommand}" CommandParameter="Vertical"
+                                Style="{DynamicResource GhostButtonStyle}" FontSize="13" Padding="8,4" Margin="0,0,2,0"
+                                AutomationProperties.Name="Split vertical (empilé)"
+                                ToolTip="Split vertical (empilé)" />
+                        <Button Content="⊞" Command="{Binding TabManager.SetSplitModeCommand}" CommandParameter="Grid"
+                                Style="{DynamicResource GhostButtonStyle}" FontSize="13" Padding="8,4" Margin="0"
+                                AutomationProperties.Name="Grille (2×2 / auto)"
+                                ToolTip="Grille (2×2 / auto)" />
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- Right: Action Buttons -->
@@ -120,16 +141,16 @@
                     </Button>
 
                     <StackPanel Grid.Row="1">
-                        <RadioButton Content="{DynamicResource Sidebar_Sessions}" Tag="" Style="{DynamicResource SidebarTabStyle}" 
+                        <RadioButton Content="{DynamicResource Sidebar_Sessions}" Tag="{StaticResource Geom_Terminal}" Style="{DynamicResource SidebarTabStyle}" 
                                      IsChecked="{Binding IsSessionsTabActive, Mode=TwoWay}"
                                      AutomationProperties.Name="Onglet Sessions"
                                      ToolTip="Liste des sessions (Ctrl+1)" />
-                        <RadioButton Content="{DynamicResource Sidebar_Sftp}" Tag="" Style="{DynamicResource SidebarTabStyle}" 
+                        <RadioButton Content="{DynamicResource Sidebar_Sftp}" Tag="{StaticResource Geom_Folder}" Style="{DynamicResource SidebarTabStyle}" 
                                      IsChecked="{Binding IsSftpTabActive, Mode=TwoWay}" 
                                      AutomationProperties.Name="Onglet Explorateur SFTP"
                                      ToolTip="Explorateur de fichiers SFTP (Ctrl+2)"
                                      Visibility="{Binding SelectedSession.SftpBrowser, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Collapsed}" />
-                        <RadioButton Content="{DynamicResource Sidebar_Tools}" Tag="" Style="{DynamicResource SidebarTabStyle}" 
+                        <RadioButton Content="{DynamicResource Sidebar_Tools}" Tag="{StaticResource Geom_Wrench}" Style="{DynamicResource SidebarTabStyle}" 
                                      IsChecked="{Binding IsOutilsTabActive, Mode=TwoWay}"
                                      AutomationProperties.Name="Onglet Outils"
                                      ToolTip="Outils et paramètres (Ctrl+3)" />
@@ -203,8 +224,16 @@
                              SelectionMode="Extended">
                         <ListBox.ContextMenu>
                             <ContextMenu Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}">
-                                <MenuItem Header="📁 Nouveau dossier" Command="{Binding NewFolderCommand}" CommandParameter="{Binding SelectedItem, ElementName=SessionListBox}" />
-                                <MenuItem Header="🌐 Nouvelle session" Command="{Binding NewSessionCommand}" CommandParameter="{Binding SelectedItem, ElementName=SessionListBox}" />
+                                <MenuItem Header="Nouveau dossier" Command="{Binding NewFolderCommand}" CommandParameter="{Binding SelectedItem, ElementName=SessionListBox}">
+                                    <MenuItem.Icon>
+                                        <Path Data="{StaticResource Geom_Folder}" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Nouvelle session" Command="{Binding NewSessionCommand}" CommandParameter="{Binding SelectedItem, ElementName=SessionListBox}">
+                                    <MenuItem.Icon>
+                                        <Path Data="{StaticResource Geom_Globe}" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
                             </ContextMenu>
                         </ListBox.ContextMenu>
                         <i:Interaction.Behaviors>
@@ -396,7 +425,7 @@
                                             <Image Source="{Binding IconImage}" Width="22" Height="22" 
                                                    Margin="0,0,4,0" VerticalAlignment="Center"
                                                    RenderOptions.BitmapScalingMode="HighQuality" />
-                                            <Ellipse Width="9" Height="9" Fill="#4CAF50" 
+                                            <Ellipse Width="9" Height="9" Fill="{DynamicResource SuccessBrush}" 
                                                      Stroke="{DynamicResource SecondaryBackgroundBrush}" StrokeThickness="1"
                                                      HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                      Margin="0,0,2,0"
@@ -437,11 +466,54 @@
                         </Grid.RowDefinitions>
                         <TextBlock Text="{DynamicResource Sidebar_Tools}" Style="{DynamicResource FormLabelStyle}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="4,0,0,12" />
                         <StackPanel Grid.Row="1">
-                             <Button Content="{DynamicResource Nav_CommandLibrary}" Command="{Binding OpenCommandLibraryCommand}" HorizontalAlignment="Stretch" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,8" Padding="12,8" ToolTip="{DynamicResource Nav_CommandLibrary}" />
-                             <Button Content="{DynamicResource Nav_Credentials}" Command="{Binding OpenCredentialManagerCommand}" HorizontalAlignment="Stretch" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,8" Padding="12,8" />
-                             <Button Content="{DynamicResource Nav_IconManager}" Command="{Binding OpenIconManagerCommand}" HorizontalAlignment="Stretch" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,8" Padding="12,8" />
-                             <Button Content="{DynamicResource Nav_Settings}" Command="{Binding OpenSettingsCommand}" HorizontalAlignment="Stretch" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,8" Padding="12,8" />
-                             <Button Content="{DynamicResource Nav_About}" Command="{Binding OpenAboutCommand}" HorizontalAlignment="Stretch" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,8" Padding="12,8" />
+                             <Button Command="{Binding OpenSettingsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,6" Padding="8,6">
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <Border Style="{DynamicResource IconBadgeBorderStyle}" Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0">
+                                         <Path Data="{StaticResource Geom_Settings}" Width="12" Height="12" Stretch="Uniform" Stroke="#64748B" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                     </Border>
+                                     <TextBlock Text="{DynamicResource Nav_Settings}" VerticalAlignment="Center" />
+                                 </StackPanel>
+                             </Button>
+                             <Button Command="{Binding OpenCredentialManagerCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,6" Padding="8,6">
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <Border Style="{DynamicResource IconBadgeBorderStyle}" Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0">
+                                         <Path Data="{StaticResource Geom_Key}" Width="12" Height="12" Stretch="Uniform" Stroke="#F59E0B" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                     </Border>
+                                     <TextBlock Text="{DynamicResource Nav_Credentials}" VerticalAlignment="Center" />
+                                 </StackPanel>
+                             </Button>
+                             <Button Command="{Binding OpenCommandLibraryCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,6" Padding="8,6" ToolTip="{DynamicResource Nav_CommandLibrary}">
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <Border Style="{DynamicResource IconBadgeBorderStyle}" Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0">
+                                         <Path Data="{StaticResource Geom_BookOpen}" Width="12" Height="12" Stretch="Uniform" Stroke="#6366F1" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                     </Border>
+                                     <TextBlock Text="{DynamicResource Nav_CommandLibrary}" VerticalAlignment="Center" />
+                                 </StackPanel>
+                             </Button>
+                             <Button Command="{Binding OpenIconManagerCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,6" Padding="8,6">
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <Border Style="{DynamicResource IconBadgeBorderStyle}" Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0">
+                                         <Path Data="{StaticResource Geom_LayoutGrid}" Width="12" Height="12" Stretch="Uniform" Stroke="#EC4899" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                     </Border>
+                                     <TextBlock Text="{DynamicResource Nav_IconManager}" VerticalAlignment="Center" />
+                                 </StackPanel>
+                             </Button>
+                             <Button Click="OpenCommandHistoryButton_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,6" Padding="8,6" ToolTip="Consulter, modifier ou supprimer les commandes apprises par profil OS">
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <Border Style="{DynamicResource IconBadgeBorderStyle}" Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0">
+                                         <Path Data="{StaticResource Geom_Clock}" Width="12" Height="12" Stretch="Uniform" Stroke="#0EA5E9" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                     </Border>
+                                     <TextBlock Text="Historique des commandes" VerticalAlignment="Center" />
+                                 </StackPanel>
+                             </Button>
+                             <Button Command="{Binding OpenAboutCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,0,6" Padding="8,6">
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <Border Style="{DynamicResource IconBadgeBorderStyle}" Width="22" Height="22" CornerRadius="6" Margin="0,0,8,0">
+                                         <Path Data="{StaticResource Geom_Info}" Width="12" Height="12" Stretch="Uniform" Stroke="#10B981" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                     </Border>
+                                     <TextBlock Text="{DynamicResource Nav_About}" VerticalAlignment="Center" />
+                                 </StackPanel>
+                             </Button>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -462,14 +534,19 @@
 
             <!-- Content Area (Dashboard or Sessions) -->
             <Grid Grid.Row="0" Grid.Column="3" Background="{DynamicResource SecondaryBackgroundBrush}">
-                 <controls:CachedTabControl x:Name="MainTabs" 
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                 <controls:CachedTabControl x:Name="MainTabs"
+                             Grid.Row="0"
+                             SplitMode="{Binding TabManager.SplitMode}"
                              ItemsSource="{Binding Sessions}" 
                              SelectedItem="{Binding SelectedSession}"
                              Background="Transparent" BorderThickness="0"
                              Margin="0,-1,0,0">
                     <TabControl.Resources>
                         <converters:ProtocolToVisibilityConverter x:Key="ProtocolToVisibilityConverter" />
-                        <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
                         
                         <Style TargetType="TabItem">
                             <Setter Property="AllowDrop" Value="True" />
@@ -521,13 +598,15 @@
                                                         Visibility="{Binding HasTabColor, Converter={StaticResource BoolToVisibilityConverter}}" />
                                                 <StackPanel Orientation="Horizontal">
                                                 <TextBlock x:Name="tabIcon" Text="{Binding RemoteIconEmoji, FallbackValue='💻'}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" />
+                                                <Path x:Name="tabHomeIcon" Data="{StaticResource Geom_Home}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Margin="0" Visibility="Collapsed" />
+                                                <Path x:Name="tabShellIcon" Data="{StaticResource Geom_Terminal}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed" />
                                                 <Border Background="{Binding TabColor, FallbackValue='#ef4444'}"
                                                         CornerRadius="3"
                                                         Padding="4,1"
                                                         Margin="0,0,6,0"
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding HasEnvironmentBadge, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                    <TextBlock Text="{Binding EnvironmentBadge}" FontSize="9" FontWeight="Bold" Foreground="White" />
+                                                    <TextBlock Text="{Binding EnvironmentBadge}" FontSize="11" FontWeight="Bold" Foreground="White" />
                                                 </Border>
                                                 <TextBlock x:Name="tabText" Text="{Binding Title}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" FontSize="12" />
                                                 <!-- Disconnected Warning Badge -->
@@ -539,7 +618,10 @@
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVisibilityConverter}}"
                                                         ToolTip="{DynamicResource Msg_ConnectionLost}">
-                                                    <TextBlock Text="⚡ Déconnecté" FontSize="9" FontWeight="Bold" Foreground="White" />
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource Geom_Zap}" Stroke="White" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,3,0" />
+                                                        <TextBlock Text="Déconnecté" FontSize="11" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                                                    </StackPanel>
                                                 </Border>
                                                 <Button Command="{Binding CloseCommand}" 
                                                         Content="✕" 
@@ -547,7 +629,8 @@
                                                         BorderThickness="0" 
                                                         Foreground="{DynamicResource MutedTextBrush}"
                                                         Padding="4,0" 
-                                                        VerticalAlignment="Center">
+                                                        VerticalAlignment="Center"
+                                                        AutomationProperties.Name="{DynamicResource Menu_CloseTab}">
                                                     <Button.Visibility>
                                                         <Binding Path="Protocol" Converter="{StaticResource ProtocolToVisibilityConverter}" ConverterParameter="Session" />
                                                     </Button.Visibility>
@@ -567,12 +650,13 @@
                                                 <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding Protocol}" Value="None">
-                                                <Setter TargetName="tabIcon" Property="Text" Value="🏠" />
-                                                <Setter TargetName="tabIcon" Property="Margin" Value="0" />
+                                                <Setter TargetName="tabIcon" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="tabHomeIcon" Property="Visibility" Value="Visible" />
                                                 <Setter TargetName="tabText" Property="Visibility" Value="Collapsed" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding Protocol}" Value="Shell">
-                                                <Setter TargetName="tabIcon" Property="Text" Value="🐚" />
+                                                <Setter TargetName="tabIcon" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="tabShellIcon" Property="Visibility" Value="Visible" />
                                             </DataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -633,7 +717,7 @@
                                                                             </Grid.RowDefinitions>
                                                                             
                                                                             <StackPanel VerticalAlignment="Center" Margin="0,0,0,16">
-                                                                                <TextBlock Text="⚠️" FontSize="34" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                                                                                <Path Data="{StaticResource Geom_AlertTriangle}" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="32" Height="32" HorizontalAlignment="Center" Margin="0,0,0,8" />
                                                                                 <TextBlock Text="{DynamicResource Msg_ConnectionLost}" 
                                                                                            TextAlignment="Center" FontSize="16" FontWeight="Bold"
                                                                                            Foreground="{DynamicResource DangerBrush}" Margin="0,0,0,6" />
@@ -690,6 +774,280 @@
                         </DataTemplate>
                     </controls:CachedTabControl.ContentTemplate>
                 </controls:CachedTabControl>
+
+                <!-- ═══════════ Broadcast / Multi-Execution Command Bar ═══════════ -->
+                <StackPanel Grid.Row="1">
+                    <!-- Visual Studio IntelliSense-style Autocomplete Popup -->
+                    <Popup PlacementTarget="{Binding ElementName=BroadcastCommandInput}"
+                           Placement="Top"
+                           VerticalOffset="-4"
+                           IsOpen="{Binding TabManager.IsSuggestionsOpen, Mode=TwoWay}"
+                           StaysOpen="False"
+                           AllowsTransparency="True"
+                           PopupAnimation="Fade"
+                           MinWidth="360"
+                           MaxHeight="220">
+                        <Border Background="{DynamicResource CardBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="4"
+                                SnapsToDevicePixels="True">
+                            <ListBox ItemsSource="{Binding TabManager.Suggestions}"
+                                     SelectedIndex="{Binding TabManager.SelectedSuggestionIndex, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     Focusable="False"
+                                     MaxHeight="210">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,1" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd"
+                                                            Background="Transparent"
+                                                            CornerRadius="4"
+                                                            SnapsToDevicePixels="True">
+                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                                        </Trigger>
+                                                        <MultiTrigger>
+                                                            <MultiTrigger.Conditions>
+                                                                <Condition Property="IsSelected" Value="True" />
+                                                                <Condition Property="IsMouseOver" Value="True" />
+                                                            </MultiTrigger.Conditions>
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionHoverBrush}" />
+                                                        </MultiTrigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.TabManager.ApplySuggestionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Padding="8,5"
+                                                HorizontalContentAlignment="Stretch"
+                                                Cursor="Hand"
+                                                Focusable="False">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Command}"
+                                                           FontFamily="Consolas"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,12,0" />
+                                                <Border Grid.Column="1"
+                                                        Background="{DynamicResource SecondaryBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="6,1"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SourceLabel}"
+                                                               FontSize="10"
+                                                               VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsFromHistory}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </Popup>
+
+                    <Border Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource WarningBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="10,5"
+                            Visibility="{Binding TabManager.IsCommandBarVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Badge: CMD (single session) vs MULTI-EXEC (broadcast) -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <!-- CMD Badge (only when Multi-Exec is OFF) -->
+                            <Border Background="{DynamicResource AccentBrush}"
+                                    CornerRadius="4"
+                                    Padding="6,2"
+                                    VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding TabManager.IsBroadcastEnabled}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource Geom_Terminal}"
+                                          Stroke="{DynamicResource PrimaryBackgroundBrush}"
+                                          StrokeThickness="1.75"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Stretch="Uniform"
+                                          Width="11" Height="11"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,4,0" />
+                                    <TextBlock Text="CMD"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryBackgroundBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- MULTI-EXEC Badge + Target Count (only when Multi-Exec is ON) -->
+                            <Border Background="{DynamicResource WarningBrush}"
+                                    CornerRadius="4"
+                                    Padding="6,2"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding TabManager.IsBroadcastEnabled, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource Geom_Zap}"
+                                          Stroke="{DynamicResource PrimaryBackgroundBrush}"
+                                          StrokeThickness="1.75"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Stretch="Uniform"
+                                          Width="11" Height="11"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,4,0" />
+                                    <TextBlock Text="MULTI-EXEC"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryBackgroundBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,5,0" />
+                                    <Border Background="{DynamicResource PrimaryBackgroundBrush}"
+                                            CornerRadius="3"
+                                            Padding="4,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding TabManager.BroadcastTargetCount}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource WarningBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Monospaced Broadcast Command Input -->
+                        <TextBox x:Name="BroadcastCommandInput"
+                                 Grid.Column="1"
+                                 Text="{Binding TabManager.BroadcastCommandText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 VerticalContentAlignment="Center"
+                                 Padding="8,4"
+                                 Background="{DynamicResource SecondaryBackgroundBrush}"
+                                 Foreground="{DynamicResource PrimaryTextBrush}"
+                                 CaretBrush="{DynamicResource AccentBrush}"
+                                 BorderBrush="{DynamicResource BorderBrush}"
+                                 BorderThickness="1"
+                                 AutomationProperties.Name="Commande Multi-Exécution"
+                                 ToolTip="Saisissez une commande à envoyer à toutes les sessions actives (Entrée pour exécuter)">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding TabManager.SendBroadcastCommand}" />
+                                <KeyBinding Key="Up" Command="{Binding TabManager.MoveSuggestionUpCommand}" />
+                                <KeyBinding Key="Down" Command="{Binding TabManager.MoveSuggestionDownCommand}" />
+                                <KeyBinding Key="Tab" Command="{Binding TabManager.AcceptSelectedSuggestionCommand}" />
+                                <KeyBinding Key="Escape" Command="{Binding TabManager.DismissSuggestionsCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <!-- Send Button -->
+                        <Button Grid.Column="2"
+                                Content="Envoyer"
+                                Command="{Binding TabManager.SendBroadcastCommand}"
+                                Style="{DynamicResource PrimaryButtonStyle}"
+                                Padding="12,4"
+                                Margin="8,0,0,0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                VerticalAlignment="Center"
+                                Cursor="Hand"
+                                ToolTip="Envoyer la commande à toutes les sessions actives (Entrée)" />
+
+                        <!-- Status Feedback -->
+                        <TextBlock Grid.Column="3"
+                                   Text="{Binding TabManager.BroadcastStatusText}"
+                                   Visibility="{Binding TabManager.BroadcastStatusText, Converter={StaticResource StringToVisibilityConverter}}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0" />
+
+                        <!-- Close Button -->
+                        <Button Grid.Column="4"
+                                Content="✕"
+                                Command="{Binding TabManager.CloseCommandBarCommand}"
+                                Style="{DynamicResource GhostButtonStyle}"
+                                Foreground="{DynamicResource MutedTextBrush}"
+                                Padding="6,2"
+                                Margin="8,0,0,0"
+                                FontSize="11"
+                                VerticalAlignment="Center"
+                                Cursor="Hand"
+                                AutomationProperties.Name="Fermer le mode Multi-Exécution"
+                                ToolTip="Désactiver le mode Multi-Exécution" />
+                    </Grid>
+                    </Border>
+                </StackPanel>
             </Grid>
 
             <!-- ═══════════ Window Bottom Bar ═══════════ -->
@@ -707,7 +1065,7 @@
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Text" Value="●" />
-                                    <Setter Property="Foreground" Value="#4CAF50" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding SelectedSession.IsDisconnected}" Value="True">
                                             <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
@@ -732,7 +1090,6 @@
                             </TextBlock.Style>
                         </TextBlock>
                         <Button Command="{Binding SelectedSession.SearchCommand}"
-                                Content="🔍"
                                 Padding="2,0"
                                 Width="20" Height="20"
                                 Margin="10,0,0,0"
@@ -756,9 +1113,9 @@
                                     </Style.Triggers>
                                 </Style>
                             </Button.Style>
+                            <Path Data="{StaticResource Geom_Search}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="13" Height="13" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Button>
                         <Button Command="{Binding SelectedSession.ExportCommand}"
-                                Content="📤"
                                 Padding="2,0"
                                 Width="20" Height="20"
                                 Margin="10,0,0,0"
@@ -782,6 +1139,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Button.Style>
+                            <Path Data="{StaticResource Geom_Upload}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="13" Height="13" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Button>
                         <Button Command="{Binding SelectedSession.ToggleRecordingCommand}"
                                 Content="● REC"
@@ -811,7 +1169,7 @@
                                             <Setter Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding SelectedSession.IsRecording}" Value="True">
-                                            <Setter Property="Foreground" Value="#EF4444" />
+                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                             <Setter Property="ToolTip" Value="{DynamicResource Terminal_StopLog}" />
                                         </DataTrigger>
                                         <Trigger Property="IsMouseOver" Value="True">
@@ -821,6 +1179,137 @@
                                 </Style>
                             </Button.Style>
                         </Button>
+                        <ToggleButton IsChecked="{Binding TabManager.IsCommandBarOpen, Mode=TwoWay}"
+                                      Padding="6,0"
+                                      Height="20"
+                                      Margin="10,0,0,0"
+                                      AutomationProperties.Name="Barre de commande (Auto-complétion)"
+                                      ToolTip="Barre de commande &amp; auto-complétion IntelliSense (onglet actif uniquement)"
+                                      VerticalAlignment="Center"
+                                      Cursor="Hand">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="3"
+                                            Padding="{TemplateBinding Padding}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource Geom_Terminal}"
+                                                  Stroke="{TemplateBinding Foreground}"
+                                                  StrokeThickness="1.75"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Stretch="Uniform"
+                                                  Width="12" Height="12"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,4,0" />
+                                            <TextBlock Text="Cmd"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <ToggleButton.Style>
+                                <Style TargetType="ToggleButton">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="SSH">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="Serial">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="Shell">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding TabManager.IsCommandBarOpen}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ToggleButton.Style>
+                        </ToggleButton>
+                        <ToggleButton IsChecked="{Binding TabManager.IsBroadcastEnabled, Mode=TwoWay}"
+                                      Padding="6,0"
+                                      Height="20"
+                                      Margin="10,0,0,0"
+                                      AutomationProperties.Name="Mode Multi-Exécution (Broadcast)"
+                                      ToolTip="Mode Multi-Exécution (Broadcast)"
+                                      VerticalAlignment="Center"
+                                      Cursor="Hand">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="3"
+                                            Padding="{TemplateBinding Padding}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource Geom_Zap}"
+                                                  Stroke="{TemplateBinding Foreground}"
+                                                  StrokeThickness="1.75"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Stretch="Uniform"
+                                                  Width="12" Height="12"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,4,0" />
+                                            <TextBlock Text="Multi-Exec"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <ToggleButton.Style>
+                                <Style TargetType="ToggleButton">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="SSH">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="Serial">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSession.Protocol}" Value="Shell">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding TabManager.IsBroadcastEnabled}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ToggleButton.Style>
+                        </ToggleButton>
                     </StackPanel>
 
                     <!-- Center/Right: Session Status Info (Styled like MobaXterm) -->
@@ -830,7 +1319,7 @@
                         <!-- Panel 1: Host Name -->
                         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,1,0" Background="{DynamicResource SecondaryBackgroundBrush}" Padding="10,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="💻" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <Path Data="{StaticResource Geom_Monitor}" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding SelectedSession.RemoteHostName}" FontSize="11" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
@@ -838,7 +1327,7 @@
                         <!-- Panel 6: Current User -->
                         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Background="{DynamicResource SecondaryBackgroundBrush}" Padding="10,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="👤" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <Path Data="{StaticResource Geom_User}" Stroke="{DynamicResource SecondaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding SelectedSession.RemoteUser}" FontSize="11" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
@@ -856,7 +1345,7 @@
                     </StackPanel>
 
                     <!-- Right: App Version -->
-                    <TextBlock Grid.Column="4" Text="NexusTerm V1.1.0" FontSize="11" Foreground="{DynamicResource DimTextBrush}" VerticalAlignment="Center" Margin="16,0,16,0" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="{x:Static services:UpdateService.StatusBarVersionText}" FontSize="11" Foreground="{DynamicResource DimTextBrush}" VerticalAlignment="Center" Margin="16,0,16,0" HorizontalAlignment="Right" />
                 </Grid>
             </Border>
         </Grid>
@@ -910,7 +1399,8 @@
                     <Button Content="✕"
                             Click="UpdateBannerCloseBtn_Click"
                             Style="{DynamicResource GhostButtonStyle}"
-                            Padding="6,2" FontSize="11" />
+                            Padding="6,2" FontSize="11"
+                            AutomationProperties.Name="Fermer la bannière de mise à jour" />
                 </StackPanel>
                 <ProgressBar x:Name="UpdateBannerProgress"
                              Height="6" Minimum="0" Maximum="100" Value="0"

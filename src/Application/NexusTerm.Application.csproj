@@ -12,11 +12,6 @@
     <!-- XML documentation generation -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
-    
-    <!-- Code quality -->
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <AnalysisLevel>latest</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,11 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- No external NuGet packages allowed in Application layer -->
-    <!-- This enforces Clean Architecture dependency rules -->
-  </ItemGroup>
-
-  <ItemGroup>
+    <!-- Only lightweight logging abstractions allowed in Application layer -->
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
   </ItemGroup>
 

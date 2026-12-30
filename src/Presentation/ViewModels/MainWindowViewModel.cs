@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows.Input;
 using NexusTerm.Application.DTOs;
 using NexusTerm.Application.Interfaces;
@@ -34,8 +35,6 @@ public sealed class MainWindowViewModel : ViewModelBase, IDisposable
 
     private AppSettings _settings;
     private ObservableCollection<Session> _recentSessions = new();
-    private bool _isCredentialsViewActive = true;
-    private object _activeView;
     private bool _isSidebarExpanded = true;
 
 
@@ -83,10 +82,8 @@ public sealed class MainWindowViewModel : ViewModelBase, IDisposable
         _connection = connection;
 
         _settings = _settingsRepository.LoadSettings();
-        _activeView = credentialManager;
 
         // ── Commands ──────────────────────────────────────────────────
-        SwitchViewCommand = new RelayCommand(SwitchView);
         OpenCredentialManagerCommand = new RelayCommand(
             () => _eventAggregator.Publish(new ShowCredentialManagerMessage(_credentialManager)));
         OpenCommandLibraryCommand = new RelayCommand(() =>
@@ -164,24 +161,26 @@ public sealed class MainWindowViewModel : ViewModelBase, IDisposable
         // ── Background initialization ─────────────────────────────────
         _ = InitializeBackgroundAsync();
 
-        _tabManager.PropertyChanged += (sender, e) =>
+        _tabManager.PropertyChanged += OnTabManagerPropertyChanged;
+    }
+
+    private void OnTabManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
         {
-            switch (e.PropertyName)
-            {
-                case nameof(TabManagerViewModel.SelectedSession):
-                    OnPropertyChanged(nameof(SelectedSession));
-                    break;
-                case nameof(TabManagerViewModel.IsSessionsTabActive):
-                    OnPropertyChanged(nameof(IsSessionsTabActive));
-                    break;
-                case nameof(TabManagerViewModel.IsSftpTabActive):
-                    OnPropertyChanged(nameof(IsSftpTabActive));
-                    break;
-                case nameof(TabManagerViewModel.IsOutilsTabActive):
-                    OnPropertyChanged(nameof(IsOutilsTabActive));
-                    break;
-            }
-        };
+            case nameof(TabManagerViewModel.SelectedSession):
+                OnPropertyChanged(nameof(SelectedSession));
+                break;
+            case nameof(TabManagerViewModel.IsSessionsTabActive):
+                OnPropertyChanged(nameof(IsSessionsTabActive));
+                break;
+            case nameof(TabManagerViewModel.IsSftpTabActive):
+                OnPropertyChanged(nameof(IsSftpTabActive));
+                break;
+            case nameof(TabManagerViewModel.IsOutilsTabActive):
+                OnPropertyChanged(nameof(IsOutilsTabActive));
+                break;
+        }
     }
 
     private async Task InitializeBackgroundAsync()
@@ -318,26 +317,9 @@ public sealed class MainWindowViewModel : ViewModelBase, IDisposable
         set => SetProperty(ref _isSidebarExpanded, value);
     }
 
-    /// <summary>Gets or sets whether the Credentials content view is active.</summary>
-    public bool IsCredentialsViewActive
-    {
-        get => _isCredentialsViewActive;
-        set => SetProperty(ref _isCredentialsViewActive, value);
-    }
-
-    /// <summary>Gets or sets the active view object (for content area switching).</summary>
-    public object ActiveView
-    {
-        get => _activeView;
-        set => SetProperty(ref _activeView, value);
-    }
-
     // ─────────────────────────────────────────────────────────────────
     // Commands
     // ─────────────────────────────────────────────────────────────────
-
-    /// <summary>Gets the command that switches the content view (Credentials ↔ Sessions).</summary>
-    public ICommand SwitchViewCommand { get; }
 
     /// <summary>Gets the command that opens the Credential Manager window.</summary>
     public ICommand OpenCredentialManagerCommand { get; }
@@ -452,31 +434,12 @@ public sealed class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────
-    // Private Helpers
-    // ─────────────────────────────────────────────────────────────────
-
-    private void SwitchView(object? parameter)
-    {
-        if (parameter is string viewName)
-        {
-            if (viewName == "Credentials")
-            {
-                ActiveView = _credentialManager;
-                IsCredentialsViewActive = true;
-            }
-            else
-            {
-                IsCredentialsViewActive = false;
-            }
-        }
-    }
-
     /// <summary>
     /// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
     /// </summary>
     public void Dispose()
     {
+        _tabManager.PropertyChanged -= OnTabManagerPropertyChanged;
         _eventAggregator.Unsubscribe(this);
     }
 }

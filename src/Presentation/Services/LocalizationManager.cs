@@ -33,7 +33,9 @@ public static class LocalizationManager
     public static void ApplyLanguage(string languageCode)
     {
         if (string.IsNullOrWhiteSpace(languageCode))
+        {
             languageCode = "fr";
+        }
 
         languageCode = languageCode.ToLowerInvariant().Trim();
         if (languageCode != "fr" && languageCode != "en" && languageCode != "ar")
@@ -113,7 +115,11 @@ public static class LocalizationManager
     public static string Format(string key, params object[] args)
     {
         string template = GetString(key);
-        if (string.IsNullOrEmpty(template)) return string.Empty;
+        if (string.IsNullOrEmpty(template))
+        {
+            return string.Empty;
+        }
+
         try
         {
             return string.Format(template, args);
@@ -129,7 +135,10 @@ public static class LocalizationManager
     /// </summary>
     public static string LocalizeException(Exception ex)
     {
-        if (ex == null) return string.Empty;
+        if (ex == null)
+        {
+            return string.Empty;
+        }
 
         // Extract root or meaningful inner exception if aggregate or generic
         Exception target = ex;
@@ -166,8 +175,8 @@ public static class LocalizationManager
             return GetString("Msg_AuthFailed", "Échec de l'authentification. Vérifiez vos identifiants.");
         }
 
-        if (target is System.Net.Sockets.SocketException || 
-            msg.Contains("Unable to reach", StringComparison.OrdinalIgnoreCase) || 
+        if (target is System.Net.Sockets.SocketException ||
+            msg.Contains("Unable to reach", StringComparison.OrdinalIgnoreCase) ||
             msg.Contains("No connection could be made", StringComparison.OrdinalIgnoreCase) ||
             msg.Contains("Network is unreachable", StringComparison.OrdinalIgnoreCase))
         {

@@ -34,20 +34,22 @@
                            VerticalAlignment="Top"
                            MouseLeftButtonDown="CloseButton_Click" />
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="📝" FontSize="18" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource IconBadgeBorderStyle}" Width="24" Height="24" Margin="0,0,8,0">
+                        <Path Data="{StaticResource Geom_Pencil}" Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <TextBlock x:Name="TitleText" Text="{DynamicResource Prompt_Title}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </DockPanel>
 
             <!-- Message/Label -->
-            <TextBlock x:Name="MessageText" Grid.Row="1" Text="Entrez le nom :" Style="{DynamicResource FormLabelStyle}" Margin="0,0,0,8" />
+            <TextBlock x:Name="MessageText" Grid.Row="1" Text="Entrez le nom :" Style="{DynamicResource FormLabelStyle}" TextWrapping="Wrap" Margin="0,0,0,8" />
             
             <!-- Input Text Box -->
             <TextBox x:Name="InputTextBox" Grid.Row="2" Style="{DynamicResource DarkTextBoxStyle}" VerticalAlignment="Top" Height="36" />
             
             <!-- Action Buttons -->
             <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                <Button Content="{DynamicResource Common_Cancel}" Click="btnCancel_Click" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,8,0" Padding="12,6" />
+                <Button Content="{DynamicResource Common_Cancel}" Click="btnCancel_Click" IsCancel="True" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,8,0" Padding="12,6" />
                 <Button Content="{DynamicResource Common_OK}" Click="btnOk_Click" IsDefault="True" Style="{DynamicResource PrimaryButtonStyle}" Padding="12,6" />
             </StackPanel>
         </Grid>

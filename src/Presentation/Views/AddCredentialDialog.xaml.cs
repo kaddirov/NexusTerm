@@ -18,6 +18,104 @@ public partial class AddCredentialDialog : Window
         Loaded += OnLoaded;
     }
 
+    private async void GenerateSshKey_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not AddCredentialViewModel vm)
+        {
+            return;
+        }
+
+        string sshDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ssh");
+        System.IO.Directory.CreateDirectory(sshDir);
+
+        var saveDialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Enregistrer la nouvelle clé privée SSH (Ed25519)",
+            InitialDirectory = sshDir,
+            FileName = "id_ed25519",
+            Filter = "Clé SSH (*)|*.*",
+            OverwritePrompt = true
+        };
+
+        if (saveDialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        string keyPath = saveDialog.FileName;
+        string pubPath = keyPath + ".pub";
+
+        try
+        {
+            if (System.IO.File.Exists(keyPath))
+            {
+                System.IO.File.Delete(keyPath);
+            }
+
+            if (System.IO.File.Exists(pubPath))
+            {
+                System.IO.File.Delete(pubPath);
+            }
+
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "ssh-keygen",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true
+            };
+            psi.ArgumentList.Add("-t");
+            psi.ArgumentList.Add("ed25519");
+            psi.ArgumentList.Add("-f");
+            psi.ArgumentList.Add(keyPath);
+            psi.ArgumentList.Add("-N");
+            psi.ArgumentList.Add(string.Empty);
+            psi.ArgumentList.Add("-C");
+            psi.ArgumentList.Add($"nexusterm@{Environment.MachineName}");
+
+            var keygenTitle = TryFindResource("Cred_SshKeygenTitle") as string ?? "SSH Key Generation";
+            using var process = System.Diagnostics.Process.Start(psi);
+            if (process == null)
+            {
+                var launchErr = TryFindResource("Cred_SshKeygenLaunchError") as string ?? "Unable to launch ssh-keygen.";
+                CustomMessageBox.Show(launchErr, keygenTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            string stderr = await process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+
+            if (process.ExitCode != 0)
+            {
+                var failedFmt = TryFindResource("Cred_SshKeygenFailed") as string ?? "ssh-keygen failed:\n{0}";
+                CustomMessageBox.Show(string.Format(failedFmt, stderr), keygenTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            vm.PrivateKeyPath = keyPath;
+            string pubKey = System.IO.File.Exists(pubPath) ? (await System.IO.File.ReadAllTextAsync(pubPath)).Trim() : string.Empty;
+            if (!string.IsNullOrEmpty(pubKey))
+            {
+                System.Windows.Clipboard.SetText(pubKey);
+            }
+
+            var genTitle = TryFindResource("Cred_SshKeyGeneratedTitle") as string ?? "SSH Key Generated";
+            var genFmt = TryFindResource("Cred_SshKeyGeneratedMsg") as string ?? "Ed25519 key generated and saved:\n{0}";
+            CustomMessageBox.Show(
+                string.Format(genFmt, keyPath),
+                genTitle,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            var keygenTitle = TryFindResource("Cred_SshKeygenTitle") as string ?? "SSH Key Generation";
+            var errFmt = TryFindResource("Cred_SshKeyGenError") as string ?? "Error during generation: {0}";
+            CustomMessageBox.Show(string.Format(errFmt, ex.Message), keygenTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (DataContext is AddCredentialViewModel vm)

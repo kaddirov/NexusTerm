@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:system="clr-namespace:System;assembly=mscorlib">
 
@@ -30,7 +30,7 @@
     <!-- About Window -->
     <system:String x:Key="About_Title">حول NexusTerm</system:String>
     <system:String x:Key="About_AppName">NexusTerm</system:String>
-    <system:String x:Key="About_Version">الإصدار 1.1.0</system:String>
+    <system:String x:Key="About_Version">الإصدار {0}</system:String>
     <system:String x:Key="About_Description">مجمّع طرفيات آمن وعالي الأداء يدعم بروتوكولات SSH و SFTP و RDP لنظام Windows.</system:String>
     <system:String x:Key="About_Copyright">جميع الحقوق محفوظة © 2026 مشروع NexusTerm</system:String>
     <system:String x:Key="About_License">موزّع تحت رخصة MIT.</system:String>
@@ -40,11 +40,11 @@
     <system:String x:Key="Nav_NewFolder">📁 مجلد جديد</system:String>
     <system:String x:Key="Nav_Minimize">🗕 تصغير</system:String>
     <system:String x:Key="Nav_Exit">🚪 خروج</system:String>
-    <system:String x:Key="Nav_CommandLibrary">⚡ مكتبة الأوامر</system:String>
-    <system:String x:Key="Nav_Credentials">🔑 بيانات الاعتماد</system:String>
-    <system:String x:Key="Nav_IconManager">🎨 إدارة الأيقونات</system:String>
-    <system:String x:Key="Nav_Settings">⚙️ الإعدادات</system:String>
-    <system:String x:Key="Nav_About">ℹ️ حول البرنامج</system:String>
+    <system:String x:Key="Nav_CommandLibrary">الأوامر</system:String>
+    <system:String x:Key="Nav_Credentials">بيانات الاعتماد</system:String>
+    <system:String x:Key="Nav_IconManager">الأيقونات</system:String>
+    <system:String x:Key="Nav_Settings">الإعدادات</system:String>
+    <system:String x:Key="Nav_About">حول البرنامج</system:String>
 
     <!-- Sidebar Tabs & Controls -->
     <system:String x:Key="Sidebar_Sessions">الجلسات</system:String>
@@ -275,6 +275,7 @@
     <system:String x:Key="Sftp_ColEta">الوقت المتبقي</system:String>
     <system:String x:Key="Sftp_ColStatus">الحالة</system:String>
     <system:String x:Key="Sftp_ColAction">إجراء</system:String>
+    <system:String x:Key="Sftp_ResumeTransferTooltip">استئناف النقل</system:String>
     <system:String x:Key="Sftp_CancelTransferTooltip">إلغاء عملية النقل هذه</system:String>
     <system:String x:Key="Sftp_DirectionDownload">📥 تنزيل</system:String>
     <system:String x:Key="Sftp_DirectionUpload">📤 رفع</system:String>
@@ -291,6 +292,20 @@
     <system:String x:Key="Sftp_PropPermissions">الصلاحيات :</system:String>
     <system:String x:Key="Sftp_PropOwner">المالك :</system:String>
     <system:String x:Key="Sftp_PropModified">تاريخ التعديل :</system:String>
+    <system:String x:Key="Sftp_ChmodChownHeader">تعديل chmod / chown</system:String>
+    <system:String x:Key="Sftp_ChmodOctalLabel">ثماني :</system:String>
+    <system:String x:Key="Sftp_PermRead">قراءة (r)</system:String>
+    <system:String x:Key="Sftp_PermWrite">كتابة (w)</system:String>
+    <system:String x:Key="Sftp_PermExecute">تنفيذ (x)</system:String>
+    <system:String x:Key="Sftp_PermOwner">المالك</system:String>
+    <system:String x:Key="Sftp_PermGroup">المجموعة</system:String>
+    <system:String x:Key="Sftp_PermOthers">الآخرون</system:String>
+    <system:String x:Key="Sftp_ChownOwnerOptional">المالك (اختياري)</system:String>
+    <system:String x:Key="Sftp_ChownGroupOptional">المجموعة (اختياري)</system:String>
+    <system:String x:Key="Sftp_SudoPasswordLabel">كلمة مرور sudo (إن وجدت)</system:String>
+    <system:String x:Key="Sftp_PreviewBtn">معاينة</system:String>
+    <system:String x:Key="Sftp_ApplyRecursive">تطبيق بشكل متكرر</system:String>
+    <system:String x:Key="Sftp_ApplyBtn">تطبيق</system:String>
     <system:String x:Key="Editor_MultiTabTitle">NexusTerm — محرر SFTP متعدد الألسنة</system:String>
     <system:String x:Key="Editor_SaveRemote">حفظ</system:String>
     <system:String x:Key="Editor_SaveRemoteTooltip">حفظ على الخادم (Ctrl+S)</system:String>
@@ -301,6 +316,47 @@
     <system:String x:Key="Editor_Next">التالي</system:String>
     <system:String x:Key="Editor_Previous">السابق</system:String>
     <system:String x:Key="Editor_Loading">جاري تحميل الملف...</system:String>
+    <system:String x:Key="Editor_Diff">مقارنة</system:String>
+    <system:String x:Key="Editor_DiffTooltip">مقارنة التغييرات مع الأصل (Diff)</system:String>
+    <system:String x:Key="Editor_AutoSave">حفظ تلقائي</system:String>
+    <system:String x:Key="Editor_AutoSaveTooltip">حفظ التغييرات تلقائياً على الخادم</system:String>
+    <system:String x:Key="Editor_Undo">تراجع (Ctrl+Z)</system:String>
+    <system:String x:Key="Editor_Redo">إعادة (Ctrl+Y)</system:String>
+    <system:String x:Key="Editor_WordWrap">التفاف النص</system:String>
+    <system:String x:Key="Editor_ShowWhitespace">إظهار المسافات</system:String>
+    <system:String x:Key="Editor_GoToLine">الانتقال إلى سطر</system:String>
+    <system:String x:Key="Editor_ZoomReset">إعادة ضبط التكبير (Ctrl+0)</system:String>
+    <system:String x:Key="Editor_PlainText">نص عادي</system:String>
+    <system:String x:Key="Editor_Selection">تحديد</system:String>
+    <system:String x:Key="Editor_CloseTab">إغلاق اللسان</system:String>
+    <system:String x:Key="Editor_MaximizeRestore">تكبير / استعادة</system:String>
+    <system:String x:Key="Editor_Validate">فحص</system:String>
+    <system:String x:Key="Editor_ValidateTooltip">التحقق من البنية على الخادم (bash -n, jq, nginx -t...)</system:String>
+    <system:String x:Key="Editor_Tail">Tail</system:String>
+    <system:String x:Key="Editor_TailTooltip">وضع السجل المباشر (تحديث كل ثانيتين، للقراءة فقط)</system:String>
+    <system:String x:Key="Editor_LineEndingTooltip">تبديل نهاية السطر (LF / CRLF)</system:String>
+    <system:String x:Key="Editor_SaveAllTooltip">حفظ الكل (Ctrl+Shift+S)</system:String>
+    <system:String x:Key="Editor_DiffTitle">مقارنة المحلي / البعيد</system:String>
+    <system:String x:Key="Editor_PrevHunkTooltip">التغيير السابق (Shift+F7)</system:String>
+    <system:String x:Key="Editor_NextHunkTooltip">التغيير التالي (F7)</system:String>
+    <system:String x:Key="Editor_UseRemote">إبقاء البعيد</system:String>
+    <system:String x:Key="Editor_UseLocal">فرض المحلي</system:String>
+    <system:String x:Key="Editor_Msg_UnsavedTitle">تغييرات غير محفوظة</system:String>
+    <system:String x:Key="Editor_Msg_UnsavedPrompt">يحتوي الملف '{0}' على تغييرات غير محفوظة. هل تريد الحفظ قبل الإغلاق؟</system:String>
+    <system:String x:Key="Editor_Msg_Reading">جارٍ القراءة...</system:String>
+    <system:String x:Key="Editor_Msg_ReadError">خطأ في القراءة</system:String>
+    <system:String x:Key="Editor_Msg_SaveInProgress">الحفظ جارٍ بالفعل، أعد المحاولة</system:String>
+    <system:String x:Key="Editor_Msg_Saving">جارٍ الحفظ...</system:String>
+    <system:String x:Key="Editor_Msg_NoChanges">لا توجد تغييرات</system:String>
+    <system:String x:Key="Editor_Msg_SavedAt">تم الحفظ في {0}</system:String>
+    <system:String x:Key="Editor_Msg_AutoSavedAt">حفظ تلقائي في {0}</system:String>
+    <system:String x:Key="Editor_Msg_SaveError">خطأ في الحفظ</system:String>
+    <system:String x:Key="Editor_Msg_TailReadOnly">وضع السجل المباشر (للقراءة فقط)</system:String>
+    <system:String x:Key="Editor_Msg_Validating">جارٍ التحقق...</system:String>
+    <system:String x:Key="Editor_Msg_ValidateUnavailable">التحقق غير متاح لهذا الملف</system:String>
+    <system:String x:Key="Editor_Msg_ValidateOk">البنية صالحة</system:String>
+    <system:String x:Key="Editor_Msg_ValidateError">خطأ في البنية</system:String>
+    <system:String x:Key="Editor_Msg_SaveBeforeValidate">احفظ الملف قبل التحقق من البنية</system:String>
 
     <!-- Host Key Verification -->
     <system:String x:Key="HostKey_NewTitle">التحقق من مفتاح خادم SSH</system:String>
@@ -374,4 +430,52 @@
     <system:String x:Key="About_CheckUpdates">التحقق من التحديثات</system:String>
     <system:String x:Key="About_InstallUpdate">تثبيت التحديث</system:String>
     <system:String x:Key="About_HeaderTitle">حول</system:String>
+    <system:String x:Key="NewSession_SecurityCompatibility">الأمان والتوافق</system:String>
+    <system:String x:Key="NewSession_SshLegacyAlgorithms">السماح بخوارزميات SSH القديمة (Cisco IOS / المحولات القديمة)</system:String>
+    <system:String x:Key="NewSession_SshLegacyAlgorithmsTip">يفعّل دعم خوارزميات التشفير وتبادل المفاتيح القديمة (CBC وDiffie-Hellman Group Exchange SHA1/SHA256 و3DES). ضروري لأجهزة Cisco وHuawei ومعدات الشبكة القديمة.</system:String>
+    <system:String x:Key="NewSession_SshStrictHostKeyChecking">التحقق الصارم من مفتاح المضيف (Strict Host Key Checking)</system:String>
+    <system:String x:Key="NewSession_SshStrictHostKeyCheckingTip">يحمي من هجمات الوسيط (MITM) عن طريق رفض الخوادم التي تغيرت بصمة مفتاحها.</system:String>
+    <system:String x:Key="Session_ExportFailed">فشل التصدير: {0}</system:String>
+    <system:String x:Key="Common_Confirmation">تأكيد</system:String>
+    <system:String x:Key="Common_Validation">تحقق</system:String>
+    <system:String x:Key="Cred_SshKeygenTitle">إنشاء مفتاح SSH</system:String>
+    <system:String x:Key="Cred_SshKeygenLaunchError">تعذر تشغيل ssh-keygen.</system:String>
+    <system:String x:Key="Cred_SshKeygenFailed">فشل ssh-keygen:&#x0a;{0}</system:String>
+    <system:String x:Key="Cred_SshKeyGeneratedTitle">تم إنشاء مفتاح SSH</system:String>
+    <system:String x:Key="Cred_SshKeyGeneratedMsg">تم إنشاء وحفظ مفتاح Ed25519:&#x0a;{0}&#x0a;&#x0a;تم نسخ المفتاح العام (.pub) إلى الحافظة.&#x0a;الصقه في ~/.ssh/authorized_keys على الخادم.</system:String>
+    <system:String x:Key="Cred_SshKeyGenError">خطأ أثناء الإنشاء: {0}</system:String>
+    <system:String x:Key="Icon_ImportError">فشل استيراد الأيقونة: {0}</system:String>
+    <system:String x:Key="Icon_RenameTitle">إعادة تسمية الأيقونة</system:String>
+    <system:String x:Key="Icon_RenamePrompt">الاسم الجديد:</system:String>
+    <system:String x:Key="Icon_RenameError">فشلت إعادة التسمية: {0}</system:String>
+    <system:String x:Key="Icon_InUseError">لا يمكن حذف الأيقونة '{0}' لأنها مستخدمة حاليًا من قبل جلسة أو مجلد.</system:String>
+    <system:String x:Key="Icon_ActionImpossible">إجراء غير ممكن</system:String>
+    <system:String x:Key="Icon_DeleteConfirm">هل تريد حقًا حذف الأيقونة '{0}'؟</system:String>
+    <system:String x:Key="Icon_DeleteError">فشل الحذف: {0}</system:String>
+    <system:String x:Key="Folder_EmptyNameError">لا يمكن أن يكون اسم المجلد فارغًا.</system:String>
+    <system:String x:Key="Cred_BrowseKeyTip">استعراض مفتاح خاص موجود</system:String>
+    <system:String x:Key="Cred_GenerateBtn">إنشاء</system:String>
+    <system:String x:Key="Cred_GenerateKeyTip">إنشاء زوج مفاتيح SSH Ed25519 جديد</system:String>
+    <system:String x:Key="Cred_ManagerTitle">مدير بيانات الاعتماد - NexusTerm</system:String>
+    <system:String x:Key="Cred_DoubleClickCopyTip">انقر نقرًا مزدوجًا لنسخ كلمة المرور</system:String>
+    <system:String x:Key="Backup_CredsToExport">بيانات الاعتماد المراد تصديرها</system:String>
+    <system:String x:Key="Backup_AllCreds">جميع بيانات الاعتماد</system:String>
+    <system:String x:Key="Backup_SelectCreds">تحديد...</system:String>
+    <system:String x:Key="Common_All">الكل</system:String>
+    <system:String x:Key="Common_None">لا شيء</system:String>
+    <system:String x:Key="Backup_UncheckedNote">غير محدد = الاسم/المعرف فقط (بدون اسم مستخدم أو كلمة مرور):</system:String>
+    <system:String x:Key="CmdHist_Title">سجل الأوامر</system:String>
+    <system:String x:Key="CmdHist_FilterTip">تصفية الأوامر...</system:String>
+    <system:String x:Key="CmdHist_ClearBtn">مسح</system:String>
+    <system:String x:Key="CmdHist_ClearTip">حذف جميع الأوامر للملف الشخصي المحدد</system:String>
+    <system:String x:Key="CmdHist_ColProfile">ملف النظام</system:String>
+    <system:String x:Key="CmdHist_ColCommand">الأمر</system:String>
+    <system:String x:Key="Audit_Title">سجل التدقيق (HMAC)</system:String>
+    <system:String x:Key="Audit_CloseEscTip">إغلاق (Esc)</system:String>
+    <system:String x:Key="Audit_SearchTip">البحث حسب التاريخ أو الحدث أو التفاصيل أو حالة HMAC</system:String>
+    <system:String x:Key="Audit_FilterTypeTip">تصفية حسب نوع الحدث</system:String>
+    <system:String x:Key="Audit_ColDate">التاريخ</system:String>
+    <system:String x:Key="Audit_ColEvent">الحدث</system:String>
+    <system:String x:Key="Audit_ColDetails">التفاصيل</system:String>
+    <system:String x:Key="Audit_ColIntegrity">سلامة HMAC</system:String>
 </ResourceDictionary>

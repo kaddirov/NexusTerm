@@ -36,13 +36,15 @@
                            VerticalAlignment="Top"
                            MouseLeftButtonDown="CloseButton_Click" />
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="📁" FontSize="18" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                    <TextBlock Text="{DynamicResource Folder_NewTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource IconBadgeBorderStyle}" Width="24" Height="24" Margin="0,0,8,0">
+                        <Path Data="{StaticResource Geom_FolderPlus}" Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{DynamicResource Folder_NewTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>
 
             <!-- Name Label -->
-            <TextBlock Grid.Row="1" Text="{DynamicResource Folder_NameLabel}" Style="{DynamicResource FormLabelStyle}" Margin="0,0,0,6" />
+            <TextBlock Grid.Row="1" Text="{DynamicResource Folder_NameLabel}" Style="{DynamicResource FormLabelStyle}" Margin="0,0,0,6" TextWrapping="Wrap" />
             
             <!-- Name Input -->
             <TextBox x:Name="InputTextBox" Grid.Row="2" Style="{DynamicResource DarkTextBoxStyle}" Margin="0,0,0,16" />
@@ -55,14 +57,14 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 
-                <TextBlock Text="{DynamicResource Folder_IconLabel}" Style="{DynamicResource FormLabelStyle}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBlock Text="{DynamicResource Folder_IconLabel}" Style="{DynamicResource FormLabelStyle}" VerticalAlignment="Center" Margin="0,0,12,0" TextWrapping="Wrap" />
                 <Image x:Name="IconPreviewImage" Grid.Column="1" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <Button Grid.Column="2" Content="{DynamicResource Folder_ChooseIcon}" Style="{DynamicResource GhostButtonStyle}" Click="btnChooseIcon_Click" HorizontalAlignment="Left" Padding="12,6" />
             </Grid>
 
             <!-- Action Buttons -->
             <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                <Button Content="{DynamicResource Common_Cancel}" Click="btnCancel_Click" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,8,0" Padding="12,6" />
+                <Button Content="{DynamicResource Common_Cancel}" Click="btnCancel_Click" IsCancel="True" Style="{DynamicResource GhostButtonStyle}" Margin="0,0,8,0" Padding="12,6" />
                 <Button Content="{DynamicResource Common_OK}" Click="btnOk_Click" IsDefault="True" Style="{DynamicResource PrimaryButtonStyle}" Padding="12,6" />
             </StackPanel>
         </Grid>

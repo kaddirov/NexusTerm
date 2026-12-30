@@ -113,5 +113,16 @@ public sealed class ShowIconManagerMessage { }
 public sealed class ShowSftpPropertiesMessage
 {
     public NexusTerm.Application.DTOs.FileDetailsDto Details { get; }
-    public ShowSftpPropertiesMessage(NexusTerm.Application.DTOs.FileDetailsDto details) => Details = details;
+    public Func<string, string, bool, string?, string?, string?, Task>? OnApply { get; }
+    public Func<string, bool, Task<string>>? OnPreview { get; }
+
+    public ShowSftpPropertiesMessage(
+        NexusTerm.Application.DTOs.FileDetailsDto details,
+        Func<string, string, bool, string?, string?, string?, Task>? onApply = null,
+        Func<string, bool, Task<string>>? onPreview = null)
+    {
+        Details = details;
+        OnApply = onApply;
+        OnPreview = onPreview;
+    }
 }

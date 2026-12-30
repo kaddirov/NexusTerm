@@ -25,74 +25,92 @@ public sealed class SaltStorage
 {
     private static string StorageDirectory => NexusTerm.Domain.Common.AppDataPaths.SecurityDirectory;
     private static string SaltFilePath => Path.Combine(StorageDirectory, "entropy.bin");
+    private static readonly object _lock = new();
     private const int SaltSizeBytes = 32;
-    
+
     /// <summary>
     /// Gets the salt from file, or creates a new one if it doesn't exist.
     /// </summary>
     public byte[] GetOrCreateSalt()
     {
-        // Ensure directory exists
-        if (!Directory.Exists(StorageDirectory))
+        lock (_lock)
         {
-            Directory.CreateDirectory(StorageDirectory);
-            ApplyDirectoryAcl(StorageDirectory);
-        }
+            // Ensure directory exists
+            if (!Directory.Exists(StorageDirectory))
+            {
+                Directory.CreateDirectory(StorageDirectory);
+                ApplyDirectoryAcl(StorageDirectory);
+            }
 
-        // If salt file exists, attempt to read and unprotect it
-        if (File.Exists(SaltFilePath))
-        {
+            // If salt file exists, attempt to read and unprotect it
+            if (File.Exists(SaltFilePath))
+            {
+                try
+                {
+                    byte[] rawFileBytes = File.ReadAllBytes(SaltFilePath);
+
+                    // Backward-compatibility: if existing salt was saved in raw 32 bytes format,
+                    // read it and immediately upgrade to DPAPI-protected format.
+                    if (rawFileBytes.Length == SaltSizeBytes)
+                    {
+                        try
+                        {
+                            byte[] protectedBytes = ProtectedData.Protect(rawFileBytes, null, DataProtectionScope.CurrentUser);
+                            File.WriteAllBytes(SaltFilePath, protectedBytes);
+                            ApplyFileAcl(SaltFilePath);
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Warning: Failed to upgrade raw salt to DPAPI: {ex.Message}");
+                        }
+                        return rawFileBytes;
+                    }
+
+                    // DPAPI unprotect
+                    byte[] unprotectedSalt = ProtectedData.Unprotect(rawFileBytes, null, DataProtectionScope.CurrentUser);
+                    if (unprotectedSalt.Length == SaltSizeBytes)
+                    {
+                        return unprotectedSalt;
+                    }
+
+                    throw new CryptographicException(
+                        $"Salt file '{SaltFilePath}' decrypted to invalid size ({unprotectedSalt.Length} bytes, expected {SaltSizeBytes} bytes). Refusing to overwrite to prevent irreversible credential loss.");
+                }
+                catch (Exception ex) when (ex is not CryptographicException)
+                {
+                    throw new CryptographicException(
+                        $"Failed to read or decrypt salt file '{SaltFilePath}'. Refusing to overwrite to prevent irreversible credential loss.", ex);
+                }
+            }
+
+            // Generate new salt only when file does not exist
+            byte[] newSalt = GenerateSalt();
+
+            // Store DPAPI-protected salt in file atomically via unique temp file
+            byte[] encryptedSalt = ProtectedData.Protect(newSalt, null, DataProtectionScope.CurrentUser);
+            string tempPath = $"{SaltFilePath}.{Guid.NewGuid():N}.tmp";
             try
             {
-                byte[] rawFileBytes = File.ReadAllBytes(SaltFilePath);
-
-                // Backward-compatibility: if existing salt was saved in raw 32 bytes format,
-                // read it and immediately upgrade to DPAPI-protected format.
-                if (rawFileBytes.Length == SaltSizeBytes)
-                {
-                    try
-                    {
-                        byte[] protectedBytes = ProtectedData.Protect(rawFileBytes, null, DataProtectionScope.CurrentUser);
-                        File.WriteAllBytes(SaltFilePath, protectedBytes);
-                        ApplyFileAcl(SaltFilePath);
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"Warning: Failed to upgrade raw salt to DPAPI: {ex.Message}");
-                    }
-                    return rawFileBytes;
-                }
-
-                // DPAPI unprotect
-                byte[] unprotectedSalt = ProtectedData.Unprotect(rawFileBytes, null, DataProtectionScope.CurrentUser);
-                if (unprotectedSalt.Length == SaltSizeBytes)
-                {
-                    return unprotectedSalt;
-                }
-
-                throw new CryptographicException(
-                    $"Salt file '{SaltFilePath}' decrypted to invalid size ({unprotectedSalt.Length} bytes, expected {SaltSizeBytes} bytes). Refusing to overwrite to prevent irreversible credential loss.");
+                File.WriteAllBytes(tempPath, encryptedSalt);
+                ApplyFileAcl(tempPath);
+                File.Move(tempPath, SaltFilePath, overwrite: true);
             }
-            catch (Exception ex) when (ex is not CryptographicException)
+            catch
             {
-                throw new CryptographicException(
-                    $"Failed to read or decrypt salt file '{SaltFilePath}'. Refusing to overwrite to prevent irreversible credential loss.", ex);
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
+                }
+                throw;
             }
+
+            // Apply ACL restrictions to the file
+            ApplyFileAcl(SaltFilePath);
+
+            return newSalt;
         }
-        
-        // Generate new salt only when file does not exist
-        byte[] newSalt = GenerateSalt();
-        
-        // Store DPAPI-protected salt in file
-        byte[] encryptedSalt = ProtectedData.Protect(newSalt, null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(SaltFilePath, encryptedSalt);
-        
-        // Apply ACL restrictions to the file
-        ApplyFileAcl(SaltFilePath);
-        
-        return newSalt;
     }
-    
+
     /// <summary>
     /// Deletes the salt file from disk (makes all credentials unrecoverable).
     /// </summary>
@@ -103,11 +121,11 @@ public sealed class SaltStorage
             File.Delete(SaltFilePath);
         }
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Private Helpers
     // ─────────────────────────────────────────────────────────────────
-    
+
     private static byte[] GenerateSalt()
     {
         byte[] salt = new byte[SaltSizeBytes];
@@ -117,7 +135,7 @@ public sealed class SaltStorage
         }
         return salt;
     }
-    
+
     private static void ApplyDirectoryAcl(string directoryPath)
     {
         try
@@ -125,7 +143,7 @@ public sealed class SaltStorage
             var dirInfo = new DirectoryInfo(directoryPath);
             var security = new DirectorySecurity();
             var currentUser = WindowsIdentity.GetCurrent();
-            
+
             if (currentUser.User != null)
             {
                 // Grant full control to current user only, with inheritance
@@ -136,12 +154,12 @@ public sealed class SaltStorage
                     PropagationFlags.None,
                     AccessControlType.Allow
                 );
-                
+
                 security.AddAccessRule(userRule);
-                
+
                 // Protect rules (disable inheritance from parent) so only the user has access
                 security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-                
+
                 dirInfo.SetAccessControl(security);
             }
         }
@@ -158,18 +176,18 @@ public sealed class SaltStorage
             var fileInfo = new FileInfo(filePath);
             var security = new FileSecurity();
             var currentUser = WindowsIdentity.GetCurrent();
-            
+
             if (currentUser.User != null)
             {
                 var userRule = new FileSystemAccessRule(
-                    currentUser.User, 
-                    FileSystemRights.FullControl, 
+                    currentUser.User,
+                    FileSystemRights.FullControl,
                     AccessControlType.Allow
                 );
-                
+
                 security.AddAccessRule(userRule);
                 security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-                
+
                 fileInfo.SetAccessControl(security);
             }
         }

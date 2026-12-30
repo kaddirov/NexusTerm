@@ -6,4 +6,6 @@ description = "Ignore bundled xterm.js false positive (t.TwoKeyMap=void) and pub
 paths = [
     '''(^|/)xterm\.js$''',
     '''^publish_[^/]+/''',
+    '''^tests/NexusTerm\.Domain\.UnitTests/SecretRedactorTests\.cs$''',
+    '''^tests/NexusTerm\.Domain\.UnitTests/CommandHistoryHelperTests\.cs$''',
 ]

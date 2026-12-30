@@ -36,7 +36,7 @@ namespace NexusTerm.Application.UseCases;
 public sealed class GetCredentialForProtocolUseCase
 {
     private readonly ICredentialRepository _credentialRepository;
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="GetCredentialForProtocolUseCase"/> class.
     /// </summary>
@@ -45,7 +45,7 @@ public sealed class GetCredentialForProtocolUseCase
     {
         _credentialRepository = credentialRepository ?? throw new ArgumentNullException(nameof(credentialRepository));
     }
-    
+
     /// <summary>
     /// Executes the use case to retrieve credentials for a specific protocol.
     /// </summary>
@@ -69,7 +69,7 @@ public sealed class GetCredentialForProtocolUseCase
     {
         // Step 1: Query repository
         var credentials = await _credentialRepository.GetByProtocolAsync(protocol);
-        
+
         // Step 2: Map to DTOs (excludes encrypted passwords for security).
         // IconKey and PrivateKeyPath MUST be mapped here — otherwise the edit
         // dialog pre-fills defaults and every save overwrites the stored
@@ -85,7 +85,7 @@ public sealed class GetCredentialForProtocolUseCase
             IconKey = c.IconKey,
             PrivateKeyPath = c.PrivateKeyPath
         }).ToList();
-        
+
         // Step 3: Return read-only collection
         return dtos.AsReadOnly();
     }

@@ -1,0 +1,117 @@
+<UserControl x:Class="NexusTerm.Presentation.Controls.ColorPickerButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:NexusTerm.Presentation.Converters"
+             x:Name="Root">
+    <UserControl.Resources>
+        <converters:StringToBrushConverter x:Key="StringToBrushConverter" />
+    </UserControl.Resources>
+
+    <Grid>
+        <ToggleButton x:Name="SwatchToggle"
+                      HorizontalAlignment="Left"
+                      Cursor="Hand"
+                      ToolTip="Choisir une couleur">
+            <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="PillBorder"
+                            Width="114"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="6,3">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="16" Height="16"
+                                    CornerRadius="4"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1"
+                                    Background="{Binding ColorHex, ElementName=Root, Converter={StaticResource StringToBrushConverter}}"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ColorHex, ElementName=Root, TargetNullValue='#------'}"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       FontFamily="Consolas"
+                                       FontSize="11.5"
+                                       MinWidth="54"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,4,0" />
+                            <TextBlock Text="▾"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       FontSize="10"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PillBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="PillBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </ToggleButton.Template>
+        </ToggleButton>
+
+        <Popup IsOpen="{Binding IsChecked, ElementName=SwatchToggle, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=SwatchToggle}"
+               Placement="Bottom"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               PopupAnimation="Fade"
+               VerticalOffset="4">
+            <Border Background="{DynamicResource CardBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="8">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Presets, ElementName=Root}" Margin="0,0,0,6">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="2" Columns="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Width="20" Height="20"
+                                        Margin="2"
+                                        Background="{Binding Converter={StaticResource StringToBrushConverter}}"
+                                        BorderThickness="1"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        Cursor="Hand"
+                                        Tag="{Binding}"
+                                        ToolTip="{Binding}"
+                                        Click="PaletteSwatch_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="4" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBox Text="{Binding ColorHex, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{DynamicResource DarkTextBoxStyle}"
+                             FontFamily="Consolas"
+                             FontSize="11.5"
+                             Padding="6,3"
+                             Margin="0,0,0,6"
+                             ToolTip="Code couleur hexadécimal (ex. #4ade80)" />
+                    <Button Content="Plus de couleurs…"
+                            Style="{DynamicResource SecondaryButtonStyle}"
+                            FontSize="11.5"
+                            Padding="8,4"
+                            Cursor="Hand"
+                            Click="MoreColors_Click"
+                            ToolTip="Ouvrir le sélecteur de couleur complet (RVB / TSL)" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

@@ -34,7 +34,7 @@ public abstract class DomainException : Exception
     protected DomainException(string message) : base(message)
     {
     }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DomainException"/> class with inner exception.
     /// </summary>
@@ -77,7 +77,7 @@ public sealed class InvalidCredentialException : DomainException
     /// Gets the name of the property that failed validation.
     /// </summary>
     public string? PropertyName { get; }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="InvalidCredentialException"/> class.
     /// </summary>
@@ -85,7 +85,7 @@ public sealed class InvalidCredentialException : DomainException
     public InvalidCredentialException(string message) : base(message)
     {
     }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="InvalidCredentialException"/> class with property name.
     /// </summary>
@@ -112,12 +112,12 @@ public sealed class CredentialNotFoundException : DomainException
     /// Gets the identifier of the credential that was not found.
     /// </summary>
     public Guid CredentialId { get; }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="CredentialNotFoundException"/> class.
     /// </summary>
     /// <param name="credentialId">The identifier of the missing credential.</param>
-    public CredentialNotFoundException(Guid credentialId) 
+    public CredentialNotFoundException(Guid credentialId)
         : base($"Credential with ID '{credentialId}' was not found.")
     {
         CredentialId = credentialId;
@@ -130,6 +130,29 @@ public sealed class CredentialNotFoundException : DomainException
 public sealed class DomainValidationException : DomainException
 {
     public DomainValidationException(string message) : base(message)
+    {
+    }
+}
+
+/// <summary>
+/// Exception thrown when a remote filesystem operation is denied due to insufficient permissions.
+/// </summary>
+public sealed class RemotePermissionDeniedException : DomainException
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RemotePermissionDeniedException"/> class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    public RemotePermissionDeniedException(string message) : base(message)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RemotePermissionDeniedException"/> class with an inner exception.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The exception that caused this exception.</param>
+    public RemotePermissionDeniedException(string message, Exception innerException) : base(message, innerException)
     {
     }
 }

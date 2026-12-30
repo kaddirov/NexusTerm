@@ -61,7 +61,10 @@ public sealed class ArchiveService : IArchiveService
                 else if (entry.FullName.StartsWith(KeysDirectory))
                 {
                     string fileName = entry.FullName.Substring(KeysDirectory.Length);
-                    if (string.IsNullOrEmpty(fileName)) continue;
+                    if (string.IsNullOrEmpty(fileName))
+                    {
+                        continue;
+                    }
 
                     using var stream = entry.Open();
                     using var keyMemoryStream = new MemoryStream();

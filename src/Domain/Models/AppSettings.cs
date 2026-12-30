@@ -84,6 +84,11 @@ public class AppSettings
     public List<CommandSnippet> UserCommands { get; set; } = new();
 
     /// <summary>
+    /// Gets or sets the custom display order of built-in system command IDs.
+    /// </summary>
+    public List<string> SystemCommandOrder { get; set; } = new();
+
+    /// <summary>
     /// Gets or sets a value indicating whether to check for updates on startup.
     /// </summary>
     public bool CheckForUpdatesOnStartup { get; set; } = true;
@@ -113,6 +118,12 @@ public class AppSettings
     /// When empty, defaults to %LOCALAPPDATA%\NexusTerm\SessionLogs.
     /// </summary>
     public string SessionLogDirectory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the default local directory for SFTP downloads.
+    /// When empty, a Save File dialog is shown for each download.
+    /// </summary>
+    public string DefaultSftpDownloadDirectory { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets whether dynamic regex keyword highlighting is enabled in terminals.
@@ -233,17 +244,17 @@ public partial class SshSettings
     /// Gets or sets the font family used in the SSH terminal.
     /// </summary>
     public string FontFamily { get; set; } = "Consolas, Courier New, monospace";
-    
+
     /// <summary>
     /// Gets or sets the font size used in the SSH terminal.
     /// </summary>
     public int FontSize { get; set; } = 14;
-    
+
     /// <summary>
     /// Gets or sets the background color of the SSH terminal (in hex format, e.g., #0D1117).
     /// </summary>
     public string BackgroundColor { get; set; } = "#0D1117"; // Dark GitHub style
-    
+
     /// <summary>
     /// Gets or sets the text foreground color of the SSH terminal (in hex format, e.g., #C9D1D9).
     /// </summary>

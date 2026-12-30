@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Bash" extensions=".sh;.bash;.zsh;.env" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A8A5C" fontStyle="italic" />
+  <Color name="String" foreground="#C26B3F" />
+  <Color name="Variable" foreground="#9C64B8" />
+  <Color name="Keyword" foreground="#3E7CC4" fontWeight="bold" />
+  <Color name="Number" foreground="#2E8C7D" />
+  <Color name="Operator" foreground="#7F8C9B" />
+
+  <RuleSet ignoreCase="false">
+    <Span color="String" begin="&quot;" end="&quot;" multiline="true">
+      <RuleSet>
+        <Span begin="\\" end="." />
+        <Rule color="Variable">\$\{[^}\r\n]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\$[0-9@*#?$!\-]</Rule>
+      </RuleSet>
+    </Span>
+
+    <Span color="String" begin="'" end="'" multiline="true" />
+
+    <Span color="Comment" begin="(?&lt;=^|\s)#" />
+
+    <Keywords color="Keyword">
+      <Word>if</Word>
+      <Word>then</Word>
+      <Word>else</Word>
+      <Word>elif</Word>
+      <Word>fi</Word>
+      <Word>for</Word>
+      <Word>in</Word>
+      <Word>do</Word>
+      <Word>done</Word>
+      <Word>while</Word>
+      <Word>case</Word>
+      <Word>esac</Word>
+      <Word>function</Word>
+      <Word>export</Word>
+      <Word>local</Word>
+      <Word>return</Word>
+      <Word>echo</Word>
+      <Word>exit</Word>
+      <Word>source</Word>
+      <Word>sudo</Word>
+    </Keywords>
+
+    <Rule color="Variable">\$\{[^}\r\n]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\$[0-9@*#?$!\-]</Rule>
+    <Rule color="Number">(?&lt;![A-Za-z0-9_\-])\d+(?:\.\d+)?(?![A-Za-z0-9_])</Rule>
+    <Rule color="Operator">(\|\||&amp;&amp;|;;|[|&gt;&lt;])</Rule>
+  </RuleSet>
+</SyntaxDefinition>

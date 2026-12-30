@@ -18,6 +18,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using NexusTerm.Application.Interfaces;
+using NexusTerm.Domain.Security;
 using NexusTerm.Infrastructure.Security;
 
 namespace NexusTerm.Infrastructure.Logging;
@@ -48,7 +49,7 @@ namespace NexusTerm.Infrastructure.Logging;
 ///   <item>ACL restricted to current user</item>
 /// </list>
 /// </remarks>
-public sealed class SecureAuditLogger : ISecureAuditLogger
+public sealed class SecureAuditLogger : ISecureAuditLogger, IDisposable
 {
     private static string LogsDirectory => NexusTerm.Domain.Common.AppDataPaths.LogsDirectory;
     private static int _retentionDays = 30;
@@ -65,11 +66,13 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
         _maxTotalDirectorySizeBytes = Math.Clamp(maxTotalSizeMb, 5, 10240) * 1024L * 1024L;
         CleanupOldLogs();
     }
-    
+
     private static readonly object LogLock = new object();
     private readonly Channel<AuditLogEntry> _logChannel;
     private readonly SaltStorage _saltStorage;
-    
+    private readonly Task _writerTask;
+    private int _disposed;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="SecureAuditLogger"/> class.
     /// </summary>
@@ -95,9 +98,30 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             FullMode = BoundedChannelFullMode.DropOldest
         });
 
-        Task.Run(ProcessLogQueueAsync);
+        _writerTask = Task.Run(ProcessLogQueueAsync);
     }
-    
+
+    /// <summary>
+    /// Completes the audit log queue and waits briefly for pending entries to flush to disk.
+    /// </summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
+        _logChannel.Writer.TryComplete();
+        try
+        {
+            _writerTask.Wait(TimeSpan.FromSeconds(2));
+        }
+        catch (Exception ex) when (ex is AggregateException or OperationCanceledException)
+        {
+            System.Diagnostics.Debug.WriteLine($"Audit log flush interrupted: {ex.Message}");
+        }
+    }
+
     /// <inheritdoc/>
     public Task LogCredentialAccessAsync(Guid credentialId, string credentialName, string action)
     {
@@ -106,15 +130,15 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             Timestamp = DateTime.UtcNow,
             EventType = "CredentialAccess",
             CredentialId = credentialId,
-            CredentialName = credentialName,
-            Action = action,
+            CredentialName = SecretRedactor.Redact(credentialName),
+            Action = SecretRedactor.Redact(action),
             UserSid = GetCurrentUserSid(),
             MachineName = Environment.MachineName
         };
-        
+
         return WriteLogEntryAsync(logEntry);
     }
-    
+
     /// <inheritdoc/>
     public Task LogConnectionAttemptAsync(Guid credentialId, string protocol, string hostname, bool success)
     {
@@ -123,16 +147,16 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             Timestamp = DateTime.UtcNow,
             EventType = "ConnectionAttempt",
             CredentialId = credentialId,
-            Protocol = protocol,
-            Hostname = hostname,
+            Protocol = SecretRedactor.Redact(protocol),
+            Hostname = SecretRedactor.Redact(hostname),
             Success = success,
             UserSid = GetCurrentUserSid(),
             MachineName = Environment.MachineName
         };
-        
+
         return WriteLogEntryAsync(logEntry);
     }
-    
+
     /// <inheritdoc/>
     public Task LogDecryptionAsync(Guid credentialId)
     {
@@ -144,13 +168,163 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             UserSid = GetCurrentUserSid(),
             MachineName = Environment.MachineName
         };
-        
+
         return WriteLogEntryAsync(logEntry);
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Integrity Verification
     // ─────────────────────────────────────────────────────────────────
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<AuditLogRecord>> ReadAuditLogAsync(
+        bool verifyIntegrity = true,
+        int maxEntries = 500,
+        CancellationToken cancellationToken = default)
+    {
+        int limit = Math.Clamp(maxEntries, 1, 10_000);
+        var results = new List<AuditLogRecord>();
+
+        if (!Directory.Exists(LogsDirectory))
+        {
+            return results;
+        }
+
+        byte[]? hmacKey = verifyIntegrity
+            ? DeriveHmacKey(_saltStorage.GetOrCreateSalt())
+            : null;
+
+        var files = new DirectoryInfo(LogsDirectory)
+            .GetFiles("audit_*.log")
+            .OrderByDescending(f => f.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        foreach (var file in files)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var lines = await ReadAllLinesSharedAsync(file.FullName, cancellationToken).ConfigureAwait(false);
+            for (int i = lines.Count - 1; i >= 0; i--)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                string line = lines[i];
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                results.Add(ParseAuditLine(line, file.Name, file.LastWriteTimeUtc, hmacKey));
+                if (results.Count >= limit)
+                {
+                    return results;
+                }
+            }
+        }
+
+        return results;
+    }
+
+    private static async Task<List<string>> ReadAllLinesSharedAsync(
+        string filePath,
+        CancellationToken cancellationToken)
+    {
+        var lines = new List<string>();
+        using var stream = new FileStream(
+            filePath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+
+        while (true)
+        {
+            string? line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+            if (line == null)
+            {
+                break;
+            }
+
+            lines.Add(line);
+        }
+
+        return lines;
+    }
+
+    private static AuditLogRecord ParseAuditLine(
+        string line,
+        string sourceFile,
+        DateTime fallbackTimestamp,
+        byte[]? hmacKey)
+    {
+        try
+        {
+            var entry = JsonSerializer.Deserialize<AuditLogEntry>(line);
+            if (entry == null)
+            {
+                return new AuditLogRecord(
+                    fallbackTimestamp,
+                    "Corrupted",
+                    "Entrée JSON vide ou invalide",
+                    hmacKey != null ? false : null,
+                    sourceFile);
+            }
+
+            bool? isValid = hmacKey != null ? VerifyEntryIntegrity(line, hmacKey) : null;
+            return new AuditLogRecord(
+                entry.Timestamp,
+                entry.EventType,
+                FormatDetails(entry),
+                isValid,
+                sourceFile);
+        }
+        catch (JsonException)
+        {
+            return new AuditLogRecord(
+                fallbackTimestamp,
+                "Corrupted",
+                "Entrée JSON illisible ou tronquée",
+                hmacKey != null ? false : null,
+                sourceFile);
+        }
+    }
+
+    private static string FormatDetails(AuditLogEntry entry)
+    {
+        var parts = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(entry.Action))
+        {
+            parts.Add(entry.Action);
+        }
+
+        if (!string.IsNullOrWhiteSpace(entry.CredentialName))
+        {
+            parts.Add($"Identifiant: {entry.CredentialName}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(entry.Protocol))
+        {
+            parts.Add(entry.Protocol);
+        }
+
+        if (!string.IsNullOrWhiteSpace(entry.Hostname))
+        {
+            parts.Add(entry.Hostname);
+        }
+
+        if (entry.Success.HasValue)
+        {
+            parts.Add(entry.Success.Value ? "Succès" : "Échec");
+        }
+
+        if (entry.CredentialId.HasValue && parts.Count == 0)
+        {
+            parts.Add($"ID: {entry.CredentialId.Value}");
+        }
+
+        return string.Join(" | ", parts);
+    }
 
     /// <summary>
     /// Computes the HMAC-SHA256 signature for an audit log entry.
@@ -191,7 +365,7 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
     // ─────────────────────────────────────────────────────────────────
     // Private Implementation
     // ─────────────────────────────────────────────────────────────────
-    
+
     private Task WriteLogEntryAsync(AuditLogEntry entry)
     {
         _logChannel.Writer.TryWrite(entry);
@@ -220,7 +394,9 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
     {
         ArgumentNullException.ThrowIfNull(masterSalt);
         if (masterSalt.Length < 16)
+        {
             throw new ArgumentException("Master salt must be at least 16 bytes.", nameof(masterSalt));
+        }
 
         return HKDF.DeriveKey(
             HashAlgorithmName.SHA256,
@@ -268,7 +444,7 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             System.Diagnostics.Debug.WriteLine($"Audit log queue processing crashed: {ex.Message}");
         }
     }
-    
+
     private static string GetLogFilePath(DateTime timestamp)
     {
         string baseName = $"audit_{timestamp:yyyy-MM-dd}";
@@ -295,7 +471,9 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
         try
         {
             if (!Directory.Exists(LogsDirectory))
+            {
                 return;
+            }
 
             var cutoff = DateTime.UtcNow.AddDays(-_retentionDays);
             var files = new DirectoryInfo(LogsDirectory)
@@ -322,7 +500,9 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             foreach (var file in remaining)
             {
                 if (totalSize <= _maxTotalDirectorySizeBytes)
+                {
                     break;
+                }
 
                 long len = file.Length;
                 try
@@ -338,7 +518,7 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             // Best effort cleanup
         }
     }
-    
+
     private static string GetCurrentUserSid()
     {
         try
@@ -401,11 +581,11 @@ public sealed class SecureAuditLogger : ISecureAuditLogger
             System.Diagnostics.Debug.WriteLine($"Failed to secure log file: {ex.Message}");
         }
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Audit Log Entry Model
     // ─────────────────────────────────────────────────────────────────
-    
+
     /// <summary>
     /// Represents an immutable security audit event with cryptographic HMAC signature.
     /// </summary>

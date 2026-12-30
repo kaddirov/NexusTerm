@@ -175,7 +175,7 @@ public sealed class CredentialManagerViewModel : ViewModelBase
 
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
-            filtered = filtered.Where(c => 
+            filtered = filtered.Where(c =>
                 (c.Name != null && c.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)) ||
                 (c.Username != null && c.Username.Contains(SearchText, StringComparison.OrdinalIgnoreCase)));
         }
@@ -193,7 +193,10 @@ public sealed class CredentialManagerViewModel : ViewModelBase
 
     private async Task OpenEditCredentialDialogAsync()
     {
-        if (SelectedCredential == null) return;
+        if (SelectedCredential == null)
+        {
+            return;
+        }
 
         var addVm = _addCredentialFactory();
         await addVm.InitializeForEditAsync(SelectedCredential.Model);
@@ -203,7 +206,10 @@ public sealed class CredentialManagerViewModel : ViewModelBase
 
     private async Task DeleteSelectedCredentialAsync()
     {
-        if (SelectedCredential == null) return;
+        if (SelectedCredential == null)
+        {
+            return;
+        }
 
         try
         {

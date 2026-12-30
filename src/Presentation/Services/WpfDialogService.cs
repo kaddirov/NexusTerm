@@ -158,10 +158,16 @@ public sealed class WpfDialogService : IDialogService
         return System.Windows.Application.Current.Dispatcher.Invoke(() =>
         {
             var app = System.Windows.Application.Current as App;
-            if (app?.ServiceProvider == null) return Task.FromResult<string?>(null);
+            if (app?.ServiceProvider == null)
+            {
+                return Task.FromResult<string?>(null);
+            }
 
             var vmFactory = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetService<Func<ViewModels.IconPickerViewModel>>(app.ServiceProvider);
-            if (vmFactory == null) return Task.FromResult<string?>(null);
+            if (vmFactory == null)
+            {
+                return Task.FromResult<string?>(null);
+            }
 
             var pickerVm = vmFactory();
             var dialog = new IconPickerView(pickerVm)

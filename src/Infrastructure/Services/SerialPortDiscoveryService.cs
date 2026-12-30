@@ -43,7 +43,9 @@ public sealed class SerialPortDiscoveryService : ISerialPortDiscoveryService
                     string? manufacturer = obj["Manufacturer"]?.ToString();
 
                     if (string.IsNullOrWhiteSpace(name))
+                    {
                         continue;
+                    }
 
                     var match = ComPortRegex.Match(name);
                     if (match.Success)

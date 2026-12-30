@@ -89,8 +89,8 @@ public sealed class SessionManagerTests
         public void Disconnect() { }
         public Task<List<Application.DTOs.RemoteFileDto>> ListDirectoryAsync(string path) => Task.FromResult(new List<Application.DTOs.RemoteFileDto>());
         public Task ChangeDirectoryAsync(string path) => Task.CompletedTask;
-        public Task DownloadFileAsync(string remotePath, string localPath, Action<ulong>? progressCallback = null, System.Threading.CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task UploadFileAsync(string localPath, string remotePath, Action<ulong>? progressCallback = null, System.Threading.CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task DownloadFileAsync(string remotePath, string localPath, Action<ulong>? progressCallback = null, System.Threading.CancellationToken cancellationToken = default, long resumeOffset = 0) => Task.CompletedTask;
+        public Task UploadFileAsync(string localPath, string remotePath, Action<ulong>? progressCallback = null, System.Threading.CancellationToken cancellationToken = default, long resumeOffset = 0) => Task.CompletedTask;
         public Task UploadDirectoryAsync(string localPath, string remotePath) => Task.CompletedTask;
         public Task DeleteFileAsync(string remotePath) => Task.CompletedTask;
         public Task CreateEmptyFileAsync(string remotePath, string? sudoPassword = null) => Task.CompletedTask;
@@ -98,9 +98,15 @@ public sealed class SessionManagerTests
         public Task CreateDirectoryAsync(string remotePath, string? sudoPassword = null) => Task.CompletedTask;
         public Task RenameAsync(string oldPath, string newPath, string? sudoPassword = null) => Task.CompletedTask;
         public Task<string> ReadTextFileAsync(string remotePath) => Task.FromResult(string.Empty);
+        public Task<Application.DTOs.RemoteTextDocument> ReadTextDocumentAsync(string remotePath, System.Threading.CancellationToken cancellationToken = default) => Task.FromResult(new Application.DTOs.RemoteTextDocument());
+        public Task<string> ReadTailTextAsync(string remotePath, long maxBytes = 128 * 1024, System.Threading.CancellationToken cancellationToken = default) => Task.FromResult(string.Empty);
+        public Task<(bool Success, string Output)?> ValidateRemoteFileAsync(string remotePath, System.Threading.CancellationToken cancellationToken = default) => Task.FromResult<(bool Success, string Output)?>(null);
         public Task WriteTextFileAsync(string remotePath, string content, string? sudoPassword = null) => Task.CompletedTask;
+        public Task WriteTextDocumentAsync(string remotePath, Application.DTOs.RemoteTextDocument document, string? sudoPassword = null, bool atomic = true, bool createBackup = false, System.Threading.CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<List<Application.DTOs.RemoteFileDto>> SearchFilesAsync(string searchPattern, string startPath) => Task.FromResult(new List<Application.DTOs.RemoteFileDto>());
         public Task<Application.DTOs.FileDetailsDto> GetFileDetailsAsync(string remotePath) => Task.FromResult(new Application.DTOs.FileDetailsDto());
+        public Task ChangePermissionsAsync(string remotePath, string octalMode, bool recursive = false, string? owner = null, string? group = null, string? sudoPassword = null) => Task.CompletedTask;
+        public Task<string> PreviewPermissionChangeAsync(string remotePath, bool recursive = true) => Task.FromResult(string.Empty);
         public void Dispose() { }
     }
 

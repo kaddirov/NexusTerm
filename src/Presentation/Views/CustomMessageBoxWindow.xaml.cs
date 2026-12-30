@@ -12,7 +12,7 @@ public partial class CustomMessageBoxWindow : Window
     {
         InitializeComponent();
         Topmost = true;
-        
+
         TitleText.Text = string.IsNullOrEmpty(caption) ? "Notification" : caption;
         MessageText.Text = messageBoxText;
 

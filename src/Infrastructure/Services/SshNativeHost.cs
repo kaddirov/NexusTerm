@@ -27,6 +27,7 @@ public sealed class SshNativeHost : ISessionHost
     private SshClient? _client;
     private ShellStream? _shellStream;
     private bool _isDisposed;
+    private bool _hostKeyRejected;
     private readonly IHostKeyVerifier? _hostKeyVerifier;
     private readonly ICrashLogger? _logger;
     private int _termWidth = 120;
@@ -50,7 +51,7 @@ public sealed class SshNativeHost : ISessionHost
         _hostKeyVerifier = hostKeyVerifier;
         _logger = logger;
         _appSettings = appSettings; // Initialized
-        
+
         if (_appSettings != null && _appSettings.ConnectionTimeout > 0)
         {
             _connectionTimeout = TimeSpan.FromSeconds(_appSettings.ConnectionTimeout);
@@ -59,7 +60,7 @@ public sealed class SshNativeHost : ISessionHost
 
     /// <inheritdoc/>
     public int? ProcessId => null;
-    
+
     /// <inheritdoc/>
     public bool IsNativeTerminal => true;
 
@@ -89,8 +90,11 @@ public sealed class SshNativeHost : ISessionHost
 
     private bool IsTransientException(Exception ex, System.Threading.CancellationToken cancellationToken)
     {
-        if (cancellationToken.IsCancellationRequested) return false;
-        
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+
         if (ex is System.Net.Sockets.SocketException ||
             ex is TimeoutException ||
             ex is Renci.SshNet.Common.SshConnectionException ||
@@ -98,12 +102,12 @@ public sealed class SshNativeHost : ISessionHost
         {
             return true;
         }
-        
+
         if (ex is AggregateException agg)
         {
             return agg.InnerExceptions.Any(inner => IsTransientException(inner, cancellationToken));
         }
-        
+
         return false;
     }
 
@@ -115,8 +119,11 @@ public sealed class SshNativeHost : ISessionHost
     public async Task ConnectAsync(string host, int port, string username, SecureString password, string? privateKeyPath = null, TimeSpan? timeout = null, System.Threading.CancellationToken cancellationToken = default, bool useLegacyAlgorithms = false)
     {
         if (timeout.HasValue)
+        {
             _connectionTimeout = timeout.Value;
+        }
 
+        _hostKeyRejected = false;
         int maxAttempts = 3;
         for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
@@ -142,42 +149,61 @@ public sealed class SshNativeHost : ISessionHost
 
                     // ── Ciphers: add CBC ciphers required for older Cisco IOS / switches ──
                     if (!connectionInfo.Encryptions.ContainsKey("aes128-cbc"))
+                    {
                         connectionInfo.Encryptions.Add("aes128-cbc", new CipherInfo(128, (key, iv) => new Renci.SshNet.Security.Cryptography.Ciphers.AesCipher(key, iv, Renci.SshNet.Security.Cryptography.Ciphers.AesCipherMode.CBC, pkcs7Padding: false)));
+                    }
+
                     if (!connectionInfo.Encryptions.ContainsKey("aes192-cbc"))
+                    {
                         connectionInfo.Encryptions.Add("aes192-cbc", new CipherInfo(192, (key, iv) => new Renci.SshNet.Security.Cryptography.Ciphers.AesCipher(key, iv, Renci.SshNet.Security.Cryptography.Ciphers.AesCipherMode.CBC, pkcs7Padding: false)));
+                    }
+
                     if (!connectionInfo.Encryptions.ContainsKey("aes256-cbc"))
+                    {
                         connectionInfo.Encryptions.Add("aes256-cbc", new CipherInfo(256, (key, iv) => new Renci.SshNet.Security.Cryptography.Ciphers.AesCipher(key, iv, Renci.SshNet.Security.Cryptography.Ciphers.AesCipherMode.CBC, pkcs7Padding: false)));
+                    }
+
                     if (!connectionInfo.Encryptions.ContainsKey("3des-cbc"))
+                    {
                         connectionInfo.Encryptions.Add("3des-cbc", new CipherInfo(192, (key, iv) => new Renci.SshNet.Security.Cryptography.Ciphers.TripleDesCipher(key, iv, System.Security.Cryptography.CipherMode.CBC, pkcs7Padding: false)));
+                    }
 
                     // ── HMAC: ensure legacy HMAC algorithms (hmac-md5, hmac-sha1-96, hmac-md5-96) are available ──
                     if (!connectionInfo.HmacAlgorithms.ContainsKey("hmac-md5"))
+                    {
                         connectionInfo.HmacAlgorithms.Add("hmac-md5", new HashInfo(128, key => new System.Security.Cryptography.HMACMD5(key)));
+                    }
+
                     if (!connectionInfo.HmacAlgorithms.ContainsKey("hmac-md5-96"))
+                    {
                         connectionInfo.HmacAlgorithms.Add("hmac-md5-96", new HashInfo(96, key => new System.Security.Cryptography.HMACMD5(key)));
+                    }
+
                     if (!connectionInfo.HmacAlgorithms.ContainsKey("hmac-sha1-96"))
+                    {
                         connectionInfo.HmacAlgorithms.Add("hmac-sha1-96", new HashInfo(96, key => new System.Security.Cryptography.HMACSHA1(key)));
+                    }
 
                     // ── Key Exchange: Allow legacy algorithms but reorder them to avoid Cisco bugs ──
                     // We put fixed groups (group14, group1) FIRST because group-exchange causes massive CPU delays (10s+) 
                     // on old Cisco switches. However, we MUST include group-exchange as a fallback for Huawei routers.
-                    var preferredKex = new[] 
-                    { 
-                        "diffie-hellman-group14-sha1", 
+                    var preferredKex = new[]
+                    {
+                        "diffie-hellman-group14-sha1",
                         "diffie-hellman-group1-sha1",
                         "diffie-hellman-group-exchange-sha256",
-                        "diffie-hellman-group-exchange-sha1" 
+                        "diffie-hellman-group-exchange-sha1"
                     };
-                    
+
                     var existingKex = new Dictionary<string, object>();
                     // Copy existing KEX factories
                     foreach (var kvp in connectionInfo.KeyExchangeAlgorithms)
                     {
                         existingKex[kvp.Key] = kvp.Value;
                     }
-                    
+
                     connectionInfo.KeyExchangeAlgorithms.Clear();
-                    
+
                     // Re-add in our preferred order
                     foreach (var kex in preferredKex)
                     {
@@ -190,6 +216,16 @@ public sealed class SshNativeHost : ISessionHost
                             {
                                 addMethod.Invoke(connectionInfo.KeyExchangeAlgorithms, new[] { kex, factory });
                             }
+                        }
+                    }
+
+                    // Keep modern KEX algorithms as fallback for hybrid/newer devices in legacy mode
+                    foreach (var kvp in existingKex)
+                    {
+                        if (!connectionInfo.KeyExchangeAlgorithms.ContainsKey(kvp.Key))
+                        {
+                            var addMethod = connectionInfo.KeyExchangeAlgorithms.GetType().GetMethod("Add", new[] { typeof(string), kvp.Value.GetType() });
+                            addMethod?.Invoke(connectionInfo.KeyExchangeAlgorithms, new[] { kvp.Key, kvp.Value });
                         }
                     }
 
@@ -215,22 +251,27 @@ public sealed class SshNativeHost : ISessionHost
                         _client = new SshClient(host, port, username, password.ToNormalString());
                     }
                 }
-                
+
                 // Set connection timeout and keep-alive
                 _client.ConnectionInfo.Timeout = _connectionTimeout;
                 _client.KeepAliveInterval = TimeSpan.FromSeconds(15);
-                
+
                 // Advanced Host Key Verification (Point 12)
-                _client.HostKeyReceived += (sender, e) => 
+                _client.HostKeyReceived += (sender, e) =>
                 {
                     if (_hostKeyVerifier != null)
                     {
                         e.CanTrust = _hostKeyVerifier.Verify(host, port, e.HostKeyName, e.FingerPrintSHA256, e.HostKey);
+                        if (!e.CanTrust)
+                        {
+                            _hostKeyRejected = true;
+                        }
                     }
                     else
                     {
                         // Reject by default if no verifier is available
                         e.CanTrust = false;
+                        _hostKeyRejected = true;
                         _logger?.LogInfo($"SSH host key verification failed: No verifier available for {host}.", "SSH-Security");
                     }
                 };
@@ -257,7 +298,7 @@ public sealed class SshNativeHost : ISessionHost
                 await Task.Run(() => _client.Connect(), cts.Token);
                 break; // Connection succeeded, exit loop
             }
-            catch (Exception ex) when (attempt < maxAttempts && IsTransientException(ex, cancellationToken))
+            catch (Exception ex) when (attempt < maxAttempts && !_hostKeyRejected && IsTransientException(ex, cancellationToken))
             {
                 _client?.Dispose();
                 _client = null;
@@ -278,6 +319,10 @@ public sealed class SshNativeHost : ISessionHost
                         throw new OperationCanceledException("Connection cancelled by the user.");
                     }
                     throw new TimeoutException($"Connection to {host}:{port} timed out after {_connectionTimeout.TotalSeconds}s. Verify the host is reachable.");
+                }
+                else if (ex is TimeoutException || ex is SshOperationTimeoutException)
+                {
+                    throw new TimeoutException($"Connection to {host}:{port} timed out after {_connectionTimeout.TotalSeconds}s. Verify the host is reachable.", ex);
                 }
                 else if (ex is Renci.SshNet.Common.SshAuthenticationException authEx)
                 {
@@ -303,7 +348,10 @@ public sealed class SshNativeHost : ISessionHost
             try
             {
                 await Task.Delay(1000);
-                if (_client == null || !_client.IsConnected) return;
+                if (_client == null || !_client.IsConnected)
+                {
+                    return;
+                }
 
                 using var cmd = _client.CreateCommand("uname -s 2>/dev/null; [ -f /etc/os-release ] && cat /etc/os-release 2>/dev/null; echo \"---KERNEL---\"; uname -r 2>/dev/null; echo \"---HOSTNAME---\"; hostname 2>/dev/null; echo \"---USER---\"; whoami 2>/dev/null");
                 cmd.CommandTimeout = TimeSpan.FromSeconds(3);
@@ -432,7 +480,7 @@ public sealed class SshNativeHost : ISessionHost
 
     /// <inheritdoc/>
     public void Attach(IntPtr parentHandle) { /* No-op: native terminal */ }
-    
+
     /// <inheritdoc/>
     public void Detach() { /* No-op: native terminal */ }
 
@@ -460,7 +508,10 @@ public sealed class SshNativeHost : ISessionHost
     private void FlushPendingOutput()
     {
         // Only flush if there is a subscriber to receive the data
-        if (_dataReceived == null) return;
+        if (_dataReceived == null)
+        {
+            return;
+        }
 
         string? buffered = null;
         lock (_pendingOutput)
@@ -483,12 +534,16 @@ public sealed class SshNativeHost : ISessionHost
     public void StartTunnels(IEnumerable<SshTunnelConfig> tunnels)
     {
         if (_client == null || !_client.IsConnected)
+        {
             throw new InvalidOperationException("SSH client must be connected before starting tunnels.");
+        }
 
         foreach (var config in tunnels)
         {
             if (!config.IsEnabled)
+            {
                 continue;
+            }
 
             config.Validate();
 
@@ -516,7 +571,10 @@ public sealed class SshNativeHost : ISessionHost
             try
             {
                 if (port.IsStarted)
+                {
                     port.Stop();
+                }
+
                 port.Dispose();
             }
             catch
@@ -530,7 +588,11 @@ public sealed class SshNativeHost : ISessionHost
     /// <inheritdoc/>
     public void Dispose()
     {
-        if (_isDisposed) return;
+        if (_isDisposed)
+        {
+            return;
+        }
+
         _isDisposed = true;
 
         StopAntiIdleTimer();
@@ -547,14 +609,16 @@ public sealed class SshNativeHost : ISessionHost
         {
             var clientToDispose = _client;
             string hostInfo = $"{clientToDispose.ConnectionInfo.Username}@{clientToDispose.ConnectionInfo.Host}:{clientToDispose.ConnectionInfo.Port}";
-            
+
             // Offload disconnect to background thread to avoid freezing UI
             Task.Run(() =>
             {
                 try
                 {
                     if (clientToDispose.IsConnected)
+                    {
                         clientToDispose.Disconnect();
+                    }
                 }
                 catch { /* Ignore disconnect errors */ }
                 finally
@@ -563,7 +627,7 @@ public sealed class SshNativeHost : ISessionHost
                     _logger?.LogInfo($"SSH session disconnected: {hostInfo}", "SSH");
                 }
             });
-            
+
             _client = null;
         }
 
@@ -574,10 +638,13 @@ public sealed class SshNativeHost : ISessionHost
     {
         StopAntiIdleTimer();
 
-        if (_appSettings?.Ssh == null || !_appSettings.Ssh.EnableAntiIdle) return;
+        if (_appSettings?.Ssh == null || !_appSettings.Ssh.EnableAntiIdle)
+        {
+            return;
+        }
 
-        int intervalSeconds = _appSettings.Ssh.AntiIdleIntervalSeconds > 0 
-            ? _appSettings.Ssh.AntiIdleIntervalSeconds 
+        int intervalSeconds = _appSettings.Ssh.AntiIdleIntervalSeconds > 0
+            ? _appSettings.Ssh.AntiIdleIntervalSeconds
             : 60;
 
         _antiIdleTimer = new System.Threading.Timer(_ =>
@@ -617,7 +684,11 @@ public sealed class SshNativeHost : ISessionHost
         {
             return await Task.Run(() =>
             {
-                if (_client == null || !_client.IsConnected) return null;
+                if (_client == null || !_client.IsConnected)
+                {
+                    return null;
+                }
+
                 using var sshCmd = _client.CreateCommand(command);
                 sshCmd.CommandTimeout = TimeSpan.FromSeconds(3);
                 var result = sshCmd.Execute();

@@ -218,7 +218,10 @@ public sealed class SessionTreeNodeViewModel : ViewModelBase
     {
         get
         {
-            if (_iconImageCached) return _cachedIconImage;
+            if (_iconImageCached)
+            {
+                return _cachedIconImage;
+            }
 
             string effectiveKey = _iconKey;
             if (IsFolder && _iconKey == "folder:default" && IsExpanded)
@@ -257,7 +260,10 @@ public sealed class SessionTreeNodeViewModel : ViewModelBase
     /// </summary>
     public static ImageSource? ResolveIconImage(string iconKey)
     {
-        if (string.IsNullOrWhiteSpace(iconKey)) return null;
+        if (string.IsNullOrWhiteSpace(iconKey))
+        {
+            return null;
+        }
 
         lock (_iconImageCacheLock)
         {
@@ -364,8 +370,8 @@ public sealed class SessionTreeNodeViewModel : ViewModelBase
     public ProtocolType Protocol { get; set; }
     public int Port { get; set; }
 
-    public string ConnectionInfo => IsFolder 
-        ? $"Dossier : {Name}" 
+    public string ConnectionInfo => IsFolder
+        ? $"Dossier : {Name}"
         : $"{Protocol} : {Host}:{Port}";
 
     // ─────────────────────────────────────────────────────────────────

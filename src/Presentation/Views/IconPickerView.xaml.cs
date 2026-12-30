@@ -103,7 +103,9 @@ public partial class IconPickerView : Window
             }
             catch (Exception ex)
             {
-                CustomMessageBox.Show(this, $"Failed to import icon: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                var fmt = TryFindResource("Icon_ImportError") as string ?? "Failed to import icon: {0}";
+                var errTitle = TryFindResource("Common_Error") as string ?? "Error";
+                CustomMessageBox.Show(this, string.Format(fmt, ex.Message), errTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -130,7 +132,9 @@ public partial class IconPickerView : Window
     {
         if (sender is MenuItem menuItem && menuItem.DataContext is IconItemViewModel icon)
         {
-            var prompt = new PromptWindow("Renommer l'icône", "Nouveau nom :", icon.DisplayName)
+            var renameTitle = TryFindResource("Icon_RenameTitle") as string ?? "Rename icon";
+            var renamePrompt = TryFindResource("Icon_RenamePrompt") as string ?? "New name:";
+            var prompt = new PromptWindow(renameTitle, renamePrompt, icon.DisplayName)
             {
                 Owner = this
             };
@@ -142,7 +146,9 @@ public partial class IconPickerView : Window
                 }
                 catch (Exception ex)
                 {
-                    CustomMessageBox.Show(this, $"Échec du renommage : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    var fmt = TryFindResource("Icon_RenameError") as string ?? "Failed to rename: {0}";
+                    var errTitle = TryFindResource("Common_Error") as string ?? "Error";
+                    CustomMessageBox.Show(this, string.Format(fmt, ex.Message), errTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -155,11 +161,15 @@ public partial class IconPickerView : Window
             bool inUse = await _viewModel.IsIconInUseAsync(icon.Key);
             if (inUse)
             {
-                CustomMessageBox.Show(this, $"Impossible de supprimer l'icône '{icon.DisplayName}' car elle est actuellement utilisée par une session ou un dossier.", "Action impossible", MessageBoxButton.OK, MessageBoxImage.Warning);
+                var inUseFmt = TryFindResource("Icon_InUseError") as string ?? "Cannot delete icon '{0}' because it is currently used by a session or folder.";
+                var impossibleTitle = TryFindResource("Icon_ActionImpossible") as string ?? "Action not possible";
+                CustomMessageBox.Show(this, string.Format(inUseFmt, icon.DisplayName), impossibleTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var result = CustomMessageBox.Show(this, $"Voulez-vous vraiment supprimer l'icône '{icon.DisplayName}' ?", "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirmFmt = TryFindResource("Icon_DeleteConfirm") as string ?? "Do you really want to delete icon '{0}'?";
+            var confirmTitle = TryFindResource("Common_Confirmation") as string ?? "Confirmation";
+            var result = CustomMessageBox.Show(this, string.Format(confirmFmt, icon.DisplayName), confirmTitle, MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (result == MessageBoxResult.Yes)
             {
                 try
@@ -168,7 +178,9 @@ public partial class IconPickerView : Window
                 }
                 catch (Exception ex)
                 {
-                    CustomMessageBox.Show(this, $"Échec de la suppression : {ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                    var fmt = TryFindResource("Icon_DeleteError") as string ?? "Failed to delete: {0}";
+                    var errTitle = TryFindResource("Common_Error") as string ?? "Error";
+                    CustomMessageBox.Show(this, string.Format(fmt, ex.Message), errTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

@@ -1,0 +1,503 @@
+<Window x:Class="NexusTerm.Presentation.Views.AuditLogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="{DynamicResource Audit_Title}"
+        Height="600" Width="960"
+        MinWidth="760" MinHeight="480"
+        Icon="/Resources/Icons/icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource DialogBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="AuditDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+
+        <Style x:Key="AuditDataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource DataGridSelectionBackgroundBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource DataGridSelectionForegroundBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AuditDataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource DataGridSelectionBackgroundBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource DataGridSelectionForegroundBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="50" GlassFrameThickness="0" CornerRadius="8" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource DialogBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="50" />   <!-- Header -->
+                <RowDefinition Height="Auto" /> <!-- Verification status banner -->
+                <RowDefinition Height="Auto" /> <!-- Toolbar: search, filter, actions -->
+                <RowDefinition Height="*" />    <!-- DataGrid -->
+                <RowDefinition Height="Auto" /> <!-- Footer -->
+            </Grid.RowDefinitions>
+
+            <!-- Title Bar -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource PrimaryBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1">
+                <Grid Margin="16,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="{StaticResource Geom_Shield}"
+                              Width="16" Height="16"
+                              Stretch="Uniform"
+                              Stroke="{DynamicResource AccentBrush}"
+                              StrokeThickness="1.75"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Margin="0,0,10,0"
+                              VerticalAlignment="Center" />
+                        <TextBlock Text="Journal d'audit (HMAC)"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Content="✕"
+                            Width="32" Height="32"
+                            Padding="0"
+                            IsCancel="True"
+                            Style="{DynamicResource GhostButtonStyle}"
+                            Foreground="{DynamicResource MutedTextBrush}"
+                            ToolTip="{DynamicResource Audit_CloseEscTip}"
+                            WindowChrome.IsHitTestVisibleInChrome="True" />
+                </Grid>
+            </Border>
+
+            <!-- Verification Status Banner -->
+            <Border Grid.Row="1"
+                    Margin="16,14,16,0"
+                    Padding="12,10"
+                    CornerRadius="6"
+                    BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Valid">
+                                <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Tampered">
+                                <Setter Property="Background" Value="{DynamicResource ErrorBackgroundBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Error">
+                                <Setter Property="Background" Value="{DynamicResource ErrorBackgroundBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Status Badge Pill -->
+                    <Border Grid.Column="0"
+                            CornerRadius="4"
+                            Padding="9,3"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource SecondaryBackgroundBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding VerificationStateName}" Value="Valid">
+                                        <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding VerificationStateName}" Value="Tampered">
+                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding VerificationStateName}" Value="Error">
+                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Width="12" Height="12"
+                                  Stretch="Uniform"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Data" Value="{StaticResource Geom_Info}" />
+                                        <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Valid">
+                                                <Setter Property="Data" Value="{StaticResource Geom_Shield}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource SelectedTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Tampered">
+                                                <Setter Property="Data" Value="{StaticResource Geom_AlertTriangle}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource SelectedTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Error">
+                                                <Setter Property="Data" Value="{StaticResource Geom_AlertTriangle}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource SelectedTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                            <TextBlock Text="{Binding VerificationBadgeText}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Valid">
+                                                <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Tampered">
+                                                <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding VerificationStateName}" Value="Error">
+                                                <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Summary Text -->
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding VerificationDetailText}"
+                               FontSize="12"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+
+                    <!-- Loading indicator -->
+                    <TextBlock Grid.Column="2"
+                               Text="Chargement..."
+                               FontSize="11"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Border>
+
+            <!-- Toolbar: Search, Event Filter, Refresh, Verify HMAC -->
+            <Grid Grid.Row="2" Margin="16,12,16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="200" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Search box -->
+                <Grid Grid.Column="0">
+                    <TextBox Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{DynamicResource DarkTextBoxStyle}"
+                             Padding="30,7,10,7"
+                             VerticalContentAlignment="Center"
+                             ToolTip="{DynamicResource Audit_SearchTip}" />
+                    <Path Data="{StaticResource Geom_Search}"
+                          Width="13" Height="13"
+                          Stretch="Uniform"
+                          Stroke="{DynamicResource MutedTextBrush}"
+                          StrokeThickness="1.75"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Center"
+                          Margin="10,0,0,0"
+                          IsHitTestVisible="False" />
+                </Grid>
+
+                <!-- Event Type filter -->
+                <ComboBox Grid.Column="2"
+                          ItemsSource="{Binding EventTypes}"
+                          SelectedItem="{Binding SelectedEventType, Mode=TwoWay}"
+                          Style="{DynamicResource DarkComboBoxStyle}"
+                          ToolTip="{DynamicResource Audit_FilterTypeTip}" />
+
+                <!-- Refresh button -->
+                <Button Grid.Column="4"
+                        Command="{Binding RefreshCommand}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
+                        Padding="12,7">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="{StaticResource Geom_Refresh}"
+                              Width="13" Height="13"
+                              Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.75"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Margin="0,0,7,0"
+                              VerticalAlignment="Center" />
+                        <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Verify HMAC button -->
+                <Button Grid.Column="6"
+                        Command="{Binding VerifyHmacCommand}"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="14,7">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="{StaticResource Geom_Shield}"
+                              Width="13" Height="13"
+                              Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.75"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Margin="0,0,7,0"
+                              VerticalAlignment="Center" />
+                        <TextBlock Text="Vérifier HMAC" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- DataGrid Container -->
+            <Border Grid.Row="3"
+                    Margin="16,0,16,12"
+                    Background="{DynamicResource SecondaryBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    ClipToBounds="True">
+                <Grid>
+                    <DataGrid ItemsSource="{Binding Entries}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="None"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              CanUserResizeRows="False"
+                              RowHeight="34"
+                              FontSize="12"
+                              Background="Transparent"
+                              Foreground="{DynamicResource PrimaryTextBrush}"
+                              BorderThickness="0"
+                              ColumnHeaderStyle="{StaticResource AuditDataGridColumnHeaderStyle}"
+                              CellStyle="{StaticResource AuditDataGridCellStyle}"
+                              RowStyle="{StaticResource AuditDataGridRowStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource Audit_ColDate}"
+                                                Binding="{Binding FormattedTimestamp}"
+                                                Width="155">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontFamily" Value="Consolas" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="{DynamicResource Audit_ColEvent}"
+                                                Binding="{Binding EventType}"
+                                                Width="190">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="Medium" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="{DynamicResource Audit_ColDetails}"
+                                                Binding="{Binding Details}"
+                                                Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        <Setter Property="ToolTip" Value="{Binding Details}" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTemplateColumn Header="{DynamicResource Audit_ColIntegrity}" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4"
+                                                Padding="8,2"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IntegrityState}" Value="Valid">
+                                                            <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IntegrityState}" Value="Invalid">
+                                                            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding IntegrityLabel}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IntegrityState}" Value="Valid">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IntegrityState}" Value="Invalid">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Empty State -->
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding HasNoEntries, Converter={StaticResource BoolToVis}}"
+                                IsHitTestVisible="False">
+                        <Path Data="{StaticResource Geom_Clipboard}"
+                              Width="28" Height="28"
+                              Stretch="Uniform"
+                              Stroke="{DynamicResource MutedTextBrush}"
+                              StrokeThickness="1.5"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              HorizontalAlignment="Center"
+                              Margin="0,0,0,8" />
+                        <TextBlock Text="Aucune entrée d'audit ne correspond aux filtres."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Footer -->
+            <Border Grid.Row="4"
+                    Background="{DynamicResource PrimaryBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding EntryCountSummary}"
+                               FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               VerticalAlignment="Center" />
+
+                    <Button Grid.Column="1"
+                            Content="{DynamicResource Common_Close}"
+                            IsCancel="True"
+                            Style="{DynamicResource GhostButtonStyle}"
+                            Foreground="{DynamicResource SecondaryTextBrush}"
+                            Padding="16,7" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

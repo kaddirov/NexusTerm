@@ -22,11 +22,11 @@ public sealed class ToastService : IToastService
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
                 ActiveToasts.Add(toast);
-                
+
                 // Auto-remove after 5 seconds
-                Task.Delay(5000).ContinueWith(_ => 
+                Task.Delay(5000).ContinueWith(_ =>
                 {
-                    System.Windows.Application.Current.Dispatcher.Invoke(() => Remove(toast));
+                    System.Windows.Application.Current?.Dispatcher?.Invoke(() => Remove(toast));
                 });
             });
         }

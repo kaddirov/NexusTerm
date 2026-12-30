@@ -41,12 +41,12 @@ namespace NexusTerm.Infrastructure.Persistence;
 public sealed class DpapiCredentialRepository : ICredentialRepository
 {
     private static string CredentialsDirectory => NexusTerm.Domain.Common.AppDataPaths.CredentialsDirectory;
-    
+
     private static readonly SemaphoreSlim _fileSemaphore = new SemaphoreSlim(1, 1);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, Credential> _cache = new();
-    private bool _isCacheFullyLoaded;
+    private volatile bool _isCacheFullyLoaded;
     private readonly object _cacheLock = new();
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DpapiCredentialRepository"/> class.
     /// </summary>
@@ -59,7 +59,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             ApplyDirectoryAcl(CredentialsDirectory);
         }
     }
-    
+
     /// <inheritdoc/>
     public async Task<Credential> GetByIdAsync(Guid id)
     {
@@ -69,7 +69,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
         }
 
         string filePath = GetCredentialFilePath(id);
-        
+
         await _fileSemaphore.WaitAsync();
         try
         {
@@ -77,15 +77,15 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             {
                 throw new CredentialNotFoundException(id);
             }
-            
+
             string json = await File.ReadAllTextAsync(filePath);
             var dto = JsonSerializer.Deserialize<CredentialDto>(json);
-            
+
             if (dto == null)
             {
                 throw new InvalidOperationException($"Failed to deserialize credential file: {filePath}");
             }
-            
+
             var credential = DtoToDomain(dto);
             _cache[id] = credential;
             return credential;
@@ -95,7 +95,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             _fileSemaphore.Release();
         }
     }
-    
+
     /// <inheritdoc/>
     public async Task<IReadOnlyList<Credential>> GetByProtocolAsync(ProtocolType protocol)
     {
@@ -105,7 +105,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             .ToList()
             .AsReadOnly();
     }
-    
+
     /// <inheritdoc/>
     public async Task<IReadOnlyList<Credential>> GetAllAsync()
     {
@@ -118,9 +118,9 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
         {
             return Array.Empty<Credential>();
         }
-        
+
         var credentialFiles = Directory.GetFiles(CredentialsDirectory, "*.cred");
-        
+
         var tasks = credentialFiles.Select(async filePath =>
         {
             try
@@ -136,9 +136,9 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
                 return null;
             }
         });
-        
+
         var results = await Task.WhenAll(tasks);
-        
+
         lock (_cacheLock)
         {
             if (!_isCacheFullyLoaded)
@@ -153,7 +153,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
 
         return _cache.Values.ToList().AsReadOnly();
     }
-    
+
     /// <inheritdoc/>
     public async Task<Guid> SaveAsync(Credential credential)
     {
@@ -161,17 +161,17 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
         {
             throw new ArgumentNullException(nameof(credential));
         }
-        
+
         string filePath = GetCredentialFilePath(credential.Id);
         var dto = DomainToDto(credential);
-        
-        string tempFilePath = filePath + ".tmp";
+
+        string tempFilePath = filePath + $".{Guid.NewGuid():N}.tmp";
 
         string json = JsonSerializer.Serialize(dto, new JsonSerializerOptions
         {
             WriteIndented = true
         });
-        
+
         await _fileSemaphore.WaitAsync();
         try
         {
@@ -184,22 +184,22 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
         {
             _fileSemaphore.Release();
         }
-        
+
         return credential.Id;
     }
-    
+
     /// <inheritdoc/>
     public async Task DeleteAsync(Guid id)
     {
         string filePath = GetCredentialFilePath(id);
-        
+
         if (!File.Exists(filePath))
         {
             throw new CredentialNotFoundException(id);
         }
 
         _cache.TryRemove(id, out _);
-        
+
         await _fileSemaphore.WaitAsync();
         try
         {
@@ -213,23 +213,23 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             _fileSemaphore.Release();
         }
     }
-    
+
     /// <inheritdoc/>
     public async Task<bool> ExistsAsync(string name)
     {
         var allCredentials = await GetAllAsync();
         return allCredentials.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Private Helpers
     // ─────────────────────────────────────────────────────────────────
-    
+
     private static string GetCredentialFilePath(Guid id)
     {
         return Path.Combine(CredentialsDirectory, $"{id}.cred");
     }
-    
+
     private static CredentialDto DomainToDto(Credential credential)
     {
         return new CredentialDto
@@ -245,7 +245,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             LastUsedAt = credential.LastUsedAt
         };
     }
-    
+
     private static Credential DtoToDomain(CredentialDto dto)
     {
         return new Credential(
@@ -260,17 +260,20 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             lastUsedAt: dto.LastUsedAt
         );
     }
-    
+
     private static void ApplyDirectoryAcl(string directoryPath)
     {
         try
         {
             var dirInfo = new DirectoryInfo(directoryPath);
             var security = new DirectorySecurity();
-            
+
             var currentUser = WindowsIdentity.GetCurrent();
-            if (currentUser.User == null) return;
-            
+            if (currentUser.User == null)
+            {
+                return;
+            }
+
             // Grant full control to current user only
             var userRule = new FileSystemAccessRule(
                 currentUser.User,
@@ -279,10 +282,10 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
                 PropagationFlags.None,
                 AccessControlType.Allow
             );
-            
+
             security.AddAccessRule(userRule);
             security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-            
+
             dirInfo.SetAccessControl(security);
         }
         catch (Exception ex)
@@ -290,27 +293,30 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             System.Diagnostics.Debug.WriteLine($"Warning: Failed to apply directory ACL: {ex.Message}");
         }
     }
-    
+
     private static void ApplyFileAcl(string filePath)
     {
         try
         {
             var fileInfo = new FileInfo(filePath);
             var security = new FileSecurity();
-            
+
             var currentUser = WindowsIdentity.GetCurrent();
-            if (currentUser.User == null) return;
-            
+            if (currentUser.User == null)
+            {
+                return;
+            }
+
             // Grant full control to current user only
             var userRule = new FileSystemAccessRule(
                 currentUser.User,
                 FileSystemRights.FullControl,
                 AccessControlType.Allow
             );
-            
+
             security.AddAccessRule(userRule);
             security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-            
+
             fileInfo.SetAccessControl(security);
         }
         catch (Exception ex)
@@ -318,7 +324,7 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             System.Diagnostics.Debug.WriteLine($"Warning: Failed to apply file ACL: {ex.Message}");
         }
     }
-    
+
     private static void SecureDeleteFile(string filePath)
     {
         // Overwrite file content with random data before deletion
@@ -326,21 +332,21 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
         {
             var fileInfo = new FileInfo(filePath);
             long fileSize = fileInfo.Length;
-            
+
             using (var fs = new FileStream(filePath, FileMode.Open, FileAccess.Write))
             {
                 byte[] randomData = new byte[Math.Min(fileSize, 4096)];
                 Random.Shared.NextBytes(randomData);
-                
+
                 for (long offset = 0; offset < fileSize; offset += randomData.Length)
                 {
                     int bytesToWrite = (int)Math.Min(randomData.Length, fileSize - offset);
                     fs.Write(randomData, 0, bytesToWrite);
                 }
-                
+
                 fs.Flush();
             }
-            
+
             // Now delete the file
             File.Delete(filePath);
         }
@@ -351,11 +357,11 @@ public sealed class DpapiCredentialRepository : ICredentialRepository
             File.Delete(filePath);
         }
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Serialization DTO
     // ─────────────────────────────────────────────────────────────────
-    
+
     private sealed class CredentialDto
     {
         public Guid Id { get; set; }

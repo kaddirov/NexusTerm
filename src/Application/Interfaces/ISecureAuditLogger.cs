@@ -45,7 +45,7 @@ public interface ISecureAuditLogger
     /// </para>
     /// </remarks>
     Task LogCredentialAccessAsync(Guid credentialId, string credentialName, string action);
-    
+
     /// <summary>
     /// Logs a connection attempt event.
     /// </summary>
@@ -55,11 +55,44 @@ public interface ISecureAuditLogger
     /// <param name="success">Whether the connection succeeded.</param>
     /// <returns>A task that represents the asynchronous logging operation.</returns>
     Task LogConnectionAttemptAsync(Guid credentialId, string protocol, string hostname, bool success);
-    
+
     /// <summary>
     /// Logs a decryption operation (for monitoring DPAPI usage).
     /// </summary>
     /// <param name="credentialId">The credential whose password was decrypted.</param>
     /// <returns>A task that represents the asynchronous logging operation.</returns>
     Task LogDecryptionAsync(Guid credentialId);
+
+    /// <summary>
+    /// Reads recent audit log entries from disk and optionally verifies each entry's HMAC signature.
+    /// </summary>
+    /// <param name="verifyIntegrity">Whether to compute and validate HMAC signatures for each entry.</param>
+    /// <param name="maxEntries">Maximum number of most-recent entries to return.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The parsed audit log records, newest first.</returns>
+    Task<IReadOnlyList<AuditLogRecord>> ReadAuditLogAsync(
+        bool verifyIntegrity = true,
+        int maxEntries = 500,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult<IReadOnlyList<AuditLogRecord>>(Array.Empty<AuditLogRecord>());
+    }
 }
+
+/// <summary>
+/// Represents a parsed audit log entry with its HMAC integrity verification status.
+/// </summary>
+/// <param name="Timestamp">The UTC timestamp of the audit event.</param>
+/// <param name="EventType">The event type identifier.</param>
+/// <param name="Details">A human-readable summary of the event details.</param>
+/// <param name="IsIntegrityValid">
+/// <c>true</c> if the HMAC signature is valid, <c>false</c> if tampered, missing, or malformed,
+/// or <c>null</c> if integrity verification was not requested.
+/// </param>
+/// <param name="SourceFile">The log file name containing this entry.</param>
+public sealed record AuditLogRecord(
+    DateTime Timestamp,
+    string EventType,
+    string Details,
+    bool? IsIntegrityValid,
+    string SourceFile);

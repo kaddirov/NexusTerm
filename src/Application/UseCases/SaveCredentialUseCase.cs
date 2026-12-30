@@ -46,7 +46,7 @@ public sealed class SaveCredentialUseCase
     private readonly ICredentialRepository _credentialRepository;
     private readonly IDpapiVault _dpapiVault;
     private readonly ISecureAuditLogger _auditLogger;
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="SaveCredentialUseCase"/> class.
     /// </summary>
@@ -62,7 +62,7 @@ public sealed class SaveCredentialUseCase
         _dpapiVault = dpapiVault ?? throw new ArgumentNullException(nameof(dpapiVault));
         _auditLogger = auditLogger ?? throw new ArgumentNullException(nameof(auditLogger));
     }
-    
+
     /// <summary>
     /// Executes the save credential use case.
     /// </summary>
@@ -98,10 +98,11 @@ public sealed class SaveCredentialUseCase
     public async Task<Guid> ExecuteAsync(SaveCredentialRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        
+
         byte[] encryptedPassword;
 
         DateTime? createdAt = null;
+        DateTime? lastUsedAt = null;
 
         if (request.PlaintextPassword != null)
         {
@@ -111,6 +112,7 @@ public sealed class SaveCredentialUseCase
             {
                 var existingCredential = await _credentialRepository.GetByIdAsync(request.Id.Value);
                 createdAt = existingCredential.CreatedAt;
+                lastUsedAt = existingCredential.LastUsedAt;
             }
         }
         else if (request.Id != null)
@@ -119,12 +121,13 @@ public sealed class SaveCredentialUseCase
             var existingCredential = await _credentialRepository.GetByIdAsync(request.Id.Value);
             encryptedPassword = existingCredential.EncryptedPassword;
             createdAt = existingCredential.CreatedAt;
+            lastUsedAt = existingCredential.LastUsedAt;
         }
         else
         {
             throw new ArgumentException("PlaintextPassword cannot be null for a new credential.", nameof(request));
         }
-        
+
         // Step 3: Create domain object (triggers validation)
         var credential = new Credential(
             name: request.Name,
@@ -134,16 +137,17 @@ public sealed class SaveCredentialUseCase
             iconKey: request.IconKey,
             privateKeyPath: request.PrivateKeyPath,
             id: request.Id,
-            createdAt: createdAt
+            createdAt: createdAt,
+            lastUsedAt: lastUsedAt
         );
-        
+
         // Step 4: Persist via repository
         Guid credentialId = await _credentialRepository.SaveAsync(credential);
-        
+
         // Step 5: Log audit event
         string action = request.Id == null ? "Create" : "Update";
         await _auditLogger.LogCredentialAccessAsync(credentialId, request.Name, action);
-        
+
         return credentialId;
     }
 }
@@ -157,17 +161,17 @@ public sealed class SaveCredentialRequest
     /// Gets or sets the credential ID (null for new credentials).
     /// </summary>
     public Guid? Id { get; set; }
-    
+
     /// <summary>
     /// Gets or sets the human-readable credential name.
     /// </summary>
     public string Name { get; set; } = string.Empty;
-    
+
     /// <summary>
     /// Gets or sets the username for authentication.
     /// </summary>
     public string Username { get; set; } = string.Empty;
-    
+
     /// <summary>
     /// Gets or sets the plaintext password (will be encrypted before storage).
     /// </summary>
@@ -175,7 +179,7 @@ public sealed class SaveCredentialRequest
     /// ⚠️ <strong>Security:</strong> Must be disposed by caller after use case completes.
     /// </remarks>
     public SecureString? PlaintextPassword { get; set; }
-    
+
     /// <summary>
     /// Gets or sets the supported protocols for this credential.
     /// </summary>

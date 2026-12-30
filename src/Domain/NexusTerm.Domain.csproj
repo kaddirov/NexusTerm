@@ -13,11 +13,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
     
-    <!-- Code quality -->
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <AnalysisLevel>latest</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    
     <!-- No dependencies allowed in Domain layer -->
     <NoWarn>$(NoWarn);CS1591</NoWarn> <!-- Temporarily disable missing XML comments warning for development -->
   </PropertyGroup>

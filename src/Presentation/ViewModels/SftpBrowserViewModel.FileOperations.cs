@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Security;
 using System.Threading;
@@ -20,14 +20,21 @@ public sealed partial class SftpBrowserViewModel
 {
     private async Task HandleItemDoubleClicked(RemoteFileDto file)
     {
-        if (file.IsDirectory)
+        try
         {
-            await _sftpService.ChangeDirectoryAsync(file.FullPath);
-            await LoadDirectoryAsync(_sftpService.CurrentDirectory);
+            if (file.IsDirectory)
+            {
+                await _sftpService.ChangeDirectoryAsync(file.FullPath);
+                await LoadDirectoryAsync(_sftpService.CurrentDirectory);
+            }
+            else
+            {
+                await EditFileAsync(file);
+            }
         }
-        else
+        catch (Exception ex)
         {
-            await EditFileAsync(file);
+            ErrorMessage = $"Impossible d'ouvrir {file.Name}: {ex.Message}";
         }
     }
 
@@ -38,11 +45,8 @@ public sealed partial class SftpBrowserViewModel
             _editorWindow = new NexusTerm.Presentation.Views.SftpMultiTabWindow();
         }
 
-        _editorWindow.OpenFile(_sftpService, file.FullPath, _sftpService.ConnectionPassword);
-
-        // We don't await ShowDialog anymore, but we can still refresh after opening if needed
-        // (though usually we refresh after Save in the editor itself, but for now we'll leave it)
-        await LoadDirectoryAsync(_currentDirectory);
+        _editorWindow.OpenFile(_sftpService, file.FullPath, _sftpService.ConnectionPassword, _sftpService.ConnectionDisplayName);
+        await Task.CompletedTask;
     }
 
     private bool IsWindowOpen(Window window)
@@ -194,8 +198,11 @@ public sealed partial class SftpBrowserViewModel
                 IsLoading = true;
                 ErrorMessage = string.Empty;
                 string parentDir = item.FullPath.Substring(0, item.FullPath.LastIndexOf('/'));
-                if (string.IsNullOrEmpty(parentDir)) parentDir = "/";
-                
+                if (string.IsNullOrEmpty(parentDir))
+                {
+                    parentDir = "/";
+                }
+
                 string newPath = parentDir == "/" ? $"/{newName}" : $"{parentDir}/{newName}";
 
                 try
@@ -240,11 +247,14 @@ public sealed partial class SftpBrowserViewModel
 
     private static bool IsPermissionError(Exception ex)
     {
-        if (ex is Renci.SshNet.Common.SftpPermissionDeniedException) return true;
+        if (ex is Renci.SshNet.Common.SftpPermissionDeniedException)
+        {
+            return true;
+        }
+
         string msg = ex.Message.ToLower();
         return msg.Contains("permission denied") ||
-               msg.Contains("access denied")     ||
-               msg.Contains("failure")           ||
+               msg.Contains("access denied") ||
                msg.Contains("forbidden");
     }
 

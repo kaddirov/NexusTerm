@@ -18,6 +18,17 @@ using System.Windows.Media;
 namespace NexusTerm.Presentation.Controls;
 
 /// <summary>
+/// Controls how open tab presenters are arranged inside <see cref="CachedTabControl"/>.
+/// </summary>
+public enum TabSplitMode
+{
+    Single,
+    Horizontal,
+    Vertical,
+    Grid
+}
+
+/// <summary>
 /// A WPF TabControl that caches the visual tree of every tab
 /// instead of destroying and recreating it on each selection change.
 /// Each tab's ContentPresenter is created once and simply shown or
@@ -25,6 +36,29 @@ namespace NexusTerm.Presentation.Controls;
 /// </summary>
 public sealed class CachedTabControl : System.Windows.Controls.TabControl
 {
+    /// <summary>Identifies the <see cref="SplitMode"/> dependency property.</summary>
+    public static readonly DependencyProperty SplitModeProperty =
+        DependencyProperty.Register(
+            nameof(SplitMode),
+            typeof(TabSplitMode),
+            typeof(CachedTabControl),
+            new PropertyMetadata(TabSplitMode.Single, OnSplitModeChanged));
+
+    /// <summary>Gets or sets the pane layout mode for open tabs.</summary>
+    public TabSplitMode SplitMode
+    {
+        get => (TabSplitMode)GetValue(SplitModeProperty);
+        set => SetValue(SplitModeProperty, value);
+    }
+
+    private static void OnSplitModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is CachedTabControl control)
+        {
+            control.UpdateVisibility();
+        }
+    }
+
     private readonly Dictionary<object, System.Windows.Controls.ContentPresenter> _cache = new();
     private System.Windows.Controls.Grid? _contentGrid;
     private System.Windows.Point _dragStartPoint;
@@ -102,26 +136,35 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
 
     private void RefreshAll()
     {
-        if (_contentGrid == null) return;
+        if (_contentGrid == null)
+        {
+            return;
+        }
 
         foreach (var rawItem in Items)
         {
-            if (_cache.ContainsKey(rawItem)) continue;
+            if (_cache.ContainsKey(rawItem))
+            {
+                continue;
+            }
 
             var tabItem = ItemContainerGenerator.ContainerFromItem(rawItem)
                 as System.Windows.Controls.TabItem;
-            if (tabItem == null) continue; // Container not generated yet
+            if (tabItem == null)
+            {
+                continue; // Container not generated yet
+            }
 
             var template = tabItem.ContentTemplate ?? ContentTemplate;
 
             var presenter = new System.Windows.Controls.ContentPresenter
             {
-                Content                 = rawItem,
-                ContentTemplate         = template,
+                Content = rawItem,
+                ContentTemplate = template,
                 ContentTemplateSelector = tabItem.ContentTemplateSelector ?? ContentTemplateSelector,
-                HorizontalAlignment     = System.Windows.HorizontalAlignment.Stretch,
-                VerticalAlignment       = System.Windows.VerticalAlignment.Stretch,
-                Visibility              = System.Windows.Visibility.Collapsed,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+                VerticalAlignment = System.Windows.VerticalAlignment.Stretch,
+                Visibility = System.Windows.Visibility.Collapsed,
             };
 
             _cache[rawItem] = presenter;
@@ -133,7 +176,10 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
 
     private void CleanStaleEntries()
     {
-        if (_contentGrid == null) return;
+        if (_contentGrid == null)
+        {
+            return;
+        }
 
         var currentItems = new HashSet<object>(Items.Cast<object>());
         var stale = _cache.Keys.Where(k => !currentItems.Contains(k)).ToList();
@@ -171,28 +217,100 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
 
     private void UpdateVisibility()
     {
-        if (_contentGrid == null) return;
+        if (_contentGrid == null)
+        {
+            return;
+        }
 
         var selected = SelectedItem;
+        _contentGrid.RowDefinitions.Clear();
+        _contentGrid.ColumnDefinitions.Clear();
 
+        if (SplitMode == TabSplitMode.Single)
+        {
+            foreach (var (item, presenter) in _cache)
+            {
+                bool isSelected = Equals(item, selected);
+                System.Windows.Controls.Grid.SetRow(presenter, 0);
+                System.Windows.Controls.Grid.SetColumn(presenter, 0);
+                presenter.Margin = new Thickness(0);
+                presenter.Visibility = isSelected
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
+
+                if (isSelected)
+                {
+                    Dispatcher.InvokeAsync(() =>
+                    {
+                        UpdateTabActiveState(presenter, isActive: true);
+                        FocusVisualChild(presenter);
+                    }, System.Windows.Threading.DispatcherPriority.Input);
+                }
+                else
+                {
+                    UpdateTabActiveState(presenter, isActive: false);
+                }
+            }
+            return;
+        }
+
+        // Split mode: show real session tabs side-by-side without re-parenting native HWNDs.
+        var orderedSessions = Items.Cast<object>()
+            .Where(item => _cache.ContainsKey(item) &&
+                           item is NexusTerm.Presentation.ViewModels.SessionEntryViewModel s &&
+                           s.Protocol != NexusTerm.Domain.Enums.ProtocolType.None)
+            .ToList();
+
+        var visibleItems = orderedSessions.Count > 0
+            ? orderedSessions
+            : (selected != null && _cache.ContainsKey(selected) ? new List<object> { selected } : new List<object>());
+
+        int count = visibleItems.Count;
+        int cols = SplitMode switch
+        {
+            TabSplitMode.Horizontal => Math.Max(1, count),
+            TabSplitMode.Vertical => 1,
+            TabSplitMode.Grid => Math.Max(1, (int)Math.Ceiling(Math.Sqrt(count))),
+            _ => 1
+        };
+        int rows = Math.Max(1, (int)Math.Ceiling((double)Math.Max(1, count) / cols));
+
+        for (int c = 0; c < cols; c++)
+        {
+            _contentGrid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        }
+
+        for (int r = 0; r < rows; r++)
+        {
+            _contentGrid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        }
+
+        var visibleSet = new HashSet<object>(visibleItems);
         foreach (var (item, presenter) in _cache)
         {
-            bool isSelected = Equals(item, selected);
-            presenter.Visibility = isSelected
-                ? System.Windows.Visibility.Visible
-                : System.Windows.Visibility.Collapsed;
-
-            if (isSelected)
+            if (!visibleSet.Contains(item))
             {
-                Dispatcher.InvokeAsync(() =>
-                {
-                    UpdateTabActiveState(presenter, isActive: true);
-                    FocusVisualChild(presenter);
-                }, System.Windows.Threading.DispatcherPriority.Input);
-            }
-            else
-            {
+                presenter.Visibility = System.Windows.Visibility.Collapsed;
                 UpdateTabActiveState(presenter, isActive: false);
+            }
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            var item = visibleItems[i];
+            var presenter = _cache[item];
+            int row = i / cols;
+            int col = i % cols;
+            System.Windows.Controls.Grid.SetRow(presenter, row);
+            System.Windows.Controls.Grid.SetColumn(presenter, col);
+            presenter.Margin = new Thickness(col > 0 ? 3 : 0, row > 0 ? 3 : 0, 0, 0);
+            presenter.Visibility = System.Windows.Visibility.Visible;
+
+            bool isFocused = Equals(item, selected);
+            UpdateTabActiveState(presenter, isActive: true);
+            if (isFocused)
+            {
+                Dispatcher.InvokeAsync(() => FocusVisualChild(presenter), System.Windows.Threading.DispatcherPriority.Input);
             }
         }
     }
@@ -258,10 +376,16 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
         _draggedTab = null;
 
         var tabItem = FindAncestor<System.Windows.Controls.TabItem>((DependencyObject)e.OriginalSource);
-        if (tabItem == null) return;
+        if (tabItem == null)
+        {
+            return;
+        }
 
         // Ignore clicks on buttons (like the close tab "✕" button)
-        if (FindAncestor<System.Windows.Controls.Button>((DependencyObject)e.OriginalSource) != null) return;
+        if (FindAncestor<System.Windows.Controls.Button>((DependencyObject)e.OriginalSource) != null)
+        {
+            return;
+        }
 
         // Prevent dragging the Home tab (ProtocolType.None)
         if (tabItem.DataContext is NexusTerm.Presentation.ViewModels.SessionEntryViewModel sevm &&
@@ -277,7 +401,10 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
     protected override void OnPreviewMouseMove(System.Windows.Input.MouseEventArgs e)
     {
         base.OnPreviewMouseMove(e);
-        if (e.LeftButton != MouseButtonState.Pressed || _draggedTab == null) return;
+        if (e.LeftButton != MouseButtonState.Pressed || _draggedTab == null)
+        {
+            return;
+        }
 
         var currentPoint = e.GetPosition(this);
         var diff = _dragStartPoint - currentPoint;
@@ -316,7 +443,10 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
     protected override void OnDrop(System.Windows.DragEventArgs e)
     {
         base.OnDrop(e);
-        if (_draggedTab == null) return;
+        if (_draggedTab == null)
+        {
+            return;
+        }
 
         var targetTab = FindAncestor<System.Windows.Controls.TabItem>((DependencyObject)e.OriginalSource);
 
@@ -383,7 +513,10 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
             newIndex = 1;
         }
 
-        if (oldIndex == newIndex) return;
+        if (oldIndex == newIndex)
+        {
+            return;
+        }
 
         var moveMethod = list.GetType().GetMethod("Move", new[] { typeof(int), typeof(int) });
         if (moveMethod != null)
@@ -402,7 +535,11 @@ public sealed class CachedTabControl : System.Windows.Controls.TabControl
     {
         while (current != null)
         {
-            if (current is T ancestor) return ancestor;
+            if (current is T ancestor)
+            {
+                return ancestor;
+            }
+
             current = VisualTreeHelper.GetParent(current);
         }
         return null;

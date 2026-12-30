@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="JSON" extensions=".json;.jsonc" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#6A8A5C" fontStyle="italic" />
+  <Color name="PropertyKey" foreground="#3E7CC4" fontWeight="bold" />
+  <Color name="String" foreground="#C26B3F" />
+  <Color name="BoolNull" foreground="#B85482" />
+  <Color name="Number" foreground="#2E8C7D" />
+
+  <RuleSet ignoreCase="false">
+    <Span color="Comment" begin="//" />
+    <Span color="Comment" begin="/\*" end="\*/" multiline="true" />
+
+    <Rule color="PropertyKey">&quot;(?:\\.|[^&quot;\\])*&quot;(?=\s*:)</Rule>
+    <Rule color="String">&quot;(?:\\.|[^&quot;\\])*&quot;</Rule>
+
+    <Keywords color="BoolNull">
+      <Word>true</Word>
+      <Word>false</Word>
+      <Word>null</Word>
+    </Keywords>
+
+    <Rule color="Number">(?&lt;![A-Za-z0-9_\-])-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?![A-Za-z0-9_])</Rule>
+  </RuleSet>
+</SyntaxDefinition>

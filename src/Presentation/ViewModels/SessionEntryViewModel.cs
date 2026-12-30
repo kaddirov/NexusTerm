@@ -90,7 +90,7 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         _toastService = toastService;
         _session = session;
         _sftpBrowser = sftpBrowser;
-        
+
         if (_host != null)
         {
             _host.SessionTerminated += OnSessionTerminated;
@@ -100,10 +100,12 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
                 RemoteOsInfo = _host.RemoteOsInfo;
             }
         }
-        
+
         if (_sftpBrowser != null)
+        {
             _sftpBrowser.ChangeTerminalDirectoryRequested += OnChangeTerminalDirectoryRequested;
-        
+        }
+
         CloseCommand = new RelayCommand(Close);
         ReconnectCommand = new AsyncRelayCommand(ReconnectAsync);
         SearchCommand = new RelayCommand(RequestSearch);
@@ -114,7 +116,11 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
 
     private void OnRemoteOsInfoDetected(string osInfo)
     {
-        if (string.IsNullOrWhiteSpace(osInfo)) return;
+        if (string.IsNullOrWhiteSpace(osInfo))
+        {
+            return;
+        }
+
         System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
         {
             RemoteOsInfo = osInfo;
@@ -123,7 +129,11 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
 
     private void OnChangeTerminalDirectoryRequested(string directoryPath)
     {
-        if (string.IsNullOrWhiteSpace(directoryPath)) return;
+        if (string.IsNullOrWhiteSpace(directoryPath))
+        {
+            return;
+        }
+
         if (_host != null)
         {
             // Format safe cd command: quote path to handle spaces and special characters
@@ -134,16 +144,20 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
 
     private void ParseRemoteOsInfo(string info)
     {
-        if (string.IsNullOrEmpty(info)) return;
+        if (string.IsNullOrEmpty(info))
+        {
+            return;
+        }
+
         var parsed = RemoteDeviceDetectionResult.FromDelimitedString(info);
         RemoteDist = parsed.Name;
         RemoteVersion = parsed.Version;
         RemoteKernel = parsed.KernelOrBuild;
-        RemoteHostName = !string.IsNullOrWhiteSpace(parsed.Hostname) 
-            ? parsed.Hostname 
+        RemoteHostName = !string.IsNullOrWhiteSpace(parsed.Hostname)
+            ? parsed.Hostname
             : (_session?.Host ?? _title);
-        RemoteUser = !string.IsNullOrWhiteSpace(parsed.Username) 
-            ? parsed.Username 
+        RemoteUser = !string.IsNullOrWhiteSpace(parsed.Username)
+            ? parsed.Username
             : "admin";
         RemoteIconEmoji = parsed.IconEmoji;
         IsNetworkDevice = parsed.IsNetworkEquipment;
@@ -180,7 +194,7 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
     public ProtocolType Protocol => _protocol;
     public Session? Session => _session;
     public SftpBrowserViewModel? SftpBrowser => _sftpBrowser;
-    
+
     public void UpdateSession(Session session)
     {
         _session = session;
@@ -220,36 +234,8 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
     /// </summary>
     public bool HasEnvironmentBadge => !string.IsNullOrEmpty(EnvironmentBadge);
 
-    /// <summary>
-    /// Updates the in-memory environment badge and tab color on the underlying session options.
-    /// </summary>
-    public void SetEnvironmentBadge(string? badge, string? colorHex)
-    {
-        if (_session == null) return;
-        var options = new Dictionary<string, string>(_session.Options);
-        if (string.IsNullOrWhiteSpace(badge))
-            options.Remove("env_badge");
-        else
-            options["env_badge"] = badge.Trim().ToUpperInvariant();
-
-        if (string.IsNullOrWhiteSpace(colorHex))
-            options.Remove("tab_color");
-        else
-            options["tab_color"] = colorHex.Trim();
-
-        UpdateSession(_session.WithDetails(
-            _session.Name,
-            _session.Host,
-            _session.Port,
-            _session.CredentialId,
-            _session.IconKey,
-            _session.UseLegacyMode,
-            options,
-            _session.FolderPath));
-    }
-
-    public string ConnectionInfo => _protocol == ProtocolType.Shell 
-        ? "Terminal local" 
+    public string ConnectionInfo => _protocol == ProtocolType.Shell
+        ? "Terminal local"
         : $"{_protocol} : {_session?.Host ?? "Inconnu"}:{_session?.Port ?? 0}";
 
     public bool IsDisconnected
@@ -311,7 +297,7 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         if (!_isClosing)
         {
             // Marshall to UI thread
-            System.Windows.Application.Current.Dispatcher.Invoke(() => 
+            System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
             {
                 // Release any Win32/WPF mouse capture and restore default arrow cursor
                 System.Windows.Input.Mouse.Capture(null);
@@ -331,10 +317,10 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
                 ErrorMessage = string.IsNullOrEmpty(message)
                     ? LocalizationManager.Format("Msg_SessionDisconnected", Title)
                     : LocalizationManager.LocalizeException(new Exception(message));
-                
+
                 // Show toast warning
                 _toastService.Warning(LocalizationManager.Format("Msg_SessionDisconnected", Title), LocalizationManager.GetString("Msg_ConnectionLost", "Connexion perdue"));
-                
+
                 // Play warning sound
                 System.Media.SystemSounds.Hand.Play();
 
@@ -347,7 +333,9 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
     private void StartAutoReconnectIfEnabled()
     {
         if (_isClosing || _protocol is ProtocolType.Shell or ProtocolType.None || ReconnectRequested == null)
+        {
             return;
+        }
 
         bool enabled = true;
         int maxAttempts = 5;
@@ -370,7 +358,9 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
         }
 
         if (!enabled)
+        {
             return;
+        }
 
         CancelAutoReconnect();
         var cts = new System.Threading.CancellationTokenSource();
@@ -476,7 +466,10 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
 
     private void StartRecording()
     {
-        if (_host == null || IsRecording) return;
+        if (_host == null || IsRecording)
+        {
+            return;
+        }
 
         string? outputDir = null;
         try
@@ -512,7 +505,10 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
             _host.DataReceived -= OnHostDataReceived;
         }
 
-        if (!IsRecording && !_outputLogger.IsRecording) return;
+        if (!IsRecording && !_outputLogger.IsRecording)
+        {
+            return;
+        }
 
         string? filePath = _outputLogger.CurrentFilePath;
         _outputLogger.Stop();
@@ -538,7 +534,11 @@ public sealed class SessionEntryViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
-        if (_isClosing) return;
+        if (_isClosing)
+        {
+            return;
+        }
+
         _isClosing = true;
         CancelAutoReconnect();
         DetachHost();

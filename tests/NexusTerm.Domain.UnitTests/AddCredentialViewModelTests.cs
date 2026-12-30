@@ -40,13 +40,19 @@ public class AddCredentialViewModelTests
         public Task<SecureString> DecryptAsync(byte[] encryptedData)
         {
             if (encryptedData.Length < 8 || encryptedData[0] != (byte)'N')
+            {
                 throw new System.Security.Cryptography.CryptographicException("Invalid fake vault payload.");
+            }
 
             int length = BitConverter.ToInt32(encryptedData, 4);
             string plain = Encoding.Unicode.GetString(encryptedData, 8, length);
 
             var secure = new SecureString();
-            foreach (char c in plain) secure.AppendChar(c);
+            foreach (char c in plain)
+            {
+                secure.AppendChar(c);
+            }
+
             secure.MakeReadOnly();
             return Task.FromResult(secure);
         }

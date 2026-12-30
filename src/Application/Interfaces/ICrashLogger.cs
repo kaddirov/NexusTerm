@@ -20,7 +20,7 @@ public interface ICrashLogger
     /// <param name="context">The context where the exception occurred (e.g., "Dispatcher", "AppDomain").</param>
     /// <returns>The path to the created log file, or null if logging failed.</returns>
     Task<string?> LogCrashAsync(Exception ex, string context = "Global");
-    
+
     /// <summary>
     /// Logs an exception to persistent storage synchronously.
     /// </summary>
@@ -28,7 +28,7 @@ public interface ICrashLogger
     /// <param name="context">The context where the exception occurred (e.g., "Dispatcher", "AppDomain").</param>
     /// <returns>The path to the created log file, or null if logging failed.</returns>
     string? LogCrash(Exception ex, string context = "Global");
-    
+
     /// <summary>
     /// Logs detailed info for debugging purposes (e.g. connection states).
     /// </summary>

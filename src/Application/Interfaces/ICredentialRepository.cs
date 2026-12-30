@@ -50,7 +50,7 @@ public interface ICredentialRepository
     /// Thrown when no credential exists with the specified <paramref name="id"/>.
     /// </exception>
     Task<Credential> GetByIdAsync(Guid id);
-    
+
     /// <summary>
     /// Retrieves all credentials that support the specified protocol.
     /// </summary>
@@ -76,7 +76,7 @@ public interface ICredentialRepository
     /// </code>
     /// </example>
     Task<IReadOnlyList<Credential>> GetByProtocolAsync(ProtocolType protocol);
-    
+
     /// <summary>
     /// Retrieves all credentials in the repository.
     /// </summary>
@@ -89,7 +89,7 @@ public interface ICredentialRepository
     /// in scenarios with large credential stores. Consider pagination for production use.
     /// </remarks>
     Task<IReadOnlyList<Credential>> GetAllAsync();
-    
+
     /// <summary>
     /// Saves a credential to the repository.
     /// </summary>
@@ -110,7 +110,7 @@ public interface ICredentialRepository
     /// </para>
     /// </remarks>
     Task<Guid> SaveAsync(Credential credential);
-    
+
     /// <summary>
     /// Deletes a credential from the repository.
     /// </summary>
@@ -128,7 +128,7 @@ public interface ICredentialRepository
     /// </para>
     /// </remarks>
     Task DeleteAsync(Guid id);
-    
+
     /// <summary>
     /// Checks whether a credential with the specified name already exists.
     /// </summary>

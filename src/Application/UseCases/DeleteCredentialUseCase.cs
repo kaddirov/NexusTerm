@@ -36,7 +36,7 @@ public sealed class DeleteCredentialUseCase
 {
     private readonly ICredentialRepository _credentialRepository;
     private readonly ISecureAuditLogger _auditLogger;
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteCredentialUseCase"/> class.
     /// </summary>
@@ -49,7 +49,7 @@ public sealed class DeleteCredentialUseCase
         _credentialRepository = credentialRepository ?? throw new ArgumentNullException(nameof(credentialRepository));
         _auditLogger = auditLogger ?? throw new ArgumentNullException(nameof(auditLogger));
     }
-    
+
     /// <summary>
     /// Executes the delete credential use case.
     /// </summary>
@@ -62,10 +62,10 @@ public sealed class DeleteCredentialUseCase
     {
         // Step 1: Retrieve credential for audit logging (throws if not found)
         var credential = await _credentialRepository.GetByIdAsync(credentialId);
-        
+
         // Step 2: Delete via repository (securely wipes encrypted file)
         await _credentialRepository.DeleteAsync(credentialId);
-        
+
         // Step 3: Log audit event
         await _auditLogger.LogCredentialAccessAsync(credentialId, credential.Name, "Delete");
     }

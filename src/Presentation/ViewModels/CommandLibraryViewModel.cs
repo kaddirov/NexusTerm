@@ -254,7 +254,7 @@ public class CommandLibraryViewModel : ViewModelBase
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
             string q = SearchText.Trim();
-            filtered = filtered.Where(c => 
+            filtered = filtered.Where(c =>
                 c.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 c.CommandText.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 c.Category.Contains(q, StringComparison.OrdinalIgnoreCase) ||
@@ -292,7 +292,10 @@ public class CommandLibraryViewModel : ViewModelBase
 
     private void StartEditCommand()
     {
-        if (SelectedCommand == null || !SelectedCommand.IsUserEditable) return;
+        if (SelectedCommand == null || !SelectedCommand.IsUserEditable)
+        {
+            return;
+        }
 
         IsEditing = true;
         IsNewCommand = false;
@@ -304,7 +307,10 @@ public class CommandLibraryViewModel : ViewModelBase
 
     private void DuplicateCommand()
     {
-        if (SelectedCommand == null) return;
+        if (SelectedCommand == null)
+        {
+            return;
+        }
 
         IsEditing = true;
         IsNewCommand = true;
@@ -380,7 +386,10 @@ public class CommandLibraryViewModel : ViewModelBase
 
     private void CopyCommand()
     {
-        if (SelectedCommand == null || string.IsNullOrWhiteSpace(SelectedCommand.CommandText)) return;
+        if (SelectedCommand == null || string.IsNullOrWhiteSpace(SelectedCommand.CommandText))
+        {
+            return;
+        }
 
         try
         {
@@ -395,7 +404,10 @@ public class CommandLibraryViewModel : ViewModelBase
 
     private void DeleteCommand()
     {
-        if (SelectedCommand == null || !SelectedCommand.IsUserEditable) return;
+        if (SelectedCommand == null || !SelectedCommand.IsUserEditable)
+        {
+            return;
+        }
 
         _commandService.DeleteUserCommand(SelectedCommand.Id);
         _toastService.Information(LocalizationManager.GetString("Msg_CmdDeleted", "Commande supprimée."));
@@ -404,27 +416,54 @@ public class CommandLibraryViewModel : ViewModelBase
 
     private bool CanMoveUp()
     {
-        if (SelectedCommand == null || !SelectedCommand.IsUserEditable) return false;
-        var userCmds = _commandService.GetUserCommands();
-        if (userCmds.Count <= 1) return false;
-        int index = userCmds.ToList().FindIndex(c => c.Id == SelectedCommand.Id);
+        if (SelectedCommand == null)
+        {
+            return false;
+        }
+
+        var list = SelectedCommand.IsUserEditable
+            ? _commandService.GetUserCommands()
+            : _commandService.GetSystemCommands();
+        if (list.Count <= 1)
+        {
+            return false;
+        }
+
+        int index = list.ToList().FindIndex(c => c.Id == SelectedCommand.Id);
         return index > 0;
     }
 
     private bool CanMoveDown()
     {
-        if (SelectedCommand == null || !SelectedCommand.IsUserEditable) return false;
-        var userCmds = _commandService.GetUserCommands();
-        if (userCmds.Count <= 1) return false;
-        int index = userCmds.ToList().FindIndex(c => c.Id == SelectedCommand.Id);
-        return index >= 0 && index < userCmds.Count - 1;
+        if (SelectedCommand == null)
+        {
+            return false;
+        }
+
+        var list = SelectedCommand.IsUserEditable
+            ? _commandService.GetUserCommands()
+            : _commandService.GetSystemCommands();
+        if (list.Count <= 1)
+        {
+            return false;
+        }
+
+        int index = list.ToList().FindIndex(c => c.Id == SelectedCommand.Id);
+        return index >= 0 && index < list.Count - 1;
     }
 
     private void MoveUp()
     {
-        if (SelectedCommand == null || !SelectedCommand.IsUserEditable) return;
+        if (SelectedCommand == null)
+        {
+            return;
+        }
+
         string currentId = SelectedCommand.Id;
-        if (_commandService.MoveUpUserCommand(currentId))
+        bool moved = SelectedCommand.IsUserEditable
+            ? _commandService.MoveUpUserCommand(currentId)
+            : _commandService.MoveUpSystemCommand(currentId);
+        if (moved)
         {
             ApplyFilter(currentId);
         }
@@ -432,9 +471,16 @@ public class CommandLibraryViewModel : ViewModelBase
 
     private void MoveDown()
     {
-        if (SelectedCommand == null || !SelectedCommand.IsUserEditable) return;
+        if (SelectedCommand == null)
+        {
+            return;
+        }
+
         string currentId = SelectedCommand.Id;
-        if (_commandService.MoveDownUserCommand(currentId))
+        bool moved = SelectedCommand.IsUserEditable
+            ? _commandService.MoveDownUserCommand(currentId)
+            : _commandService.MoveDownSystemCommand(currentId);
+        if (moved)
         {
             ApplyFilter(currentId);
         }

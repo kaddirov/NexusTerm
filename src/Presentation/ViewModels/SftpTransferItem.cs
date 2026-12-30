@@ -24,11 +24,12 @@ public sealed class SftpTransferItem : ViewModelBase, IDisposable
     public string DestinationPath { get; }
     public long TotalBytes { get; }
 
-    private readonly System.Threading.CancellationTokenSource _cts = new();
+    private System.Threading.CancellationTokenSource _cts = new();
     public System.Threading.CancellationToken CancellationToken => _cts.Token;
     public System.Windows.Input.ICommand CancelCommand { get; }
+    public System.Windows.Input.ICommand ResumeCommand { get; }
 
-    public SftpTransferItem(string fileName, bool isUpload, string sourcePath, string destinationPath, long totalBytes)
+    public SftpTransferItem(string fileName, bool isUpload, string sourcePath, string destinationPath, long totalBytes, Action<SftpTransferItem>? onResume = null)
     {
         FileName = fileName;
         IsUpload = isUpload;
@@ -38,9 +39,17 @@ public sealed class SftpTransferItem : ViewModelBase, IDisposable
         _stopwatch = new System.Diagnostics.Stopwatch();
 
         CancelCommand = new RelayCommand(_ => CancelTransfer(), _ => CanCancel);
+        ResumeCommand = new RelayCommand(_ => onResume?.Invoke(this), _ => CanResume);
     }
 
     public bool CanCancel => Status == "En cours" || Status == "En attente";
+    public bool CanResume => TotalBytes > 0 && (Status == "Échoué" || Status == "Annulé");
+
+    public void ResetCancellationToken()
+    {
+        _cts.Dispose();
+        _cts = new System.Threading.CancellationTokenSource();
+    }
 
     public void CancelTransfer()
     {
@@ -145,7 +154,9 @@ public sealed class SftpTransferItem : ViewModelBase, IDisposable
         get
         {
             if (TotalBytes <= 0)
+            {
                 return FormatBytes(_transferredBytes);
+            }
 
             return $"{FormatBytes(_transferredBytes)} / {FormatBytes(TotalBytes)} ({Progress:F0}%)";
         }
@@ -165,6 +176,7 @@ public sealed class SftpTransferItem : ViewModelBase, IDisposable
             if (SetProperty(ref _status, value))
             {
                 OnPropertyChanged(nameof(CanCancel));
+                OnPropertyChanged(nameof(CanResume));
                 if (value == "Terminé" || value == "Échoué" || value == "Annulé")
                 {
                     _stopwatch.Stop();

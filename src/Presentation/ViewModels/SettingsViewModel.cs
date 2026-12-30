@@ -15,14 +15,70 @@ public class KeyboardShortcutItem : ViewModelBase
     public string ActionId
     {
         get => _actionId;
-        set => SetProperty(ref _actionId, value);
+        set
+        {
+            if (SetProperty(ref _actionId, value))
+            {
+                OnPropertyChanged(nameof(DisplayName));
+            }
+        }
     }
+
+    public string DisplayName => FormatActionName(ActionId);
 
     private string _gesture = string.Empty;
     public string Gesture
     {
         get => _gesture;
-        set => SetProperty(ref _gesture, value);
+        set
+        {
+            if (SetProperty(ref _gesture, value))
+            {
+                OnPropertyChanged(nameof(KeyParts));
+            }
+        }
+    }
+
+    public IReadOnlyList<string> KeyParts => FormatKeyParts(Gesture);
+
+    private static string FormatActionName(string actionId) => actionId switch
+    {
+        "Tab.Next" => "Onglet suivant",
+        "Tab.Previous" => "Onglet précédent",
+        "Tab.Close" => "Fermer l'onglet",
+        "Session.Reconnect" => "Reconnecter la session",
+        "Session.CloseDisconnected" => "Fermer les déconnectées",
+        "Terminal.Search" => "Rechercher",
+        "CommandPalette.Open" => "Palette de commandes",
+        "Settings.Open" => "Paramètres",
+        _ => actionId
+    };
+
+    public static IReadOnlyList<string> FormatKeyParts(string? gesture)
+    {
+        if (string.IsNullOrWhiteSpace(gesture))
+        {
+            return Array.Empty<string>();
+        }
+
+        return gesture
+            .Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(part => part switch
+            {
+                "OemComma" => ",",
+                "OemPeriod" => ".",
+                "OemPlus" => "+",
+                "OemMinus" => "-",
+                "Return" => "Enter",
+                "Escape" => "Esc",
+                "Left" => "←",
+                "Right" => "→",
+                "Up" => "↑",
+                "Down" => "↓",
+                "Control" => "Ctrl",
+                _ => part
+            })
+            .ToArray();
     }
 }
 
@@ -35,15 +91,17 @@ public class SettingsViewModel : ViewModelBase
     private readonly ISessionRepository _sessionRepository;
     private readonly IDialogService _dialogService;
     private readonly ILocalizationService _localizationService;
-    private AppSettings _settings;
+    private readonly ICredentialRepository? _credentialRepository;
+    private readonly AppSettings _settings;
 
-    public SettingsViewModel(ISettingsRepository settingsRepository, 
-        IConfigurationBackupService backupService, 
+    public SettingsViewModel(ISettingsRepository settingsRepository,
+        IConfigurationBackupService backupService,
         IToastService toastService,
         IEventAggregator eventAggregator,
         ISessionRepository sessionRepository,
         IDialogService dialogService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        ICredentialRepository? credentialRepository = null)
     {
         _settingsRepository = settingsRepository;
         _backupService = backupService;
@@ -52,6 +110,7 @@ public class SettingsViewModel : ViewModelBase
         _sessionRepository = sessionRepository;
         _dialogService = dialogService;
         _localizationService = localizationService;
+        _credentialRepository = credentialRepository;
         _settings = _settingsRepository.LoadSettings();
 
         // Initialize properties from loaded settings
@@ -95,7 +154,12 @@ public class SettingsViewModel : ViewModelBase
         AuditLogMaxFileSizeMb = _settings.AuditLogMaxFileSizeMb;
         AuditLogMaxTotalSizeMb = _settings.AuditLogMaxTotalSizeMb;
         CrashLogMaxTotalSizeMb = _settings.CrashLogMaxTotalSizeMb;
-        SessionLogDirectory = _settings.SessionLogDirectory ?? string.Empty;
+        SessionLogDirectory = string.IsNullOrWhiteSpace(_settings.SessionLogDirectory)
+            ? Path.Combine(AppContext.BaseDirectory, "LOGS")
+            : _settings.SessionLogDirectory;
+        DefaultSftpDownloadDirectory = string.IsNullOrWhiteSpace(_settings.DefaultSftpDownloadDirectory)
+            ? Path.Combine(AppContext.BaseDirectory, "DOWNLOAD")
+            : _settings.DefaultSftpDownloadDirectory;
         EnableKeywordHighlighting = _settings.EnableKeywordHighlighting;
         HighlightRules = new System.Collections.ObjectModel.ObservableCollection<KeywordHighlightRule>(
             (_settings.KeywordHighlightRules ?? AppSettings.GetDefaultHighlightRules()).Select(r => new KeywordHighlightRule
@@ -106,6 +170,7 @@ public class SettingsViewModel : ViewModelBase
                 ColorHex = r.ColorHex,
                 IgnoreCase = r.IgnoreCase
             }));
+        HighlightRules.CollectionChanged += (_, _) => NotifyHighlightPreviewChanged();
         DefaultUseLegacyAlgorithms = _settings.Ssh.DefaultUseLegacyAlgorithms;
         DefaultStrictHostKeyChecking = _settings.Ssh.DefaultStrictHostKeyChecking;
         EnableAntiIdle = _settings.Ssh.EnableAntiIdle;
@@ -113,7 +178,11 @@ public class SettingsViewModel : ViewModelBase
         Scrollback = _settings.Ssh.Scrollback > 0 ? _settings.Ssh.Scrollback : 20000;
 
         // Initialize RDP settings
-        if (_settings.Rdp == null) _settings.Rdp = new();
+        if (_settings.Rdp == null)
+        {
+            _settings.Rdp = new();
+        }
+
         RdpUseLegacyMode = _settings.Rdp.UseLegacyMode;
         RdpRedirectDrives = _settings.Rdp.RedirectDrives;
         RdpRedirectPrinters = _settings.Rdp.RedirectPrinters;
@@ -133,6 +202,7 @@ public class SettingsViewModel : ViewModelBase
         PerformResetCommand = new AsyncRelayCommand(PerformResetAsync);
         OpenSessionLogsFolderCommand = new RelayCommand(OpenSessionLogsFolder);
         BrowseSessionLogDirectoryCommand = new RelayCommand(BrowseSessionLogDirectory);
+        BrowseDefaultSftpDownloadDirectoryCommand = new RelayCommand(BrowseDefaultSftpDownloadDirectory);
         AddHighlightRuleCommand = new RelayCommand(() => HighlightRules.Add(new KeywordHighlightRule
         {
             IsEnabled = true,
@@ -196,14 +266,32 @@ public class SettingsViewModel : ViewModelBase
     public record FontSizeOption(int Value, string Label);
     public record ScrollbackOption(int Value, string Label);
 
-    public List<string> AvailableFontFamilies { get; } = new()
+    public List<string> AvailableFontFamilies { get; } = LoadInstalledMonospaceFonts();
+
+    private static List<string> LoadInstalledMonospaceFonts()
     {
-        "Consolas",
-        "Courier New",
-        "Cascadia Code",
-        "Fira Code",
-        "Lucida Console"
-    };
+        string[] candidates =
+        {
+            "Consolas",
+            "Cascadia Mono",
+            "Cascadia Code",
+            "Courier New",
+            "Lucida Console",
+            "JetBrains Mono",
+            "Fira Code",
+            "Source Code Pro",
+            "Hack",
+            "DejaVu Sans Mono",
+            "Ubuntu Mono"
+        };
+
+        var installed = System.Windows.Media.Fonts.SystemFontFamilies
+            .Select(f => f.Source)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var result = candidates.Where(c => installed.Contains(c)).ToList();
+        return result.Count > 0 ? result : new List<string> { "Consolas", "Courier New", "Lucida Console" };
+    }
 
     public List<FontSizeOption> AvailableFontSizes { get; } = new()
     {
@@ -384,14 +472,55 @@ public class SettingsViewModel : ViewModelBase
         set => SetProperty(ref _sessionLogDirectory, value);
     }
 
+    private string _defaultSftpDownloadDirectory = string.Empty;
+    public string DefaultSftpDownloadDirectory
+    {
+        get => _defaultSftpDownloadDirectory;
+        set => SetProperty(ref _defaultSftpDownloadDirectory, value);
+    }
+
     private bool _enableKeywordHighlighting = true;
     public bool EnableKeywordHighlighting
     {
         get => _enableKeywordHighlighting;
-        set => SetProperty(ref _enableKeywordHighlighting, value);
+        set
+        {
+            if (SetProperty(ref _enableKeywordHighlighting, value))
+            {
+                NotifyHighlightPreviewChanged();
+            }
+        }
     }
 
     public System.Collections.ObjectModel.ObservableCollection<KeywordHighlightRule> HighlightRules { get; private set; } = new();
+
+    public IReadOnlyList<string> HighlightColorPresets { get; } = new[]
+    {
+        "#f87171", "#fb923c", "#fbbf24", "#facc15",
+        "#a3e635", "#4ade80", "#34d399", "#22d3ee",
+        "#38bdf8", "#60a5fa", "#818cf8", "#a78bfa",
+        "#c084fc", "#e879f9", "#f472b6", "#cbd5e1"
+    };
+
+    private int _highlightPreviewVersion;
+    public int HighlightPreviewVersion
+    {
+        get => _highlightPreviewVersion;
+        private set => SetProperty(ref _highlightPreviewVersion, value);
+    }
+
+    public void NotifyHighlightPreviewChanged() => HighlightPreviewVersion++;
+
+    public void ApplyHighlightColor(KeywordHighlightRule rule, string colorHex)
+    {
+        if (rule == null || string.IsNullOrWhiteSpace(colorHex))
+        {
+            return;
+        }
+
+        rule.ColorHex = colorHex.Trim();
+        NotifyHighlightPreviewChanged();
+    }
 
     private bool _defaultUseLegacyAlgorithms;
     public bool DefaultUseLegacyAlgorithms
@@ -494,6 +623,7 @@ public class SettingsViewModel : ViewModelBase
     public ICommand PerformResetCommand { get; }
     public ICommand OpenSessionLogsFolderCommand { get; }
     public ICommand BrowseSessionLogDirectoryCommand { get; }
+    public ICommand BrowseDefaultSftpDownloadDirectoryCommand { get; }
     public ICommand AddHighlightRuleCommand { get; }
     public ICommand RemoveHighlightRuleCommand { get; }
     public ICommand ResetHighlightRulesCommand { get; }
@@ -566,7 +696,7 @@ public class SettingsViewModel : ViewModelBase
         try
         {
             string dir = string.IsNullOrWhiteSpace(SessionLogDirectory)
-                ? Path.Combine(NexusTerm.Domain.Common.AppDataPaths.BaseDataDirectory, "SessionLogs")
+                ? Path.Combine(AppContext.BaseDirectory, "LOGS")
                 : SessionLogDirectory.Trim();
             Directory.CreateDirectory(dir);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -578,6 +708,22 @@ public class SettingsViewModel : ViewModelBase
         catch (Exception ex)
         {
             _toastService.Error(ex.Message);
+        }
+    }
+
+    private void BrowseDefaultSftpDownloadDirectory()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "Dossier de téléchargement SFTP par défaut",
+            InitialDirectory = !string.IsNullOrWhiteSpace(DefaultSftpDownloadDirectory) && Directory.Exists(DefaultSftpDownloadDirectory)
+                ? DefaultSftpDownloadDirectory
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            DefaultSftpDownloadDirectory = dialog.FolderName;
         }
     }
 
@@ -699,6 +845,7 @@ public class SettingsViewModel : ViewModelBase
         _settings.AuditLogMaxTotalSizeMb = AuditLogMaxTotalSizeMb;
         _settings.CrashLogMaxTotalSizeMb = CrashLogMaxTotalSizeMb;
         _settings.SessionLogDirectory = SessionLogDirectory?.Trim() ?? string.Empty;
+        _settings.DefaultSftpDownloadDirectory = DefaultSftpDownloadDirectory?.Trim() ?? string.Empty;
         _settings.EnableKeywordHighlighting = EnableKeywordHighlighting;
         _settings.KeywordHighlightRules = HighlightRules
             .Where(r => !string.IsNullOrWhiteSpace(r.Pattern))
@@ -712,16 +859,16 @@ public class SettingsViewModel : ViewModelBase
             })
             .ToList();
 
-        NexusTerm.Infrastructure.Logging.SecureAuditLogger.ConfigureRetention(
-            LogRetentionDays, AuditLogMaxFileSizeMb, AuditLogMaxTotalSizeMb);
-        NexusTerm.Infrastructure.Logging.CrashLogger.ConfigureRetention(
-            LogRetentionDays, CrashLogMaxTotalSizeMb);
         _settings.Ssh.DefaultUseLegacyAlgorithms = DefaultUseLegacyAlgorithms;
         _settings.Ssh.DefaultStrictHostKeyChecking = DefaultStrictHostKeyChecking;
         _settings.Ssh.EnableAntiIdle = EnableAntiIdle;
         _settings.Ssh.AntiIdleIntervalSeconds = AntiIdleIntervalSeconds;
 
-        if (_settings.Rdp == null) _settings.Rdp = new();
+        if (_settings.Rdp == null)
+        {
+            _settings.Rdp = new();
+        }
+
         _settings.Rdp.UseLegacyMode = RdpUseLegacyMode;
         _settings.Rdp.RedirectDrives = RdpRedirectDrives;
         _settings.Rdp.RedirectPrinters = RdpRedirectPrinters;
@@ -744,6 +891,11 @@ public class SettingsViewModel : ViewModelBase
             return;
         }
 
+        NexusTerm.Infrastructure.Logging.SecureAuditLogger.ConfigureRetention(
+            LogRetentionDays, AuditLogMaxFileSizeMb, AuditLogMaxTotalSizeMb);
+        NexusTerm.Infrastructure.Logging.CrashLogger.ConfigureRetention(
+            LogRetentionDays, CrashLogMaxTotalSizeMb);
+
         _settingsRepository.SaveSettings(_settings);
         _eventAggregator.Publish(new AppSettingsChangedMessage(_settings));
 
@@ -761,13 +913,35 @@ public class SettingsViewModel : ViewModelBase
     private async Task ExportAsync()
     {
         var vm = new BackupDialogViewModel(true, dialogService: _dialogService);
+        try
+        {
+            if (_credentialRepository != null)
+            {
+                var creds = await _credentialRepository.GetAllAsync();
+                foreach (var c in creds.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
+                {
+                    vm.Credentials.Add(new SelectableCredentialItem
+                    {
+                        Id = c.Id,
+                        Name = c.Name,
+                        Username = c.Username,
+                        IsSelected = true
+                    });
+                }
+            }
+        }
+        catch
+        {
+            // Keep export functional even if credential list cannot be preloaded
+        }
+
         _eventAggregator.Publish(new ShowBackupDialogMessage(vm));
 
         if (vm.DialogResult)
         {
             try
             {
-                await _backupService.ExportAsync(vm.FilePath, vm.Password);
+                await _backupService.ExportAsync(vm.FilePath, vm.Password, vm.GetSelectedCredentialIds());
                 _toastService.Success(_localizationService.GetString("Msg_ConfigExportSuccess", "Configuration exportée avec succès !"));
             }
             catch (Exception ex)
@@ -794,7 +968,7 @@ public class SettingsViewModel : ViewModelBase
                 {
                     await _backupService.ImportAsync(vm.FilePath, vm.Password);
                     _toastService.Success(_localizationService.GetString("Msg_ConfigImportSuccess", "Configuration importée ! Redémarrage..."));
-                    
+
                     await Task.Delay(1000); // Give time for toast
                     var exePath = Environment.ProcessPath;
                     if (!string.IsNullOrEmpty(exePath))

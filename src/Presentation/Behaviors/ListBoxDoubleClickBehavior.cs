@@ -36,10 +36,16 @@ public class ListBoxDoubleClickBehavior : Behavior<System.Windows.Controls.ListB
     private void OnPreviewMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         var clickedListBoxItem = FindAncestor<ListBoxItem>((DependencyObject)e.OriginalSource);
-        if (clickedListBoxItem == null) return;
+        if (clickedListBoxItem == null)
+        {
+            return;
+        }
 
         var clickedNode = clickedListBoxItem.DataContext as SessionTreeNodeViewModel;
-        if (clickedNode == null) return;
+        if (clickedNode == null)
+        {
+            return;
+        }
 
         if (clickedNode.IsFolder)
         {

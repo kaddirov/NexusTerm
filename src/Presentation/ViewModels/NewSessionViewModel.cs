@@ -106,8 +106,8 @@ public sealed class NewSessionViewModel : ViewModelBase
     private System.IO.Ports.Handshake _serialFlowControl = System.IO.Ports.Handshake.None;
 
     public NewSessionViewModel(
-        GetCredentialForProtocolUseCase getCredentialUseCase, 
-        ISettingsRepository settingsRepository, 
+        GetCredentialForProtocolUseCase getCredentialUseCase,
+        ISettingsRepository settingsRepository,
         IEventAggregator eventAggregator,
         IDialogService dialogService,
         Func<AddCredentialViewModel> addCredentialFactory,
@@ -201,26 +201,26 @@ public sealed class NewSessionViewModel : ViewModelBase
         private set => SetProperty(ref _editingSessionId, value);
     }
 
-    public string DialogTitle => IsEditMode 
-        ? $"✏️ {_localizationService.GetString("Dialog_EditSessionTitle", "Edit Session")}" 
+    public string DialogTitle => IsEditMode
+        ? $"✏️ {_localizationService.GetString("Dialog_EditSessionTitle", "Edit Session")}"
         : $"🖥️ {_localizationService.GetString("Dialog_NewSessionTitle", "New Session")}";
-    public string DialogTitleText => IsEditMode 
-        ? _localizationService.GetString("Dialog_EditSessionTitle", "Edit Session") 
+    public string DialogTitleText => IsEditMode
+        ? _localizationService.GetString("Dialog_EditSessionTitle", "Edit Session")
         : _localizationService.GetString("Dialog_NewSessionTitle", "New Session");
-    public string DialogSubtitle => IsEditMode 
-        ? _localizationService.GetString("Dialog_EditSubtitle", "Modify session settings") 
+    public string DialogSubtitle => IsEditMode
+        ? _localizationService.GetString("Dialog_EditSubtitle", "Modify session settings")
         : _localizationService.GetString("Dialog_SessionSubtitle", "Connect to a remote host");
-    public string SubmitButtonText => IsEditMode 
-        ? $"💾 {_localizationService.GetString("Dialog_SaveOnly", "Save")}" 
+    public string SubmitButtonText => IsEditMode
+        ? $"💾 {_localizationService.GetString("Dialog_SaveOnly", "Save")}"
         : $"🔗 {_localizationService.GetString("Dialog_SaveAndConnect", "Save & Connect")}";
-    public string SubmitButtonTextText => IsEditMode 
-        ? _localizationService.GetString("Dialog_SaveOnly", "Save") 
+    public string SubmitButtonTextText => IsEditMode
+        ? _localizationService.GetString("Dialog_SaveOnly", "Save")
         : _localizationService.GetString("Dialog_SaveAndConnect", "Save & Connect");
 
     /// <summary>
     /// Pre-populates the dialog with an existing session's data for editing.
     /// </summary>
-    
+
     public void LoadForEdit(Guid sessionId, string name, string host, int port,
                             ProtocolType protocol, Guid? credentialId, bool useLegacyMode, IReadOnlyDictionary<string, string>? options, string iconKey)
     {
@@ -237,33 +237,90 @@ public sealed class NewSessionViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedProtocolOption));
         OnPropertyChanged(nameof(SelectedProtocol));
         OnPropertyChanged(nameof(IsRdpProtocol));
-        
+
         _ = LoadMatchingCredentialsAsync();
 
         if (options != null)
         {
-            if (options.TryGetValue("RdpRedirectDrives", out var drives)) RedirectDrives = bool.Parse(drives);
-            if (options.TryGetValue("RdpRedirectPrinters", out var printers)) RedirectPrinters = bool.Parse(printers);
-            if (options.TryGetValue("RdpRedirectClipboard", out var clip)) RedirectClipboard = bool.Parse(clip);
-            if (options.TryGetValue("RdpSmartSizing", out var smart)) SmartSizing = bool.Parse(smart);
-            if (options.TryGetValue("RdpAdminMode", out var admin)) AdminMode = bool.Parse(admin);
-            if (options.TryGetValue("RdpEnableNla", out var nla)) RdpEnableNla = bool.Parse(nla);
-            if (options.TryGetValue("RdpDynamicResolution", out var dynamicRes)) RdpDynamicResolution = bool.Parse(dynamicRes);
-            if (options.TryGetValue("RdpIgnoreCertErrors", out var ignoreCerts)) RdpIgnoreCertErrors = bool.Parse(ignoreCerts);
+            if (options.TryGetValue("RdpRedirectDrives", out var drives))
+            {
+                RedirectDrives = bool.Parse(drives);
+            }
+
+            if (options.TryGetValue("RdpRedirectPrinters", out var printers))
+            {
+                RedirectPrinters = bool.Parse(printers);
+            }
+
+            if (options.TryGetValue("RdpRedirectClipboard", out var clip))
+            {
+                RedirectClipboard = bool.Parse(clip);
+            }
+
+            if (options.TryGetValue("RdpSmartSizing", out var smart))
+            {
+                SmartSizing = bool.Parse(smart);
+            }
+
+            if (options.TryGetValue("RdpAdminMode", out var admin))
+            {
+                AdminMode = bool.Parse(admin);
+            }
+
+            if (options.TryGetValue("RdpEnableNla", out var nla))
+            {
+                RdpEnableNla = bool.Parse(nla);
+            }
+
+            if (options.TryGetValue("RdpDynamicResolution", out var dynamicRes))
+            {
+                RdpDynamicResolution = bool.Parse(dynamicRes);
+            }
+
+            if (options.TryGetValue("RdpIgnoreCertErrors", out var ignoreCerts))
+            {
+                RdpIgnoreCertErrors = bool.Parse(ignoreCerts);
+            }
             // SSH options
-            if (options.TryGetValue("SshLegacyAlgorithms", out var legacyAlgo)) SshLegacyAlgorithms = bool.Parse(legacyAlgo);
-            if (options.TryGetValue("SshStrictHostKeyChecking", out var strictKey)) SshStrictHostKeyChecking = bool.Parse(strictKey);
+            if (options.TryGetValue("SshLegacyAlgorithms", out var legacyAlgo))
+            {
+                SshLegacyAlgorithms = bool.Parse(legacyAlgo);
+            }
+
+            if (options.TryGetValue("SshStrictHostKeyChecking", out var strictKey))
+            {
+                SshStrictHostKeyChecking = bool.Parse(strictKey);
+            }
             // Serial options
-            if (options.TryGetValue("DataBits", out var db) && int.TryParse(db, out var dbVal)) SerialDataBits = dbVal;
-            if (options.TryGetValue("Parity", out var par) && Enum.TryParse<System.IO.Ports.Parity>(par, true, out var parVal)) SerialParity = parVal;
-            if (options.TryGetValue("StopBits", out var sb) && Enum.TryParse<System.IO.Ports.StopBits>(sb, true, out var sbVal)) SerialStopBits = sbVal;
-            if (options.TryGetValue("FlowControl", out var fc) && Enum.TryParse<System.IO.Ports.Handshake>(fc, true, out var fcVal)) SerialFlowControl = fcVal;
+            if (options.TryGetValue("DataBits", out var db) && int.TryParse(db, out var dbVal))
+            {
+                SerialDataBits = dbVal;
+            }
+
+            if (options.TryGetValue("Parity", out var par) && Enum.TryParse<System.IO.Ports.Parity>(par, true, out var parVal))
+            {
+                SerialParity = parVal;
+            }
+
+            if (options.TryGetValue("StopBits", out var sb) && Enum.TryParse<System.IO.Ports.StopBits>(sb, true, out var sbVal))
+            {
+                SerialStopBits = sbVal;
+            }
+
+            if (options.TryGetValue("FlowControl", out var fc) && Enum.TryParse<System.IO.Ports.Handshake>(fc, true, out var fcVal))
+            {
+                SerialFlowControl = fcVal;
+            }
             // Tab badge / color
             EnvironmentBadgeText = options.TryGetValue("env_badge", out var eb) ? eb : string.Empty;
             TabColorHex = options.TryGetValue("tab_color", out var tc) ? tc : string.Empty;
         }
         // Mirror useLegacyMode for SSH
-        if (protocol == ProtocolType.SSH) SshLegacyAlgorithms = useLegacyMode;
+        if (protocol == ProtocolType.SSH)
+        {
+            SshLegacyAlgorithms = useLegacyMode;
+        }
+
         if (protocol == ProtocolType.Serial)
         {
             SerialBaudRate = port > 0 ? port : 9600;
@@ -546,7 +603,7 @@ public sealed class NewSessionViewModel : ViewModelBase
     public ICommand CancelCommand { get; }
     public ICommand ChooseIconCommand { get; }
     public ICommand AddCredentialCommand { get; }
-    
+
     public ObservableCollection<ProtocolOption> Protocols { get; }
     public ObservableCollection<CredentialSummaryDto> MatchingCredentials { get; } = new();
 
@@ -606,7 +663,11 @@ public sealed class NewSessionViewModel : ViewModelBase
 
                 if (value == ProtocolType.Serial)
                 {
-                    if (SerialBaudRate <= 0) SerialBaudRate = 9600;
+                    if (SerialBaudRate <= 0)
+                    {
+                        SerialBaudRate = 9600;
+                    }
+
                     Port = SerialBaudRate;
                     OnPropertyChanged(nameof(SerialBaudRate));
                     RefreshSerialPorts();
@@ -643,7 +704,7 @@ public sealed class NewSessionViewModel : ViewModelBase
         get => _errorMessage;
         set => SetProperty(ref _errorMessage, value);
     }
-    
+
     public bool IsBusy
     {
         get => _isBusy;
@@ -657,10 +718,14 @@ public sealed class NewSessionViewModel : ViewModelBase
     private bool CanConnect(object? _)
     {
         if (string.IsNullOrWhiteSpace(Host) || Port <= 0 || IsBusy)
+        {
             return false;
+        }
 
         if (SelectedProtocol == ProtocolType.Serial)
+        {
             return true;
+        }
 
         return SelectedCredential != null && SelectedCredential.Id != Guid.Empty;
     }
@@ -699,10 +764,13 @@ public sealed class NewSessionViewModel : ViewModelBase
         try
         {
             IsBusy = true;
-            
+
             var credentials = await _getCredentialUseCase.ExecuteAsync(_selectedProtocol);
-            
-            if (currentCounter != _loadCredentialsCounter) return;
+
+            if (currentCounter != _loadCredentialsCounter)
+            {
+                return;
+            }
 
             MatchingCredentials.Clear();
 
@@ -713,7 +781,7 @@ public sealed class NewSessionViewModel : ViewModelBase
             {
                 MatchingCredentials.Add(cred);
             }
-            
+
             // If we have a pending credential ID, select it
             if (_pendingCredentialId.HasValue)
             {
@@ -736,7 +804,7 @@ public sealed class NewSessionViewModel : ViewModelBase
     }
 
     // ... (GetRdpOptions and DoConnect methods follow)
-    
+
     private Dictionary<string, string> GetSessionOptions()
     {
         var opts = new Dictionary<string, string>
@@ -761,9 +829,14 @@ public sealed class NewSessionViewModel : ViewModelBase
         };
 
         if (!string.IsNullOrWhiteSpace(_selectedEnvironmentBadge))
+        {
             opts["env_badge"] = _selectedEnvironmentBadge;
+        }
+
         if (!string.IsNullOrWhiteSpace(_selectedTabColor))
+        {
             opts["tab_color"] = _selectedTabColor;
+        }
 
         return opts;
     }

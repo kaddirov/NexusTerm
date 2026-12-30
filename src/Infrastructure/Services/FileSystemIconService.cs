@@ -52,8 +52,8 @@ public sealed class FileSystemIconService : IIconService
             if (Directory.Exists(IconsDirectory))
             {
                 var userFiles = Directory.GetFiles(IconsDirectory, "*.*")
-                    .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || 
-                                f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
+                    .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                                f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
                                 f.EndsWith(".ico", StringComparison.OrdinalIgnoreCase));
 
                 foreach (var file in userFiles)
@@ -81,12 +81,15 @@ public sealed class FileSystemIconService : IIconService
     /// <inheritdoc/>
     public async Task<string> GetIconPathAsync(string iconKey)
     {
-        if (string.IsNullOrWhiteSpace(iconKey)) return _internalIcons["internal:connection"];
+        if (string.IsNullOrWhiteSpace(iconKey))
+        {
+            return _internalIcons["internal:connection"];
+        }
 
         if (iconKey.StartsWith("internal:"))
         {
-            return _internalIcons.TryGetValue(iconKey, out var path) 
-                ? path 
+            return _internalIcons.TryGetValue(iconKey, out var path)
+                ? path
                 : _internalIcons["internal:connection"];
         }
 
@@ -141,7 +144,7 @@ public sealed class FileSystemIconService : IIconService
                 }
             }
 
-        if (file != null && File.Exists(file))
+            if (file != null && File.Exists(file))
             {
                 await Task.Run(() => File.Delete(file));
             }
@@ -172,7 +175,7 @@ public sealed class FileSystemIconService : IIconService
 
         string directory = Path.GetDirectoryName(oldFile)!;
         string extension = Path.GetExtension(oldFile);
-        
+
         // Clean newName to prevent path traversal or invalid characters
         string safeName = string.Join("_", newName.Split(Path.GetInvalidFileNameChars())).Trim();
         if (string.IsNullOrWhiteSpace(safeName))

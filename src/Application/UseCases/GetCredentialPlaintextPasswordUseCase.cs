@@ -45,10 +45,10 @@ public sealed class GetCredentialPlaintextPasswordUseCase
     public async Task<SecureString> ExecuteAsync(Guid credentialId)
     {
         var credential = await _credentialRepository.GetByIdAsync(credentialId);
-        
+
         await _auditLogger.LogCredentialAccessAsync(credentialId, credential.Name, "Read Password for Edit");
         await _auditLogger.LogDecryptionAsync(credentialId);
-        
+
         return await _dpapiVault.DecryptAsync(credential.EncryptedPassword);
     }
 }

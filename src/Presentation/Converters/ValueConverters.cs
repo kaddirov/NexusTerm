@@ -46,7 +46,10 @@ public sealed class IconKeyToPathConverter : IValueConverter
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is not string iconKey) return null;
+        if (value is not string iconKey)
+        {
+            return null;
+        }
 
         if (_pathCache.TryGetValue(iconKey, out var cachedPath))
         {
@@ -56,8 +59,11 @@ public sealed class IconKeyToPathConverter : IValueConverter
         // Accessing the service from DI via App
         var app = (App?)System.Windows.Application.Current;
         var iconService = (IIconService?)app?.ServiceProvider?.GetService(typeof(IIconService));
-        
-        if (iconService == null) return null;
+
+        if (iconService == null)
+        {
+            return null;
+        }
 
         try
         {
@@ -89,9 +95,13 @@ public sealed class ProtocolToVisibilityConverter : IValueConverter
         {
             string? mode = parameter as string;
             if (mode == "Home")
+            {
                 return protocol == NexusTerm.Domain.Enums.ProtocolType.None ? Visibility.Visible : Visibility.Collapsed;
+            }
             else
+            {
                 return protocol != NexusTerm.Domain.Enums.ProtocolType.None ? Visibility.Visible : Visibility.Collapsed;
+            }
         }
         return Visibility.Collapsed;
     }
@@ -273,7 +283,11 @@ public sealed class IconKeyToImageSourceConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is not string iconKey) return null;
+        if (value is not string iconKey)
+        {
+            return null;
+        }
+
         return ViewModels.SessionTreeNodeViewModel.ResolveIconImage(iconKey);
     }
 
@@ -333,9 +347,18 @@ public sealed class PercentageToWidthConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         double percent = 0;
-        if (value is double d) percent = d;
-        else if (value is int i) percent = i;
-        else if (value is float f) percent = f;
+        if (value is double d)
+        {
+            percent = d;
+        }
+        else if (value is int i)
+        {
+            percent = i;
+        }
+        else if (value is float f)
+        {
+            percent = f;
+        }
 
         double maxWidth = 40;
         if (parameter != null && double.TryParse(parameter.ToString(), out double parsedMax))

@@ -37,7 +37,9 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     private readonly ICollectionView _filesView;
     private Views.SftpMultiTabWindow? _editorWindow;
     private CancellationTokenSource? _searchCts;
+    private CancellationTokenSource? _searchDebounceCts;
     private CancellationTokenSource? _loadDirCts;
+    private readonly SemaphoreSlim _transferSemaphore = new(3, 3);
     private string? _homeDirectory;
     private int _isNavigating;
 
@@ -48,9 +50,10 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         _eventAggregator = eventAggregator ?? throw new ArgumentNullException(nameof(eventAggregator));
         Files = new ObservableCollection<RemoteFileDto>();
 
-        RefreshCommand = new RelayCommand(async _ => await LoadDirectoryAsync(_currentDirectory));
+        RefreshCommand = new AsyncRelayCommand(() => LoadDirectoryAsync(_currentDirectory));
+        InitializeSyncCommand();
         ToggleBookmarkCommand = new RelayCommand(_ => ToggleBookmark());
-        NavigateToBookmarkCommand = new RelayCommand(async obj =>
+        NavigateToBookmarkCommand = new AsyncRelayCommand(async obj =>
         {
             if (obj is string path && !string.IsNullOrWhiteSpace(path))
             {
@@ -66,43 +69,59 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
             }
         });
         LoadBookmarks();
-        ItemDoubleClickedCommand = new RelayCommand(async obj =>
+        ItemDoubleClickedCommand = new AsyncRelayCommand(async obj =>
         {
             if (obj is RemoteFileDto file)
+            {
                 await HandleItemDoubleClicked(file);
+            }
         });
-        GoUpCommand = new RelayCommand(async _ => await GoUpAsync());
-        CreateFileCommand = new RelayCommand(async _ => await CreateNewFileAsync());
-        EditFileCommand = new RelayCommand(async obj => 
+        GoUpCommand = new AsyncRelayCommand(GoUpAsync);
+        CreateFileCommand = new AsyncRelayCommand(CreateNewFileAsync);
+        EditFileCommand = new AsyncRelayCommand(async obj =>
         {
             var file = obj as RemoteFileDto ?? _selectedFile;
             if (file != null && !file.IsDirectory)
+            {
                 await EditFileAsync(file);
+            }
         });
-        DeleteCommand = new RelayCommand(async obj =>
+        DeleteCommand = new AsyncRelayCommand(async obj =>
         {
             var target = obj as RemoteFileDto ?? _selectedFile;
-            if (target != null) await DeleteItemAsync(target);
+            if (target != null)
+            {
+                await DeleteItemAsync(target);
+            }
         });
-        CreateDirectoryCommand = new RelayCommand(async _ => await CreateNewDirectoryAsync());
-        RenameCommand = new RelayCommand(async obj =>
+        CreateDirectoryCommand = new AsyncRelayCommand(CreateNewDirectoryAsync);
+        RenameCommand = new AsyncRelayCommand(async obj =>
         {
             var target = obj as RemoteFileDto ?? _selectedFile;
-            if (target != null) await RenameItemAsync(target);
+            if (target != null)
+            {
+                await RenameItemAsync(target);
+            }
         });
-        DownloadCommand = new RelayCommand(async obj =>
+        DownloadCommand = new AsyncRelayCommand(async obj =>
         {
             var target = obj as RemoteFileDto ?? _selectedFile;
-            if (target != null) await DownloadItemAsync(target);
+            if (target != null)
+            {
+                await DownloadItemAsync(target);
+            }
         });
-        UploadCommand = new RelayCommand(async _ => await UploadItemAsync());
+        UploadCommand = new AsyncRelayCommand(UploadItemAsync);
         ClearCompletedTransfersCommand = new RelayCommand(_ => ClearCompletedTransfers());
-        SearchCommand = new RelayCommand(async _ => await PerformSearchAsync());
+        SearchCommand = new AsyncRelayCommand(PerformSearchAsync);
         CancelCommand = new RelayCommand(_ => CancelSearch());
-        ShowPropertiesCommand = new RelayCommand(async obj =>
+        ShowPropertiesCommand = new AsyncRelayCommand(async obj =>
         {
             var target = obj as RemoteFileDto ?? _selectedFile;
-            if (target != null) await ShowPropertiesAsync(target);
+            if (target != null)
+            {
+                await ShowPropertiesAsync(target);
+            }
         });
         ChangeTerminalDirectoryCommand = new RelayCommand(obj =>
         {
@@ -124,13 +143,24 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         {
             _searchCts?.Cancel();
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"SFTP cancel search failed: {ex.Message}");
+        }
     }
 
     private bool FilterFiles(object obj)
     {
-        if (_searchScope == SftpSearchScope.EntireMachine) return true;
-        if (string.IsNullOrWhiteSpace(_searchText)) return true;
+        if (_searchScope == SftpSearchScope.EntireMachine)
+        {
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(_searchText))
+        {
+            return true;
+        }
+
         if (obj is RemoteFileDto file)
         {
             string pattern = _searchText.Trim();
@@ -141,7 +171,11 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
                     string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern)
                         .Replace("\\*", ".*")
                         .Replace("\\?", ".") + "$";
-                    return System.Text.RegularExpressions.Regex.IsMatch(file.Name, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    return System.Text.RegularExpressions.Regex.IsMatch(
+                        file.Name,
+                        regexPattern,
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase,
+                        TimeSpan.FromMilliseconds(200));
                 }
                 catch
                 {
@@ -166,12 +200,13 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     private static string BookmarksFilePath =>
         Path.Combine(NexusTerm.Domain.Common.AppDataPaths.BaseDataDirectory, "sftp_bookmarks.json");
 
-    private string GetBookmarkSessionKey() =>
-        string.IsNullOrWhiteSpace(_sftpService.CurrentDirectory) ? "default" : (_sftpService.GetType().Name + ":" + (_homeDirectory ?? "default"));
-
     private void ToggleBookmark()
     {
-        if (string.IsNullOrWhiteSpace(_currentDirectory)) return;
+        if (string.IsNullOrWhiteSpace(_currentDirectory))
+        {
+            return;
+        }
+
         if (Bookmarks.Contains(_currentDirectory, StringComparer.Ordinal))
         {
             Bookmarks.Remove(_currentDirectory);
@@ -188,18 +223,32 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     {
         try
         {
-            if (!File.Exists(BookmarksFilePath)) return;
+            if (!File.Exists(BookmarksFilePath))
+            {
+                return;
+            }
+
             var json = File.ReadAllText(BookmarksFilePath);
             var list = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<string>>(json);
-            if (list == null) return;
+            if (list == null)
+            {
+                return;
+            }
+
             Bookmarks.Clear();
             foreach (var p in list.Distinct(StringComparer.Ordinal))
             {
-                if (!string.IsNullOrWhiteSpace(p)) Bookmarks.Add(p);
+                if (!string.IsNullOrWhiteSpace(p))
+                {
+                    Bookmarks.Add(p);
+                }
             }
             OnPropertyChanged(nameof(IsCurrentPathBookmarked));
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to load SFTP bookmarks: {ex.Message}");
+        }
     }
 
     private void SaveBookmarks()
@@ -207,11 +256,18 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         try
         {
             var dir = Path.GetDirectoryName(BookmarksFilePath);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
             var json = System.Text.Json.JsonSerializer.Serialize(Bookmarks.ToList(), new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(BookmarksFilePath, json);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to save SFTP bookmarks: {ex.Message}");
+        }
     }
 
     public ICommand RefreshCommand { get; }
@@ -269,13 +325,38 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         {
             if (SetProperty(ref _searchText, value))
             {
-                if (string.IsNullOrWhiteSpace(value))
+                CancelAndDisposeCts(ref _searchDebounceCts);
+                if (SearchScope == SftpSearchScope.CurrentFolder)
+                {
+                    _filesView.Refresh();
+                }
+                else if (string.IsNullOrWhiteSpace(value))
                 {
                     _ = LoadDirectoryAsync(_currentDirectory);
                 }
-                else if (SearchScope == SftpSearchScope.CurrentFolder)
+                else
                 {
-                    _filesView.Refresh();
+                    var cts = new CancellationTokenSource();
+                    _searchDebounceCts = cts;
+                    var token = cts.Token;
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            await Task.Delay(250, token);
+                            if (token.IsCancellationRequested)
+                            {
+                                return;
+                            }
+
+                            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                            if (dispatcher != null)
+                            {
+                                await dispatcher.InvokeAsync(() => PerformSearchAsync()).Task.Unwrap();
+                            }
+                        }
+                        catch (OperationCanceledException) { }
+                    });
                 }
             }
         }
@@ -329,10 +410,11 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         }
         else
         {
-            _searchCts?.Cancel();
-            _searchCts?.Dispose();
-            _searchCts = new CancellationTokenSource();
-            var token = _searchCts.Token;
+            CancelAndDisposeCts(ref _loadDirCts);
+            CancelAndDisposeCts(ref _searchCts);
+            var cts = new CancellationTokenSource();
+            _searchCts = cts;
+            var token = cts.Token;
 
             try
             {
@@ -344,11 +426,16 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
 
                 if (token.IsCancellationRequested)
                 {
+                    _ = searchTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
                     return;
                 }
 
                 var results = await searchTask;
-                
+                if (token.IsCancellationRequested)
+                {
+                    return;
+                }
+
                 Files.Clear();
                 foreach (var result in results)
                 {
@@ -368,7 +455,10 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
             }
             finally
             {
-                IsLoading = false;
+                if (!token.IsCancellationRequested)
+                {
+                    IsLoading = false;
+                }
             }
         }
     }
@@ -396,13 +486,23 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task NavigateToDirectoryAsync(string directoryPath)
     {
-        if (string.IsNullOrWhiteSpace(directoryPath)) return;
-        if (!_sftpService.IsConnected) return;
+        if (string.IsNullOrWhiteSpace(directoryPath))
+        {
+            return;
+        }
+
+        if (!_sftpService.IsConnected)
+        {
+            return;
+        }
 
         string targetPath = directoryPath.Trim();
         if (targetPath == "~" || targetPath.StartsWith("~/", StringComparison.Ordinal))
         {
-            if (string.IsNullOrWhiteSpace(_homeDirectory)) return;
+            if (string.IsNullOrWhiteSpace(_homeDirectory))
+            {
+                return;
+            }
 
             string home = _homeDirectory.TrimEnd('/');
             targetPath = targetPath == "~"
@@ -410,8 +510,15 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
                 : $"{home}{targetPath.Substring(1)}";
         }
 
-        if (string.Equals(CurrentDirectory.TrimEnd('/'), targetPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return;
-        if (Interlocked.CompareExchange(ref _isNavigating, 1, 0) != 0) return;
+        if (string.Equals(CurrentDirectory.TrimEnd('/'), targetPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (Interlocked.CompareExchange(ref _isNavigating, 1, 0) != 0)
+        {
+            return;
+        }
 
         try
         {
@@ -432,12 +539,29 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private static void CancelAndDisposeCts(ref CancellationTokenSource? ctsField)
+    {
+        var old = Interlocked.Exchange(ref ctsField, null);
+        if (old == null)
+        {
+            return;
+        }
+
+        try
+        {
+            old.Cancel();
+            old.Dispose();
+        }
+        catch { }
+    }
+
     private async Task LoadDirectoryAsync(string path)
     {
-        _loadDirCts?.Cancel();
-        _loadDirCts?.Dispose();
-        _loadDirCts = new CancellationTokenSource();
-        var token = _loadDirCts.Token;
+        CancelAndDisposeCts(ref _searchCts);
+        CancelAndDisposeCts(ref _loadDirCts);
+        var cts = new CancellationTokenSource();
+        _loadDirCts = cts;
+        var token = cts.Token;
 
         try
         {
@@ -453,7 +577,11 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
             }
 
             var items = await listTask;
-            
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
             Files.Clear();
             foreach (var item in items)
             {
@@ -475,7 +603,10 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
         }
         finally
         {
-            IsLoading = false;
+            if (!token.IsCancellationRequested)
+            {
+                IsLoading = false;
+            }
         }
     }
 
@@ -488,17 +619,22 @@ public sealed partial class SftpBrowserViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
-        try
+        CancelAndDisposeCts(ref _searchDebounceCts);
+        CancelAndDisposeCts(ref _searchCts);
+        CancelAndDisposeCts(ref _loadDirCts);
+
+        foreach (var transfer in ActiveTransfers)
         {
-            _searchCts?.Cancel();
-            _searchCts?.Dispose();
+            try
+            {
+                transfer.CancelCommand.Execute(null);
+            }
+            catch { }
         }
-        catch { }
 
         try
         {
-            _loadDirCts?.Cancel();
-            _loadDirCts?.Dispose();
+            _transferSemaphore.Dispose();
         }
         catch { }
 

@@ -40,7 +40,10 @@ public static class TreeFilterService
     /// <returns>True if node or any child matched the filter, false otherwise.</returns>
     public static bool UpdateNodeVisibility(SessionTreeNodeViewModel node, string filter)
     {
-        if (node == null) return false;
+        if (node == null)
+        {
+            return false;
+        }
 
         bool isMatch = (node.Name != null && node.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)) ||
                        (!node.IsFolder && node.Host != null && node.Host.Contains(filter, StringComparison.OrdinalIgnoreCase));
@@ -57,13 +60,13 @@ public static class TreeFilterService
             }
 
             node.IsVisible = isMatch || hasVisibleChildren;
-            
+
             // Auto-expand folder if it has matching children
             if (hasVisibleChildren && !string.IsNullOrEmpty(filter))
             {
                 node.IsExpanded = true;
             }
-            
+
             return node.IsVisible;
         }
 

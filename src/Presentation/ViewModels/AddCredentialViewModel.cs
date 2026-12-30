@@ -48,8 +48,8 @@ public sealed class AddCredentialViewModel : ViewModelBase
         set { SetProperty(ref _id, value); OnPropertyChanged(nameof(DialogTitle)); RelayCommand.RaiseCanExecuteChanged(); }
     }
 
-    public string DialogTitle => Id.HasValue 
-        ? LocalizationManager.GetString("Dialog_EditCredentialTitle", "MODIFIER L'IDENTIFIANT") 
+    public string DialogTitle => Id.HasValue
+        ? LocalizationManager.GetString("Dialog_EditCredentialTitle", "MODIFIER L'IDENTIFIANT")
         : LocalizationManager.GetString("Dialog_NewCredentialTitle", "NOUVEL IDENTIFIANT");
 
     public string Name
@@ -195,8 +195,16 @@ public sealed class AddCredentialViewModel : ViewModelBase
     private ProtocolType GetSelectedProtocols()
     {
         var protocols = ProtocolType.None;
-        if (SupportsSsh) protocols |= ProtocolType.SSH;
-        if (SupportsRdp) protocols |= ProtocolType.RDP;
+        if (SupportsSsh)
+        {
+            protocols |= ProtocolType.SSH;
+        }
+
+        if (SupportsRdp)
+        {
+            protocols |= ProtocolType.RDP;
+        }
+
         return protocols;
     }
 
@@ -206,7 +214,7 @@ public sealed class AddCredentialViewModel : ViewModelBase
         Name = credential.Name;
         Username = credential.Username;
         SelectedIconKey = credential.IconKey;
-        
+
         // Parse protocols
         SupportsSsh = credential.ProtocolsDisplayText.Contains("SSH");
         SupportsRdp = credential.ProtocolsDisplayText.Contains("RDP");

@@ -39,9 +39,6 @@ packages/
 .nuget/
 
 # User-specific files
-*.suo
-*.user
-*.sln.docstates
 *.userprefs
 
 # Build outputs
@@ -79,8 +76,6 @@ Desktop.ini
 # Local Dev Scratch Files
 /scratch/
 dev-tools/
-*.log
-*.txt
 *.mobaconf
 publish_*/
 publish/
@@ -92,4 +87,7 @@ publish/
 *.pfx
 appsettings*.json
 secrets.json
+
+# Local agent rules & skills
+.agents/
 

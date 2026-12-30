@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Security;
 using System.Threading;
@@ -33,43 +33,10 @@ public sealed partial class SftpBrowserViewModel
                     var fileInfo = new System.IO.FileInfo(path);
                     long totalSize = fileInfo.Length;
 
-                    var transferItem = new SftpTransferItem(fileName, isUpload: true, path, remotePath, totalSize);
+                    var transferItem = new SftpTransferItem(fileName, isUpload: true, path, remotePath, totalSize, ResumeTransfer);
                     ActiveTransfers.Add(transferItem);
 
-                    _ = Task.Run(async () =>
-                    {
-                        try
-                        {
-                            transferItem.Status = "En cours";
-                            transferItem.StartTracking();
-                            await _sftpService.UploadFileAsync(path, remotePath, (transferred) =>
-                            {
-                                transferItem.TransferredBytes = (long)transferred;
-                            }, transferItem.CancellationToken);
-                            transferItem.Status = "Terminé";
-
-                            await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
-                            {
-                                await LoadDirectoryAsync(_currentDirectory);
-                            });
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            transferItem.Status = "Annulé";
-                        }
-                        catch (Exception ex)
-                        {
-                            if (transferItem.CancellationToken.IsCancellationRequested)
-                            {
-                                transferItem.Status = "Annulé";
-                            }
-                            else
-                            {
-                                transferItem.Status = "Échoué";
-                                transferItem.ErrorMessage = ex.Message;
-                            }
-                        }
-                    });
+                    StartFileTransfer(transferItem, resumeOffset: 0);
                 }
                 else if (System.IO.Directory.Exists(path))
                 {
@@ -79,23 +46,41 @@ public sealed partial class SftpBrowserViewModel
                     var transferItem = new SftpTransferItem(dirName, isUpload: true, path, remotePath, 0);
                     ActiveTransfers.Add(transferItem);
 
+                    string targetDir = _currentDirectory;
                     _ = Task.Run(async () =>
                     {
+                        bool acquired = false;
                         try
                         {
+                            await _transferSemaphore.WaitAsync();
+                            acquired = true;
                             transferItem.Status = "En cours";
                             await _sftpService.UploadDirectoryAsync(path, remotePath);
                             transferItem.Status = "Terminé";
 
-                            await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
+                            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                            if (dispatcher != null)
                             {
-                                await LoadDirectoryAsync(_currentDirectory);
-                            });
+                                await dispatcher.InvokeAsync(async () =>
+                                {
+                                    if (CurrentDirectory == targetDir)
+                                    {
+                                        await LoadDirectoryAsync(targetDir);
+                                    }
+                                }).Task.Unwrap();
+                            }
                         }
                         catch (Exception ex)
                         {
                             transferItem.Status = "Échoué";
                             transferItem.ErrorMessage = ex.Message;
+                        }
+                        finally
+                        {
+                            if (acquired)
+                            {
+                                try { _transferSemaphore.Release(); } catch (ObjectDisposedException) { }
+                            }
                         }
                     });
                 }
@@ -108,58 +93,48 @@ public sealed partial class SftpBrowserViewModel
         await Task.CompletedTask;
     }
 
-    private async Task DownloadItemAsync(RemoteFileDto item)
+    private Task DownloadItemAsync(RemoteFileDto item)
     {
-        if (item.IsDirectory)
+        try
         {
-            ErrorMessage = "Le téléchargement de dossiers n'est pas supporté via ce bouton.";
-            return;
-        }
-
-        var localPath = await _dialogService.ShowSaveFileDialogAsync(
-            defaultFileName: item.Name,
-            filter: "Tous les fichiers (*.*)|*.*",
-            defaultExt: System.IO.Path.GetExtension(item.Name));
-
-        if (!string.IsNullOrEmpty(localPath))
-        {
-            var fileName = item.Name;
-            var remotePath = item.FullPath;
-            var totalSize = item.Length;
-
-            var transferItem = new SftpTransferItem(fileName, isUpload: false, remotePath, localPath, totalSize);
-            ActiveTransfers.Add(transferItem);
-
-            _ = Task.Run(async () =>
+            if (item.IsDirectory)
             {
-                try
+                ErrorMessage = "Le téléchargement de dossiers n'est pas supporté via ce bouton.";
+                return Task.CompletedTask;
+            }
+
+            string targetDir = System.IO.Path.Combine(AppContext.BaseDirectory, "DOWNLOAD");
+            if (System.Windows.Application.Current is App app &&
+                app.ServiceProvider.GetService(typeof(NexusTerm.Application.Interfaces.ISettingsRepository)) is NexusTerm.Application.Interfaces.ISettingsRepository settingsRepo)
+            {
+                var settings = settingsRepo.LoadSettings();
+                if (!string.IsNullOrWhiteSpace(settings.DefaultSftpDownloadDirectory))
                 {
-                    transferItem.Status = "En cours";
-                    transferItem.StartTracking();
-                    await _sftpService.DownloadFileAsync(remotePath, localPath, (transferred) =>
-                    {
-                        transferItem.TransferredBytes = (long)transferred;
-                    }, transferItem.CancellationToken);
-                    transferItem.Status = "Terminé";
+                    targetDir = settings.DefaultSftpDownloadDirectory.Trim();
                 }
-                catch (OperationCanceledException)
-                {
-                    transferItem.Status = "Annulé";
-                }
-                catch (Exception ex)
-                {
-                    if (transferItem.CancellationToken.IsCancellationRequested)
-                    {
-                        transferItem.Status = "Annulé";
-                    }
-                    else
-                    {
-                        transferItem.Status = "Échoué";
-                        transferItem.ErrorMessage = ex.Message;
-                    }
-                }
-            });
+            }
+
+            System.IO.Directory.CreateDirectory(targetDir);
+            string localPath = System.IO.Path.Combine(targetDir, item.Name);
+
+            if (!string.IsNullOrEmpty(localPath))
+            {
+                var fileName = item.Name;
+                var remotePath = item.FullPath;
+                var totalSize = item.Length;
+
+                var transferItem = new SftpTransferItem(fileName, isUpload: false, remotePath, localPath, totalSize, ResumeTransfer);
+                ActiveTransfers.Add(transferItem);
+
+                StartFileTransfer(transferItem, resumeOffset: 0);
+            }
         }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Échec du téléchargement: {ex.Message}";
+        }
+
+        return Task.CompletedTask;
     }
 
     private async Task UploadItemAsync()
@@ -171,6 +146,131 @@ public sealed partial class SftpBrowserViewModel
         {
             await UploadItemsAsync(fileNames);
         }
+    }
+
+    private void ResumeTransfer(SftpTransferItem transferItem)
+    {
+        if (!transferItem.CanResume)
+        {
+            return;
+        }
+
+        transferItem.ResetCancellationToken();
+        transferItem.ErrorMessage = string.Empty;
+        transferItem.Status = "En attente";
+
+        _ = Task.Run(async () =>
+        {
+            long resumeOffset = 0;
+            try
+            {
+                if (transferItem.IsUpload)
+                {
+                    var remoteDetails = await _sftpService.GetFileDetailsAsync(transferItem.DestinationPath);
+                    if (remoteDetails.Length > 0 && remoteDetails.Length < transferItem.TotalBytes)
+                    {
+                        resumeOffset = remoteDetails.Length;
+                    }
+                }
+                else if (File.Exists(transferItem.DestinationPath))
+                {
+                    long localLength = new FileInfo(transferItem.DestinationPath).Length;
+                    if (localLength > 0 && localLength < transferItem.TotalBytes)
+                    {
+                        resumeOffset = localLength;
+                    }
+                }
+            }
+            catch (Renci.SshNet.Common.SftpPathNotFoundException)
+            {
+                resumeOffset = 0;
+            }
+            catch (FileNotFoundException)
+            {
+                resumeOffset = 0;
+            }
+            catch (Exception ex)
+            {
+                transferItem.Status = "Échoué";
+                transferItem.ErrorMessage = ex.Message;
+                return;
+            }
+
+            StartFileTransfer(transferItem, resumeOffset);
+        });
+    }
+
+    private void StartFileTransfer(SftpTransferItem transferItem, long resumeOffset)
+    {
+        string targetDir = _currentDirectory;
+        _ = Task.Run(async () =>
+        {
+            var token = transferItem.CancellationToken;
+            bool acquired = false;
+            try
+            {
+                await _transferSemaphore.WaitAsync(token);
+                acquired = true;
+                transferItem.Status = "En cours";
+                transferItem.StartTracking();
+                if (resumeOffset > 0)
+                {
+                    transferItem.TransferredBytes = resumeOffset;
+                }
+
+                if (transferItem.IsUpload)
+                {
+                    await _sftpService.UploadFileAsync(transferItem.SourcePath, transferItem.DestinationPath, (transferred) =>
+                    {
+                        transferItem.TransferredBytes = (long)transferred;
+                    }, token, resumeOffset);
+                    transferItem.Status = "Terminé";
+
+                    var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                    if (dispatcher != null)
+                    {
+                        await dispatcher.InvokeAsync(async () =>
+                        {
+                            if (CurrentDirectory == targetDir)
+                            {
+                                await LoadDirectoryAsync(targetDir);
+                            }
+                        }).Task.Unwrap();
+                    }
+                }
+                else
+                {
+                    await _sftpService.DownloadFileAsync(transferItem.SourcePath, transferItem.DestinationPath, (transferred) =>
+                    {
+                        transferItem.TransferredBytes = (long)transferred;
+                    }, token, resumeOffset);
+                    transferItem.Status = "Terminé";
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                transferItem.Status = "Annulé";
+            }
+            catch (Exception ex)
+            {
+                if (token.IsCancellationRequested)
+                {
+                    transferItem.Status = "Annulé";
+                }
+                else
+                {
+                    transferItem.Status = "Échoué";
+                    transferItem.ErrorMessage = ex.Message;
+                }
+            }
+            finally
+            {
+                if (acquired)
+                {
+                    try { _transferSemaphore.Release(); } catch (ObjectDisposedException) { }
+                }
+            }
+        });
     }
 
     private void ClearCompletedTransfers()
@@ -192,7 +292,11 @@ public sealed partial class SftpBrowserViewModel
         var items = await _sftpService.ListDirectoryAsync(remotePath);
         foreach (var item in items)
         {
-            if (item.Name == "." || item.Name == "..") continue;
+            if (item.Name == "." || item.Name == "..")
+            {
+                continue;
+            }
+
             string localItemPath = System.IO.Path.Combine(localPath, item.Name);
             if (item.IsDirectory)
             {
@@ -211,24 +315,13 @@ public sealed partial class SftpBrowserViewModel
     public async Task<string[]> PrepareItemsForDragAsync(System.Collections.IList remoteItems)
     {
         var localPaths = new System.Collections.Generic.List<string>();
-        string tempRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "NexusTermDragDrop");
-        
+        string tempRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "NexusTermDragDrop", Guid.NewGuid().ToString("N"));
+
         try
         {
             IsLoading = true;
             ErrorMessage = string.Empty;
 
-            if (System.IO.Directory.Exists(tempRoot))
-            {
-                try
-                {
-                    System.IO.Directory.Delete(tempRoot, true);
-                }
-                catch
-                {
-                    // Ignore errors if some files are locked in temp
-                }
-            }
             System.IO.Directory.CreateDirectory(tempRoot);
 
             foreach (var obj in remoteItems)
@@ -266,9 +359,16 @@ public sealed partial class SftpBrowserViewModel
         {
             IsLoading = true;
             ErrorMessage = string.Empty;
-            
+
             var details = await _sftpService.GetFileDetailsAsync(item.FullPath);
-            _eventAggregator.Publish(new ShowSftpPropertiesMessage(details));
+            _eventAggregator.Publish(new ShowSftpPropertiesMessage(
+                details,
+                onApply: async (path, octal, recursive, owner, group, sudoPassword) =>
+                {
+                    await _sftpService.ChangePermissionsAsync(path, octal, recursive, owner, group, sudoPassword);
+                    await LoadDirectoryAsync(_currentDirectory);
+                },
+                onPreview: (path, recursive) => _sftpService.PreviewPermissionChangeAsync(path, recursive)));
         }
         catch (Exception ex)
         {

@@ -46,4 +46,14 @@ public interface ICommandLibraryService
     /// Moves a user command down by one position in the custom commands list.
     /// </summary>
     bool MoveDownUserCommand(string id);
+
+    /// <summary>
+    /// Moves a system command up by one position in the persisted system command order.
+    /// </summary>
+    bool MoveUpSystemCommand(string id);
+
+    /// <summary>
+    /// Moves a system command down by one position in the persisted system command order.
+    /// </summary>
+    bool MoveDownSystemCommand(string id);
 }

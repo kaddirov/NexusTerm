@@ -79,7 +79,7 @@ public interface IDpapiVault
     /// </code>
     /// </example>
     Task<byte[]> EncryptAsync(SecureString plaintext);
-    
+
     /// <summary>
     /// Decrypts DPAPI-encrypted password bytes back to plaintext.
     /// </summary>

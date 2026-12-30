@@ -1,6 +1,6 @@
 # NexusTerm
 
-A Windows terminal multiplexer and remote connection manager built with WPF and .NET 8 (C# 12). It covers SSH, SFTP, RDP, and local shells in a single tabbed app, with a built-in importer for MobaXterm `.mobaconf` files.
+A Windows terminal multiplexer and remote connection manager built with WPF and .NET 8 (C# 12). It covers SSH, SFTP, RDP, and local shells in a single tabbed app.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![.NET 8.0](https://img.shields.io/badge/.NET-8.0-purple.svg)
@@ -11,7 +11,7 @@ A Windows terminal multiplexer and remote connection manager built with WPF and 
 - **SSH & local shells**: `xterm.js` hosted in WebView2 with native ConPTY. Tabs share a single WebView2 environment to keep memory usage down, and `CachedTabControl` keeps processes and scrollback alive when you switch tabs. Supports PowerShell 7+, Windows PowerShell, cmd.exe, and WSL.
 - **SFTP browser**: Dual-pane file manager with remote editing, drag-and-drop, recursive transfers, in-place search, and `sudo` elevation without passing passwords in command arguments.
 - **RDP**: Windows Remote Desktop sessions with multi-monitor, audio, and drive redirection.
-- **Session management**: Folders, tags, search/filter, duplicate, quick connect, and `.mobaconf` import from MobaXterm.
+- **Session management**: Folders, tags, search/filter, duplicate, and quick connect.
 - **UI**: Windows 11 Mica backdrop and 11 switchable themes.
 
 ## Security notes
@@ -31,7 +31,9 @@ NexusTerm/
 │   ├── Infrastructure/      # DPAPI vault, SSH.NET, ConPTY, P/Invoke, JSON repos, AES-GCM
 │   └── Presentation/        # WPF UI, MVVM, WebView2/xterm.js, themes
 ├── tests/
-│   └── NexusTerm.Domain.UnitTests/
+│   ├── NexusTerm.Domain.UnitTests/
+│   ├── NexusTerm.Application.UnitTests/
+│   └── NexusTerm.Infrastructure.UnitTests/
 └── docs/
     └── architecture/        # ADRs
 ```

@@ -77,7 +77,10 @@ public class AsyncRelayCommand : ICommand
     /// </summary>
     public async void Execute(object? parameter)
     {
-        if (!CanExecute(parameter)) return;
+        if (!CanExecute(parameter))
+        {
+            return;
+        }
 
         _isExecuting = true;
         RaiseCanExecuteChanged();

@@ -9,7 +9,7 @@ namespace NexusTerm.Presentation.Core;
 public abstract class ViewModelBase : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
-    
+
     /// <summary>
     /// Sets a property value and raises PropertyChanged if the value changed.
     /// </summary>
@@ -19,12 +19,12 @@ public abstract class ViewModelBase : INotifyPropertyChanged
         {
             return false;
         }
-        
+
         field = value;
         OnPropertyChanged(propertyName);
         return true;
     }
-    
+
     /// <summary>
     /// Raises the PropertyChanged event.
     /// </summary>

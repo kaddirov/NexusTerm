@@ -21,15 +21,20 @@ public static class UpdateService
 
     private static readonly HttpClient SharedHttpClient = CreateHttpClient();
 
+    public static Version CurrentVersion =>
+        Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0);
+
+    public static string CurrentVersionText =>
+        $"{CurrentVersion.Major}.{CurrentVersion.Minor}.{Math.Max(0, CurrentVersion.Build)}";
+
+    public static string StatusBarVersionText => $"NexusTerm V{CurrentVersionText}";
+
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("NexusTerm-Updater/1.1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"NexusTerm-Updater/{CurrentVersionText}");
         return client;
     }
-
-    public static Version CurrentVersion =>
-        Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 1, 0);
 
     public static UpdateInfo? LatestUpdate { get; private set; }
 
@@ -59,7 +64,9 @@ public static class UpdateService
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         using var response = await SharedHttpClient.GetAsync(LatestReleaseApiUrl, cts.Token);
         if (!response.IsSuccessStatusCode)
+        {
             return null;
+        }
 
         using var stream = await response.Content.ReadAsStreamAsync();
         using var doc = await JsonDocument.ParseAsync(stream);
@@ -67,13 +74,19 @@ public static class UpdateService
 
         string? tagName = root.TryGetProperty("tag_name", out var tagProp) ? tagProp.GetString() : null;
         if (string.IsNullOrWhiteSpace(tagName))
+        {
             return null;
+        }
 
         if (!TryParseReleaseVersion(tagName, out var latestVersion))
+        {
             return null;
+        }
 
         if (latestVersion <= CurrentVersion)
+        {
             return null;
+        }
 
         string? downloadUrl = null;
         if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
@@ -90,7 +103,9 @@ public static class UpdateService
         }
 
         if (string.IsNullOrEmpty(downloadUrl))
+        {
             return null;
+        }
 
         string notes = root.TryGetProperty("body", out var bodyProp) ? (bodyProp.GetString() ?? string.Empty) : string.Empty;
 

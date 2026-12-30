@@ -78,7 +78,11 @@ public class CommandPaletteViewModel : ViewModelBase
 
     private void MoveSelectionUp()
     {
-        if (SelectedItem == null || !FilteredItems.Any()) return;
+        if (SelectedItem == null || !FilteredItems.Any())
+        {
+            return;
+        }
+
         int index = FilteredItems.IndexOf(SelectedItem);
         if (index > 0)
         {
@@ -88,7 +92,11 @@ public class CommandPaletteViewModel : ViewModelBase
 
     private void MoveSelectionDown()
     {
-        if (SelectedItem == null || !FilteredItems.Any()) return;
+        if (SelectedItem == null || !FilteredItems.Any())
+        {
+            return;
+        }
+
         int index = FilteredItems.IndexOf(SelectedItem);
         if (index < FilteredItems.Count - 1)
         {
@@ -113,8 +121,8 @@ public class CommandPaletteViewModel : ViewModelBase
         }
         else
         {
-            var filtered = _allItems.Where(i => 
-                i.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) || 
+            var filtered = _allItems.Where(i =>
+                i.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
                 i.Subtitle.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
             FilteredItems = new ObservableCollection<CommandPaletteItem>(filtered);
         }

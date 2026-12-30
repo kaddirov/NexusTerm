@@ -204,7 +204,10 @@ public sealed class LinuxServerMetricsParser
         foreach (var line in lines)
         {
             var parts = line.Split(':', StringSplitOptions.TrimEntries);
-            if (parts.Length < 2) continue;
+            if (parts.Length < 2)
+            {
+                continue;
+            }
 
             string key = parts[0];
             string valStr = parts[1].Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
@@ -213,11 +216,26 @@ public sealed class LinuxServerMetricsParser
                 continue;
             }
 
-            if (key.Equals("MemTotal", StringComparison.OrdinalIgnoreCase)) memTotalKb = valKb;
-            else if (key.Equals("MemAvailable", StringComparison.OrdinalIgnoreCase)) memAvailableKb = valKb;
-            else if (key.Equals("MemFree", StringComparison.OrdinalIgnoreCase)) memFreeKb = valKb;
-            else if (key.Equals("Buffers", StringComparison.OrdinalIgnoreCase)) buffersKb = valKb;
-            else if (key.Equals("Cached", StringComparison.OrdinalIgnoreCase)) cachedKb = valKb;
+            if (key.Equals("MemTotal", StringComparison.OrdinalIgnoreCase))
+            {
+                memTotalKb = valKb;
+            }
+            else if (key.Equals("MemAvailable", StringComparison.OrdinalIgnoreCase))
+            {
+                memAvailableKb = valKb;
+            }
+            else if (key.Equals("MemFree", StringComparison.OrdinalIgnoreCase))
+            {
+                memFreeKb = valKb;
+            }
+            else if (key.Equals("Buffers", StringComparison.OrdinalIgnoreCase))
+            {
+                buffersKb = valKb;
+            }
+            else if (key.Equals("Cached", StringComparison.OrdinalIgnoreCase))
+            {
+                cachedKb = valKb;
+            }
         }
 
         if (memTotalKb <= 0)
@@ -235,7 +253,10 @@ public sealed class LinuxServerMetricsParser
             usedKb = memTotalKb - (memFreeKb + buffersKb + cachedKb);
         }
 
-        if (usedKb < 0) usedKb = 0;
+        if (usedKb < 0)
+        {
+            usedKb = 0;
+        }
 
         ramTotalGb = Math.Round(memTotalKb / (1024.0 * 1024.0), 2);
         ramUsedGb = Math.Round(usedKb / (1024.0 * 1024.0), 2);
@@ -258,10 +279,16 @@ public sealed class LinuxServerMetricsParser
         foreach (var rawLine in lines)
         {
             int colonIndex = rawLine.IndexOf(':');
-            if (colonIndex <= 0) continue;
+            if (colonIndex <= 0)
+            {
+                continue;
+            }
 
             string iface = rawLine.Substring(0, colonIndex).Trim();
-            if (iface.Equals("lo", StringComparison.OrdinalIgnoreCase)) continue;
+            if (iface.Equals("lo", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
 
             string data = rawLine.Substring(colonIndex + 1);
             var parts = data.Split(' ', StringSplitOptions.RemoveEmptyEntries);

@@ -23,7 +23,7 @@ public sealed class SessionManager
     /// Initializes a new instance of the <see cref="SessionManager"/> class.
     /// </summary>
     public SessionManager(
-        IDpapiVault vault, 
+        IDpapiVault vault,
         ICredentialRepository credentialRepository,
         ISessionHostFactory hostFactory,
         ISecureAuditLogger auditLogger,
@@ -43,11 +43,12 @@ public sealed class SessionManager
     /// <summary>Connects to a remote session and optionally an SFTP service concurrently.</summary>
     /// <param name="session">The session to connect to.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    public async Task<(ISessionHost Host, ISftpService? SftpService, Task? SftpConnectTask)> ConnectAsync(Session session, System.Threading.CancellationToken cancellationToken = default)
+    /// <param name="overrideUsername">Optional username to use when no credential is attached to the session.</param>
+    public async Task<(ISessionHost Host, ISftpService? SftpService, Task? SftpConnectTask)> ConnectAsync(Session session, System.Threading.CancellationToken cancellationToken = default, string? overrideUsername = null)
     {
         _logger.LogInformation("Connecting to session '{SessionName}' using protocol {Protocol} to {Host}:{Port}", session.Name, session.Protocol, session.Host, session.Port);
         // 1. Resolve credentials
-        string username = "root";
+        string username = !string.IsNullOrEmpty(overrideUsername) ? overrideUsername : "root";
         SecureString securePassword = new SecureString();
         string? privateKeyPath = null;
 
@@ -55,11 +56,11 @@ public sealed class SessionManager
         {
             var cred = await _credentialRepository.GetByIdAsync(session.CredentialId.Value);
             username = cred.Username;
-            
+
             securePassword = await _vault.DecryptAsync(cred.EncryptedPassword);
-            
+
             privateKeyPath = cred.PrivateKeyPath;
-            
+
             // Non-blocking credential access audit logging
             _ = _auditLogger.LogCredentialAccessAsync(cred.Id, cred.Name, $"Used for session: {session.Name}");
         }
@@ -112,7 +113,7 @@ public sealed class SessionManager
                     {
                         securePassword.Dispose();
                     }
-                }, cancellationToken);
+                });
             }
             else
             {
@@ -140,7 +141,9 @@ public sealed class SessionManager
     public async Task<(ISessionHost Host, ISftpService? SftpService, Task? SftpConnectTask)> ConnectUriAsync(string connectionUri, System.Threading.CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(connectionUri))
+        {
             throw new ArgumentException("Connection URI cannot be empty.");
+        }
 
         // Fallback if schema is missing (e.g., admin@192.168.1.50)
         if (!connectionUri.Contains("://"))
@@ -149,7 +152,9 @@ public sealed class SessionManager
         }
 
         if (!Uri.TryCreate(connectionUri, UriKind.Absolute, out var uri))
+        {
             throw new ArgumentException("Invalid connection URI format.");
+        }
 
         string host = uri.Host;
         int port = uri.Port;
@@ -176,8 +181,8 @@ public sealed class SessionManager
 
         string sessionName = $"Quick Connect: {host}";
         var session = new Session(sessionName, host, port, protocol, credentialId: credentialId);
-        
-        return await ConnectAsync(session, cancellationToken);
+
+        return await ConnectAsync(session, cancellationToken, string.IsNullOrEmpty(username) ? null : username);
     }
 
 }

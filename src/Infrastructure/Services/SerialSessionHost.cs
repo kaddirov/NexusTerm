@@ -95,7 +95,9 @@ public sealed class SerialSessionHost : ISessionHost
     public void SendInput(string text)
     {
         if (_disposed || !_serialPort.IsOpen)
+        {
             return;
+        }
 
         try
         {
@@ -155,7 +157,11 @@ public sealed class SerialSessionHost : ISessionHost
     /// <inheritdoc/>
     public void Dispose()
     {
-        if (_disposed) return;
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
 
         _cts.Cancel();

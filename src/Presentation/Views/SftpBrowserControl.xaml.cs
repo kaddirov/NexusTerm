@@ -18,16 +18,52 @@ public partial class SftpBrowserControl : System.Windows.Controls.UserControl
         InitializeComponent();
     }
 
+    private void TransfersListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is System.Windows.Controls.ListView lv &&
+            lv.SelectedItem is SftpTransferItem transfer &&
+            !transfer.IsUpload &&
+            !string.IsNullOrWhiteSpace(transfer.DestinationPath) &&
+            System.IO.File.Exists(transfer.DestinationPath))
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(transfer.DestinationPath)
+                {
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to open downloaded file: {ex.Message}");
+            }
+        }
+    }
+
     private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
     {
         DependencyObject parentObject = VisualTreeHelper.GetParent(child);
-        if (parentObject == null) return null;
-        if (parentObject is T parent) return parent;
+        if (parentObject == null)
+        {
+            return null;
+        }
+
+        if (parentObject is T parent)
+        {
+            return parent;
+        }
+
         return FindVisualParent<T>(parentObject);
     }
 
     private void OnListViewPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (e.ClickCount >= 2)
+        {
+            _startPoint = new System.Windows.Point(-100, -100);
+            return;
+        }
+
         _startPoint = e.GetPosition(null);
         var clickedItem = FindVisualParent<System.Windows.Controls.ListViewItem>((DependencyObject)e.OriginalSource);
         if (clickedItem == null)

@@ -54,11 +54,12 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
     }
 
     /// <inheritdoc/>
-    public async Task ExportAsync(string filePath, string password)
+    public async Task ExportAsync(string filePath, string password, IReadOnlyCollection<Guid>? selectedCredentialIds = null)
     {
         _logger.LogInformation("Starting configuration export to '{FilePath}'", filePath);
         var sessions = await _sessionRepository.GetAllAsync();
         var credentials = await _credentialRepository.GetAllAsync();
+        HashSet<Guid>? allowedIds = selectedCredentialIds != null ? new HashSet<Guid>(selectedCredentialIds) : null;
         var settings = _settingsRepository.LoadSettings();
 
         var exportDto = new ConfigurationExportDto
@@ -100,6 +101,20 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
 
         foreach (var cred in credentials)
         {
+            if (allowedIds != null && !allowedIds.Contains(cred.Id))
+            {
+                exportDto.Credentials.Add(new CredentialExportDto
+                {
+                    Id = cred.Id,
+                    Name = cred.Name,
+                    Username = string.Empty,
+                    PlaintextPassword = string.Empty,
+                    SupportedProtocols = cred.SupportedProtocols,
+                    IconKey = cred.IconKey
+                });
+                continue;
+            }
+
             var credDto = new CredentialExportDto
             {
                 Id = cred.Id,
@@ -129,7 +144,7 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
                 string fileName = Path.GetFileName(cred.PrivateKeyPath);
                 string uniqueFileName = $"{cred.Id}_{fileName}";
                 credDto.PrivateKeyFileName = uniqueFileName;
-                
+
                 try
                 {
                     byte[] keyContent = await File.ReadAllBytesAsync(cred.PrivateKeyPath);
@@ -183,8 +198,8 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
             try
             {
                 var iconFiles = Directory.GetFiles(iconsDir, "*.*")
-                    .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || 
-                                f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
+                    .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                                f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
                                 f.EndsWith(".ico", StringComparison.OrdinalIgnoreCase));
                 foreach (var file in iconFiles)
                 {
@@ -234,7 +249,10 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
             string json = System.Text.Encoding.UTF8.GetString(configJson);
             var importDto = JsonSerializer.Deserialize<ConfigurationExportDto>(json);
 
-            if (importDto == null) throw new InvalidOperationException("Failed to deserialize configuration.");
+            if (importDto == null)
+            {
+                throw new InvalidOperationException("Failed to deserialize configuration.");
+            }
 
             // Restore Settings
             var settings = _settingsRepository.LoadSettings();
@@ -248,25 +266,26 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
             {
                 settings.Ssh.KnownHosts[host.Key] = host.Value;
             }
-            _settingsRepository.SaveSettings(settings);
-
-            // Setup local storage for keys
+            // Setup local storage path for keys
             string appDataDir = NexusTerm.Domain.Common.AppDataPaths.SshKeysDirectory;
-            if (!Directory.Exists(appDataDir)) Directory.CreateDirectory(appDataDir);
+            var preparedKeys = new List<(string Path, byte[] Data)>();
+            var preparedCredentials = new List<Credential>();
+            if (!Directory.Exists(appDataDir))
+            {
+                Directory.CreateDirectory(appDataDir);
+            }
 
-            // Clear existing credentials and sessions before importing
-            foreach (var existingCred in await _credentialRepository.GetAllAsync())
-            {
-                await _credentialRepository.DeleteAsync(existingCred.Id);
-            }
-            foreach (var existingSession in await _sessionRepository.GetAllAsync())
-            {
-                await _sessionRepository.DeleteAsync(existingSession.Id);
-            }
+            // Existing credentials and sessions are cleared only after all items are prepared below
 
             // Restore Credentials
             foreach (var credDto in importDto.Credentials)
             {
+                if (string.IsNullOrWhiteSpace(credDto.Username))
+                {
+                    _logger.LogInformation("Skipping credential stub '{CredentialName}' ({CredentialId}) because username is empty", credDto.Name, credDto.Id);
+                    continue;
+                }
+
                 string? localKeyPath = null;
                 if (!string.IsNullOrEmpty(credDto.PrivateKeyFileName) && binaryFiles.TryGetValue(credDto.PrivateKeyFileName, out byte[]? keyData))
                 {
@@ -280,13 +299,13 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
                         // Decrypt key data using import password
                         decryptedKeyData = _aesService.Decrypt(keyData, password);
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // Fallback for backwards compatibility with unencrypted legacy backups
-                        decryptedKeyData = keyData;
+                        _logger.LogError(ex, "Failed to decrypt private key '{PrivateKeyFileName}'", safeFileName);
+                        throw;
                     }
 
-                    await File.WriteAllBytesAsync(localKeyPath, decryptedKeyData);
+                    preparedKeys.Add((localKeyPath, decryptedKeyData));
                 }
 
                 // Re-encrypt for current machine DPAPI
@@ -295,7 +314,10 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
                 {
                     if (credDto.PlaintextPassword != null)
                     {
-                        foreach (char c in credDto.PlaintextPassword) securePwd.AppendChar(c);
+                        foreach (char c in credDto.PlaintextPassword)
+                        {
+                            securePwd.AppendChar(c);
+                        }
                     }
                     securePwd.MakeReadOnly();
                     encryptedPwd = await _dpapiVault.EncryptAsync(securePwd);
@@ -311,32 +333,56 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
                     id: credDto.Id
                 );
 
+                preparedCredentials.Add(cred);
+            }
+
+            // Prepare Sessions in memory and then commit
+            var preparedSessions = importDto.Sessions.Select(sessDto => new Session(
+                name: sessDto.Name,
+                host: sessDto.Host,
+                port: sessDto.Port,
+                protocol: sessDto.Protocol,
+                id: sessDto.Id,
+                credentialId: sessDto.CredentialId,
+                iconKey: sessDto.IconKey,
+                useLegacyMode: sessDto.UseLegacyMode,
+                options: sessDto.Options,
+                folderPath: sessDto.FolderPath
+            )).ToList();
+
+            _settingsRepository.SaveSettings(settings);
+
+            foreach (var existingCred in await _credentialRepository.GetAllAsync())
+            {
+                await _credentialRepository.DeleteAsync(existingCred.Id);
+            }
+            foreach (var existingSession in await _sessionRepository.GetAllAsync())
+            {
+                await _sessionRepository.DeleteAsync(existingSession.Id);
+            }
+
+            foreach (var (keyPath, keyBytes) in preparedKeys)
+            {
+                await File.WriteAllBytesAsync(keyPath, keyBytes);
+            }
+
+            foreach (var cred in preparedCredentials)
+            {
                 await _credentialRepository.SaveAsync(cred);
             }
 
-            // Restore Sessions
-            foreach (var sessDto in importDto.Sessions)
+            foreach (var session in preparedSessions)
             {
-                var session = new Session(
-                    name: sessDto.Name,
-                    host: sessDto.Host,
-                    port: sessDto.Port,
-                    protocol: sessDto.Protocol,
-                    id: sessDto.Id,
-                    credentialId: sessDto.CredentialId,
-                    iconKey: sessDto.IconKey,
-                    useLegacyMode: sessDto.UseLegacyMode,
-                    options: sessDto.Options,
-                    folderPath: sessDto.FolderPath
-                );
-
                 await _sessionRepository.SaveAsync(session);
             }
 
             // Restore tree_order.json and folders.json
             string targetTreeOrderPath = NexusTerm.Domain.Common.AppDataPaths.TreeOrderFilePath;
             string? treeDir = Path.GetDirectoryName(targetTreeOrderPath);
-            if (!string.IsNullOrEmpty(treeDir) && !Directory.Exists(treeDir)) Directory.CreateDirectory(treeDir);
+            if (!string.IsNullOrEmpty(treeDir) && !Directory.Exists(treeDir))
+            {
+                Directory.CreateDirectory(treeDir);
+            }
 
             if (binaryFiles.TryGetValue("tree_order.json", out byte[]? treeOrderData))
             {
@@ -357,7 +403,11 @@ public sealed class ConfigurationBackupService : IConfigurationBackupService
                 {
                     string rawFileName = binFile.Key.Substring(5); // Remove "icon_"
                     string iconFileName = Path.GetFileName(rawFileName); // Sanitize path traversal
-                    if (!Directory.Exists(targetIconsDir)) Directory.CreateDirectory(targetIconsDir);
+                    if (!Directory.Exists(targetIconsDir))
+                    {
+                        Directory.CreateDirectory(targetIconsDir);
+                    }
+
                     string targetIconPath = Path.Combine(targetIconsDir, iconFileName);
                     await File.WriteAllBytesAsync(targetIconPath, binFile.Value);
                 }

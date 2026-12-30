@@ -6,7 +6,7 @@ namespace NexusTerm.Domain.UnitTests;
 
 public sealed class LinuxServerMetricsParserTests
 {
-    private const string SampleRawProcOutput = 
+    private const string SampleRawProcOutput =
 @"cpu  10000 200 3000 80000 500 100 200 0 0 0
 ===MEM===
 MemTotal:       16384000 kB
@@ -21,7 +21,7 @@ Inter-|   Receive                                                |  Transmit
   eth0: 100000000 10000   0    0    0     0          0         0 50000000   5000    0    0    0     0       0          0
 ";
 
-    private const string SecondSampleRawProcOutput = 
+    private const string SecondSampleRawProcOutput =
 @"cpu  11000 200 3500 82000 500 100 200 0 0 0
 ===MEM===
 MemTotal:       16384000 kB
@@ -54,7 +54,7 @@ Inter-|   Receive                                                |  Transmit
     public void Parse_WithTwoConsecutiveSamples_CalculatesDeltaCpuAccurately()
     {
         var parser = new LinuxServerMetricsParser();
-        
+
         // First sample establishes baseline
         var first = parser.Parse(SampleRawProcOutput);
         Assert.NotNull(first);
@@ -72,7 +72,7 @@ Inter-|   Receive                                                |  Transmit
     public void Parse_WithOldKernelWithoutMemAvailable_UsesFreeBuffersCachedFallback()
     {
         var parser = new LinuxServerMetricsParser();
-        const string oldKernelOutput = 
+        const string oldKernelOutput =
 @"cpu  5000 0 1000 20000 0 0 0 0 0 0
 ===MEM===
 MemTotal:       8388608 kB

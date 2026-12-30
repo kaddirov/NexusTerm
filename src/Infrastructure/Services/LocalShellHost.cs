@@ -160,7 +160,11 @@ public sealed class LocalShellHost : ISessionHost
 
     private void FlushPendingOutput()
     {
-        if (_dataReceived == null) return;
+        if (_dataReceived == null)
+        {
+            return;
+        }
+
         string? buffered = null;
         lock (_pendingOutput)
         {
@@ -170,7 +174,10 @@ public sealed class LocalShellHost : ISessionHost
                 _pendingOutput.Clear();
             }
         }
-        if (buffered != null) _dataReceived.Invoke(buffered);
+        if (buffered != null)
+        {
+            _dataReceived.Invoke(buffered);
+        }
     }
 
     /// <summary>
@@ -178,7 +185,11 @@ public sealed class LocalShellHost : ISessionHost
     /// </summary>
     public void Dispose()
     {
-        if (_isDisposed) return;
+        if (_isDisposed)
+        {
+            return;
+        }
+
         _isDisposed = true;
 
         try

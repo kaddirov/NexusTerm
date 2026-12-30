@@ -32,15 +32,19 @@ public partial class App : System.Windows.Application
             string logPath = System.IO.Path.Combine(logDir, "log-.txt");
 
             Serilog.Log.Logger = new Serilog.LoggerConfiguration()
+#if DEBUG
                 .MinimumLevel.Debug()
+#else
+                .MinimumLevel.Information()
+#endif
                 .WriteTo.File(
                     logPath,
                     rollingInterval: Serilog.RollingInterval.Day,
-                    retainedFileCountLimit: 31,
+                    retainedFileCountLimit: 14,
                     outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
                 .CreateLogger();
 
-            Serilog.Log.Information("NexusTerm process {PID} starting up (Portable={IsPortable})...", 
+            Serilog.Log.Information("NexusTerm process {PID} starting up (Portable={IsPortable})...",
                 Environment.ProcessId, NexusTerm.Domain.Common.AppDataPaths.IsPortableMode);
         }
         catch (Exception ex)
@@ -98,6 +102,14 @@ public partial class App : System.Windows.Application
             // Create and show main window
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
+
+            // If launched by double-clicking a .ntbx backup file, open the import dialog pre-filled.
+            var ntbxPath = Array.Find(e.Args, arg =>
+                arg.EndsWith(".ntbx", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(arg));
+            if (!string.IsNullOrEmpty(ntbxPath))
+            {
+                _ = mainWindow.Dispatcher.InvokeAsync(async () => await HandleBackupFileLaunchAsync(mainWindow, ntbxPath));
+            }
         }
         catch (Exception ex)
         {
@@ -115,6 +127,13 @@ public partial class App : System.Windows.Application
 
         // ─── Backend & Infrastructure Core ───
         services.AddInfrastructureServices();
+        services.AddSingleton<Func<NexusTerm.Domain.Models.Session, string, System.Security.SecureString, TimeSpan, NexusTerm.Domain.Models.AppSettings, ISessionHost>>(
+            sp => (session, username, password, timeout, appSettings) =>
+            {
+                var rdp = new RdpHost(sp.GetRequiredService<ICrashLogger>(), appSettings);
+                rdp.Start(session, username, password, timeout);
+                return rdp;
+            });
 
         // ─── Presentation Specific Services ───
         services.AddSingleton<NexusTerm.Application.Interfaces.IDialogService, NexusTerm.Presentation.Services.WpfDialogService>();
@@ -132,11 +151,10 @@ public partial class App : System.Windows.Application
         services.AddTransient<Func<IconPickerViewModel>>(sp => () => sp.GetRequiredService<IconPickerViewModel>());
         services.AddTransient<NewSessionViewModel>();
         services.AddTransient<Func<NewSessionViewModel>>(sp => () => sp.GetRequiredService<NewSessionViewModel>());
-        
-        services.AddTransient<SftpBrowserViewModel>(sp => throw new InvalidOperationException("Use Factory"));
+
         services.AddTransient<Func<NexusTerm.Application.Interfaces.ISftpService, SftpBrowserViewModel>>(
             sp => sftpService => new SftpBrowserViewModel(
-                sftpService, 
+                sftpService,
                 sp.GetRequiredService<NexusTerm.Application.Interfaces.IDialogService>(),
                 sp.GetRequiredService<NexusTerm.Presentation.Core.IEventAggregator>()));
 
@@ -144,6 +162,7 @@ public partial class App : System.Windows.Application
         services.AddTransient<Func<CredentialManagerViewModel>>(sp => () => sp.GetRequiredService<CredentialManagerViewModel>());
         services.AddSingleton<SidebarViewModel>();
         services.AddSingleton<CommandPaletteViewModel>();
+        services.AddSingleton<NexusTerm.Application.Interfaces.ICommandHistoryRepository, NexusTerm.Infrastructure.Persistence.JsonCommandHistoryRepository>();
         services.AddSingleton<TabManagerViewModel>();
         services.AddSingleton<ConnectionViewModel>();
         services.AddSingleton<MainWindowViewModel>();
@@ -178,7 +197,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            var logger = _serviceProvider?.GetService<NexusTerm.Application.Interfaces.ICrashLogger>() 
+            var logger = _serviceProvider?.GetService<NexusTerm.Application.Interfaces.ICrashLogger>()
                           ?? new NexusTerm.Infrastructure.Logging.CrashLogger();
             logger.LogCrash(e.Exception, "Unobserved Task");
         }
@@ -189,16 +208,62 @@ public partial class App : System.Windows.Application
         e.SetObserved(); // Prevent process termination
     }
 
+    private async Task HandleBackupFileLaunchAsync(MainWindow owner, string ntbxPath)
+    {
+        if (_serviceProvider == null)
+        {
+            return;
+        }
+
+        var dialogService = _serviceProvider.GetRequiredService<NexusTerm.Application.Interfaces.IDialogService>();
+        var backupService = _serviceProvider.GetRequiredService<NexusTerm.Application.Interfaces.IConfigurationBackupService>();
+        var loc = _serviceProvider.GetRequiredService<NexusTerm.Application.Interfaces.ILocalizationService>();
+        var toast = _serviceProvider.GetRequiredService<IToastService>();
+
+        var vm = new BackupDialogViewModel(isExport: false, dialogService: dialogService) { FilePath = ntbxPath };
+        var dialog = new Views.BackupDialogWindow(vm) { Owner = owner };
+        dialog.ShowDialog();
+
+        if (!vm.DialogResult)
+        {
+            return;
+        }
+
+        var title = loc.GetString("Common_Warning", "Attention");
+        var message = loc.GetString("Msg_ImportOverwriteConfirm", "L'importation va écraser votre configuration actuelle (Sessions, Identifiants, Paramètres).\n\nSouhaitez-vous continuer ?");
+        if (!await dialogService.ShowConfirmationAsync(title, message))
+        {
+            return;
+        }
+
+        try
+        {
+            await backupService.ImportAsync(vm.FilePath, vm.Password);
+            toast.Success(loc.GetString("Msg_ConfigImportSuccess", "Configuration importée ! Redémarrage..."));
+            await Task.Delay(1000);
+            var exePath = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(exePath))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exePath) { UseShellExecute = true });
+            }
+            Shutdown();
+        }
+        catch (Exception ex)
+        {
+            toast.Error(loc.Format("Msg_ConfigImportFailed", ex.Message));
+        }
+    }
+
     private void LogCrash(Exception ex, string context)
     {
         try
         {
-            var logger = _serviceProvider?.GetService<NexusTerm.Application.Interfaces.ICrashLogger>() 
+            var logger = _serviceProvider?.GetService<NexusTerm.Application.Interfaces.ICrashLogger>()
                           ?? new NexusTerm.Infrastructure.Logging.CrashLogger(); // Fallback if DI failed
-            
+
             // Synchronous call to avoid deadlocks in crash handler
             var logPath = logger.LogCrash(ex, context);
-            
+
             if (Current != null && Current.Dispatcher != null)
             {
                 if (Current.Dispatcher.CheckAccess())
@@ -254,8 +319,8 @@ public partial class App : System.Windows.Application
         {
             message += $"Crash log saved to:\n{logPath}";
         }
-        
-        
+
+
         NexusTerm.Presentation.Views.CustomMessageBox.Show(message, "NexusTerm Crash Report", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
     }
 
@@ -267,11 +332,11 @@ public partial class App : System.Windows.Application
             Console.WriteLine("Startup Error: " + inner.Message);
             inner = inner.InnerException;
         }
-        
+
         // Try to log via fallback logger
         new NexusTerm.Infrastructure.Logging.CrashLogger().LogCrash(ex, "Startup");
-        
-        
+
+
         NexusTerm.Presentation.Views.CustomMessageBox.Show($"Critical Startup Error: {ex.Message}", "NexusTerm Error", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
         Shutdown(1);
     }

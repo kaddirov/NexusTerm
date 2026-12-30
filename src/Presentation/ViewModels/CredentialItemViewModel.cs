@@ -65,7 +65,7 @@ public sealed class CredentialItemViewModel : ViewModelBase
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _getPasswordUseCase = getPasswordUseCase ?? throw new ArgumentNullException(nameof(getPasswordUseCase));
-        
+
         TogglePasswordVisibilityCommand = new AsyncRelayCommand(TogglePasswordVisibilityAsync);
     }
 

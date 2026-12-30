@@ -20,30 +20,45 @@
             <StackPanel Margin="4">
                 <!-- Line 1: Buttons -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                    <Button Command="{Binding GoUpCommand}" Content="⮝" FontSize="13" Width="28" Height="28" Padding="2" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_GoUp}"/>
-                    <Button Command="{Binding RefreshCommand}" Content="🔄" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Common_Refresh}"/>
-                    <Button Command="{Binding ToggleBookmarkCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" ToolTip="Ajouter / retirer ce dossier des favoris SFTP">
-                        <TextBlock FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="☆" />
-                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                    <Button Command="{Binding GoUpCommand}" Width="28" Height="28" Padding="2" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_GoUp}" AutomationProperties.Name="{DynamicResource Sftp_GoUp}">
+                        <Path Data="{StaticResource Geom_ArrowUp}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Command="{Binding RefreshCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Common_Refresh}" AutomationProperties.Name="{DynamicResource Common_Refresh}">
+                        <Path Data="{StaticResource Geom_Refresh}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Command="{Binding ToggleBookmarkCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" ToolTip="Ajouter / retirer ce dossier des favoris SFTP" AutomationProperties.Name="Ajouter / retirer ce dossier des favoris SFTP">
+                        <Path Data="{StaticResource Geom_Star}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}" />
+                                    <Setter Property="Fill" Value="Transparent" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsCurrentPathBookmarked}" Value="True">
-                                            <Setter Property="Text" Value="★" />
-                                            <Setter Property="Foreground" Value="#F59E0B" />
+                                            <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
+                                            <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                            </Path.Style>
+                        </Path>
                     </Button>
                     <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="4,4" />
-                    <Button Command="{Binding CreateFileCommand}" Content="📄+" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFile}"/>
-                    <Button Command="{Binding CreateDirectoryCommand}" Content="📁+" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFolder}"/>
+                    <Button Command="{Binding CreateFileCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFile}" AutomationProperties.Name="{DynamicResource Sftp_NewFile}">
+                        <Path Data="{StaticResource Geom_FilePlus}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Command="{Binding CreateDirectoryCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_NewFolder}" AutomationProperties.Name="{DynamicResource Sftp_NewFolder}">
+                        <Path Data="{StaticResource Geom_FolderPlus}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
                     <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="4,4" />
-                    <Button Command="{Binding UploadCommand}" Content="📤" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_Upload}"/>
-                    <Button Command="{Binding DownloadCommand}" Content="📥" FontSize="12" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_Download}"/>
+                    <Button Command="{Binding UploadCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_Upload}" AutomationProperties.Name="{DynamicResource Sftp_Upload}">
+                        <Path Data="{StaticResource Geom_Upload}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Command="{Binding DownloadCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="{DynamicResource Sftp_Download}" AutomationProperties.Name="{DynamicResource Sftp_Download}">
+                        <Path Data="{StaticResource Geom_Download}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Command="{Binding SyncDirectoryCommand}" Width="28" Height="28" Padding="2" Margin="2,0,0,0" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource PrimaryTextBrush}" ToolTip="Synchroniser un dossier local ↔ distant" AutomationProperties.Name="Synchroniser un dossier local ↔ distant">
+                        <Path Data="{StaticResource Geom_ArrowLeftRight}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
                 </StackPanel>
  
                 <!-- Line 2: Path bar -->
@@ -53,40 +68,76 @@
 
                 <!-- Line 3: Search / Filter bar & Options -->
                 <StackPanel Margin="0,4,0,0">
-                    <!-- Search Textbox -->
-                    <Grid>
-                        <TextBox Style="{DynamicResource DarkTextBoxStyle}"
-                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
-                                 VerticalAlignment="Center" Padding="12,0,28,0" Tag="{DynamicResource Sftp_SearchPlaceholder}">
-                            <TextBox.InputBindings>
-                                <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
-                            </TextBox.InputBindings>
-                        </TextBox>
-                        <TextBlock Text="🔍" FontSize="12"
-                                   Foreground="{DynamicResource MutedTextBrush}" 
-                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0" IsHitTestVisible="False" />
-                    </Grid>
+                    <!-- Search Textbox (Model 2: compact pill inside input) -->
+                    <Border Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderHoverBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="8,2,4,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Path Grid.Column="0"
+                                  Data="{StaticResource Geom_Search}"
+                                  Stroke="{DynamicResource AccentBrush}"
+                                  StrokeThickness="1.75"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stretch="Uniform" Width="13" Height="13"
+                                  VerticalAlignment="Center" Margin="0,0,6,0" IsHitTestVisible="False" />
+                            <TextBox Grid.Column="1"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     VerticalAlignment="Center" Padding="0,4"
+                                     Tag="{DynamicResource Sftp_SearchPlaceholder}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Grid.Column="2"
+                                    Content="OK"
+                                    Command="{Binding SearchCommand}"
+                                    ToolTip="{DynamicResource Sftp_SearchBtn}" AutomationProperties.Name="{DynamicResource Sftp_SearchBtn}"
+                                    Cursor="Hand"
+                                    Margin="4,0,0,0"
+                                    Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{DynamicResource TertiaryBackgroundBrush}"
+                                                BorderBrush="{DynamicResource BorderHoverBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="8,3">
+                                            <TextBlock Text="{TemplateBinding Content}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button Grid.Column="2"
+                                    Command="{Binding CancelCommand}"
+                                    Style="{DynamicResource GhostButtonStyle}"
+                                    Foreground="{DynamicResource DangerBrush}"
+                                    Padding="6,2"
+                                    ToolTip="{DynamicResource Sftp_CancelBtn}" AutomationProperties.Name="{DynamicResource Sftp_CancelBtn}"
+                                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Path Data="{StaticResource Geom_X}" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.75" Width="10" Height="10" Stretch="Uniform" />
+                            </Button>
+                        </Grid>
+                    </Border>
 
                     <!-- Search Global Scope Option -->
-                    <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <CheckBox Grid.Column="0" Content="{DynamicResource Sftp_EntireMachine}" 
-                                  IsChecked="{Binding IsEntireMachineSearch, Mode=TwoWay}"
-                                  VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" />
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding IsEntireMachineSearch, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <Button Height="24" Padding="8,0" Content="{DynamicResource Sftp_SearchBtn}"
-                                    Command="{Binding SearchCommand}" Style="{DynamicResource ButtonStyle}"
-                                    Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
-                            <Button Height="24" Padding="8,0" Content="{DynamicResource Sftp_CancelBtn}"
-                                    Command="{Binding CancelCommand}" Style="{DynamicResource GhostButtonStyle}" Foreground="{DynamicResource DangerBrush}"
-                                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Grid>
+                    <CheckBox Content="{DynamicResource Sftp_EntireMachine}"
+                              IsChecked="{Binding IsEntireMachineSearch, Mode=TwoWay}"
+                              Margin="0,4,0,0"
+                              VerticalAlignment="Center"
+                              Foreground="{DynamicResource PrimaryTextBrush}" />
 
                     <!-- Auto-Follow Terminal CheckBox -->
                     <CheckBox Content="{DynamicResource Sftp_AutoFollowTerminal}"
@@ -125,7 +176,7 @@
                                                 Background="Transparent" BorderThickness="0"
                                                 Foreground="{DynamicResource MutedTextBrush}"
                                                 FontSize="9" Cursor="Hand" Padding="3,0,0,0"
-                                                ToolTip="Retirer des favoris" />
+                                                ToolTip="Retirer des favoris" AutomationProperties.Name="Retirer des favoris" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -152,51 +203,51 @@
                     <ContextMenu>
                         <MenuItem Header="{DynamicResource Sftp_CdInTerminal}" Command="{Binding ChangeTerminalDirectoryCommand}" CommandParameter="{Binding SelectedFile}">
                             <MenuItem.Icon>
-                                <TextBlock Text="💻" FontSize="13" Foreground="{DynamicResource AccentBrush}" />
+                                <Path Data="{StaticResource Geom_Terminal}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="{DynamicResource Sftp_Download}" Command="{Binding DownloadCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="📥" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_Download}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="{DynamicResource Sftp_NewFile}" Command="{Binding CreateFileCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="📄+" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_FilePlus}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{DynamicResource Sftp_NewFolder}" Command="{Binding CreateDirectoryCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="📁+" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_FolderPlus}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{DynamicResource Common_Edit}" Command="{Binding EditFileCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="✏️" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_Pencil}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{DynamicResource IconPicker_Rename}" Command="{Binding RenameCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="🏷️" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_Tag}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{DynamicResource Common_Delete}" Command="{Binding DeleteCommand}" Foreground="{DynamicResource DangerBrush}">
                             <MenuItem.Icon>
-                                <TextBlock Text="🗑️" FontSize="13" Foreground="{DynamicResource DangerBrush}" />
+                                <Path Data="{StaticResource Geom_Trash}" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="{DynamicResource Common_Refresh}" Command="{Binding RefreshCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="🔄" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_Refresh}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="{DynamicResource Sftp_PropertiesTitle}" Command="{Binding ShowPropertiesCommand}">
                             <MenuItem.Icon>
-                                <TextBlock Text="ℹ️" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <Path Data="{StaticResource Geom_Info}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
@@ -256,7 +307,9 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <ListView ItemsSource="{Binding ActiveTransfers}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}">
+                <ListView ItemsSource="{Binding ActiveTransfers}"
+                          MouseDoubleClick="TransfersListView_MouseDoubleClick"
+                          Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}">
                     <ListView.View>
                         <GridView>
                             <GridViewColumn Header="{DynamicResource Sftp_ColFile}" Width="110" DisplayMemberBinding="{Binding FileName}"/>
@@ -319,16 +372,28 @@
                             <GridViewColumn Header="{DynamicResource Sftp_ColAction}" Width="45">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Content="✕" 
-                                                Command="{Binding CancelCommand}"
-                                                Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibilityConverter}}"
-                                                Style="{DynamicResource GhostButtonStyle}"
-                                                Foreground="{DynamicResource DangerBrush}"
-                                                FontWeight="Bold"
-                                                FontSize="11"
-                                                Width="22" Height="18"
-                                                Padding="0"
-                                                ToolTip="{DynamicResource Sftp_CancelTransferTooltip}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="↻"
+                                                    Command="{Binding ResumeCommand}"
+                                                    Visibility="{Binding CanResume, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                    Style="{DynamicResource GhostButtonStyle}"
+                                                    Foreground="{DynamicResource AccentBrush}"
+                                                    FontWeight="Bold"
+                                                    FontSize="12"
+                                                    Width="22" Height="18"
+                                                    Padding="0"
+                                                    ToolTip="{DynamicResource Sftp_ResumeTransferTooltip}" AutomationProperties.Name="{DynamicResource Sftp_ResumeTransferTooltip}" />
+                                            <Button Content="✕"
+                                                    Command="{Binding CancelCommand}"
+                                                    Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                    Style="{DynamicResource GhostButtonStyle}"
+                                                    Foreground="{DynamicResource DangerBrush}"
+                                                    FontWeight="Bold"
+                                                    FontSize="11"
+                                                    Width="22" Height="18"
+                                                    Padding="0"
+                                                    ToolTip="{DynamicResource Sftp_CancelTransferTooltip}" AutomationProperties.Name="{DynamicResource Sftp_CancelTransferTooltip}" />
+                                        </StackPanel>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>

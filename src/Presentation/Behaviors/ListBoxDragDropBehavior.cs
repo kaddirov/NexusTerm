@@ -81,7 +81,7 @@ public class ListBoxDragDropBehavior : Behavior<System.Windows.Controls.ListBox>
                                 }
                             }
                         }
-                        
+
                         if (selectedItems.Count > 1)
                         {
                             DragDrop.DoDragDrop(listBoxItem, selectedItems, System.Windows.DragDropEffects.Move);
@@ -173,7 +173,7 @@ public class ListBoxDragDropBehavior : Behavior<System.Windows.Controls.ListBox>
                         _currentDragOverNode = targetNode;
                         _currentDragOverNode.IsDragOver = true;
                     }
-                    
+
                     if (_currentDragOverNode != null)
                     {
                         _currentDragOverNode.DragOverPosition = position;
@@ -218,7 +218,10 @@ public class ListBoxDragDropBehavior : Behavior<System.Windows.Controls.ListBox>
             }
         }
 
-        if (sourceNodes.Count == 0) return;
+        if (sourceNodes.Count == 0)
+        {
+            return;
+        }
 
         var listBoxItem = FindAncestor<ListBoxItem>((DependencyObject)e.OriginalSource);
         SessionTreeNodeViewModel? targetNode = null;

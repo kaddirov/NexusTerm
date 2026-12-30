@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NexusTerm.Infrastructure.Un
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NexusTerm.Application.UnitTests", "tests\NexusTerm.Application.UnitTests\NexusTerm.Application.UnitTests.csproj", "{6FC15919-D892-4E62-B2AA-DE832EFFDF29}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NexusTerm.Presentation.UnitTests", "tests\NexusTerm.Presentation.UnitTests\NexusTerm.Presentation.UnitTests.csproj", "{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{6FC15919-D892-4E62-B2AA-DE832EFFDF29}.Release|x64.Build.0 = Release|Any CPU
 		{6FC15919-D892-4E62-B2AA-DE832EFFDF29}.Release|x86.ActiveCfg = Release|Any CPU
 		{6FC15919-D892-4E62-B2AA-DE832EFFDF29}.Release|x86.Build.0 = Release|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Debug|x64.Build.0 = Debug|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Debug|x86.Build.0 = Debug|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Release|x64.ActiveCfg = Release|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Release|x64.Build.0 = Release|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Release|x86.ActiveCfg = Release|Any CPU
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{AE415FB2-7192-4D8E-C410-2C3D4E5F6071} = {5F9C0B6D-2C4D-5E3F-9A6B-7D8E9F0A1B2C}
 		{7B8485AF-FE20-4A65-B1D9-994B8F9723E3} = {5F9C0B6D-2C4D-5E3F-9A6B-7D8E9F0A1B2C}
 		{6FC15919-D892-4E62-B2AA-DE832EFFDF29} = {5F9C0B6D-2C4D-5E3F-9A6B-7D8E9F0A1B2C}
+		{CCC4258B-1ADE-4DCE-AA68-AF6AA032C904} = {5F9C0B6D-2C4D-5E3F-9A6B-7D8E9F0A1B2C}
 	EndGlobalSection
 EndGlobal

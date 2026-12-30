@@ -10,19 +10,13 @@
     <RootNamespace>NexusTerm.Infrastructure</RootNamespace>
     
     <!-- Windows-specific (for P/Invoke, Registry, ACLs) -->
-    <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>false</UseWPF>
     
     <!-- XML documentation generation -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
     
-    <!-- Code quality -->
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <AnalysisLevel>latest</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    
-    <!-- Allow unsafe code for P/Invoke pointers -->
+    <!-- Disallow unsafe code -->
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -36,12 +30,12 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
     <PackageReference Include="Porta.Pty" Version="1.0.7" />
-    <PackageReference Include="RoyalApps.Community.Rdp.WinForms" Version="1.4.0" />
     <PackageReference Include="SSH.NET" Version="2026.0.0" />
     <PackageReference Include="SshNet.Security.Cryptography" Version="1.3.0" />
-    <PackageReference Include="System.IO.Ports" Version="10.0.11" />
-    <PackageReference Include="System.Management" Version="10.0.11" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
     <PackageReference Include="System.Security.AccessControl" Version="6.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

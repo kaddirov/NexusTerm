@@ -262,6 +262,16 @@
 
             term.onData(data => {
                 if (window.chrome && window.chrome.webview) {
+                    if (data.indexOf('\r') !== -1 || data.indexOf('\n') !== -1) {
+                        var buf = term.buffer.active;
+                        var curLine = buf.getLine(buf.cursorY + buf.baseY);
+                        if (curLine) {
+                            var submitted = curLine.translateToString(true).trim();
+                            if (submitted.length > 0) {
+                                window.chrome.webview.postMessage({ type: 'submit_line', payload: submitted });
+                            }
+                        }
+                    }
                     window.chrome.webview.postMessage({ type: 'data', payload: data });
                 }
                 setTimeout(notifyActivePrompt, 150);

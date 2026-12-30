@@ -21,6 +21,7 @@ public sealed class SessionHostFactory : ISessionHostFactory
     private readonly ISettingsRepository _settingsRepository;
     private readonly ICrashLogger _logger;
     private readonly ILoggerFactory _loggerFactory;
+    private readonly Func<NexusTerm.Domain.Models.Session, string, SecureString, TimeSpan, NexusTerm.Domain.Models.AppSettings, ISessionHost>? _rdpHostFactory;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SessionHostFactory"/> class.
@@ -29,12 +30,19 @@ public sealed class SessionHostFactory : ISessionHostFactory
     /// <param name="settingsRepository">The settings repository.</param>
     /// <param name="logger">The crash logger.</param>
     /// <param name="loggerFactory">The logger factory.</param>
-    public SessionHostFactory(IHostKeyVerifier hostKeyVerifier, ISettingsRepository settingsRepository, ICrashLogger logger, ILoggerFactory loggerFactory)
+    /// <param name="rdpHostFactory">Optional factory delegate for creating and starting RDP session hosts.</param>
+    public SessionHostFactory(
+        IHostKeyVerifier hostKeyVerifier,
+        ISettingsRepository settingsRepository,
+        ICrashLogger logger,
+        ILoggerFactory loggerFactory,
+        Func<NexusTerm.Domain.Models.Session, string, SecureString, TimeSpan, NexusTerm.Domain.Models.AppSettings, ISessionHost>? rdpHostFactory = null)
     {
         _hostKeyVerifier = hostKeyVerifier;
         _settingsRepository = settingsRepository;
         _logger = logger;
         _loggerFactory = loggerFactory;
+        _rdpHostFactory = rdpHostFactory;
     }
     /// <inheritdoc/>
     public async Task<ISessionHost> CreateHostAsync(NexusTerm.Domain.Models.Session session, string username, SecureString password, string? privateKeyPath = null, System.Threading.CancellationToken cancellationToken = default)
@@ -54,19 +62,27 @@ public sealed class SessionHostFactory : ISessionHostFactory
         int baudRate = session.Port > 0 ? session.Port : 115200;
         int dataBits = 8;
         if (session.Options.TryGetValue("DataBits", out var dbStr) && int.TryParse(dbStr, out var dbVal))
+        {
             dataBits = dbVal;
+        }
 
         System.IO.Ports.Parity parity = System.IO.Ports.Parity.None;
         if (session.Options.TryGetValue("Parity", out var parStr) && Enum.TryParse<System.IO.Ports.Parity>(parStr, true, out var parVal))
+        {
             parity = parVal;
+        }
 
         System.IO.Ports.StopBits stopBits = System.IO.Ports.StopBits.One;
         if (session.Options.TryGetValue("StopBits", out var sbStr) && Enum.TryParse<System.IO.Ports.StopBits>(sbStr, true, out var sbVal))
+        {
             stopBits = sbVal;
+        }
 
         System.IO.Ports.Handshake handshake = System.IO.Ports.Handshake.None;
         if (session.Options.TryGetValue("FlowControl", out var fcStr) && Enum.TryParse<System.IO.Ports.Handshake>(fcStr, true, out var fcVal))
+        {
             handshake = fcVal;
+        }
 
         var host = new SerialSessionHost(session.Host, baudRate, dataBits, parity, stopBits, handshake, _loggerFactory.CreateLogger<SerialSessionHost>());
         host.Start();
@@ -82,11 +98,14 @@ public sealed class SessionHostFactory : ISessionHostFactory
 
     private ISessionHost CreateRdpHost(NexusTerm.Domain.Models.Session session, string username, SecureString password)
     {
+        if (_rdpHostFactory == null)
+        {
+            throw new InvalidOperationException("RDP host factory is not registered.");
+        }
+
         var appSettings = _settingsRepository.LoadSettings();
-        var rdp = new RdpHost(_logger, appSettings);
         var timeout = TimeSpan.FromSeconds(appSettings.ConnectionTimeout);
-        rdp.Start(session, username, password, timeout);
-        return rdp;
+        return _rdpHostFactory(session, username, password, timeout, appSettings);
     }
 
     private async Task<ISessionHost> CreateSshHostAsync(NexusTerm.Domain.Models.Session session, string username, SecureString password, string? privateKeyPath = null, System.Threading.CancellationToken cancellationToken = default)

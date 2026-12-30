@@ -34,21 +34,31 @@ public partial class CredentialManagerView : System.Windows.Controls.UserControl
     public CredentialManagerView()
     {
         InitializeComponent();
+        Unloaded += (_, _) => _copyToastTimer?.Stop();
     }
 
     private async void PasswordTextBlock_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ClickCount != 2)
+        {
             return;
+        }
 
         if (sender is FrameworkElement fe && fe.DataContext is ViewModels.CredentialItemViewModel item)
         {
-            string password = await item.GetPlaintextPasswordAsync();
-            if (!string.IsNullOrEmpty(password) && await TrySetClipboardTextAsync(password))
-            {
-                ShowCopyToast();
-            }
             e.Handled = true;
+            try
+            {
+                string password = await item.GetPlaintextPasswordAsync();
+                if (!string.IsNullOrEmpty(password) && await TrySetClipboardTextAsync(password))
+                {
+                    ShowCopyToast();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Password copy failed: {ex.Message}");
+            }
         }
     }
 

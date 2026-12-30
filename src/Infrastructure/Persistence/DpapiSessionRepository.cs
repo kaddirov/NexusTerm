@@ -25,9 +25,9 @@ public sealed class DpapiSessionRepository : ISessionRepository
 {
     private readonly IDpapiVault _vault;
     private static string SessionsDirectory => NexusTerm.Domain.Common.AppDataPaths.SessionsDirectory;
-    
+
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, SessionDto> _cache = new();
-    private bool _isCacheFullyLoaded;
+    private volatile bool _isCacheFullyLoaded;
     private readonly object _cacheLock = new();
 
     /// <summary>Initializes a new instance of the <see cref="DpapiSessionRepository"/> class.</summary>
@@ -51,7 +51,10 @@ public sealed class DpapiSessionRepository : ISessionRepository
         }
 
         string filePath = GetSessionFilePath(id);
-        if (!File.Exists(filePath)) return null;
+        if (!File.Exists(filePath))
+        {
+            return null;
+        }
 
         string json = await File.ReadAllTextAsync(filePath);
         var dto = JsonSerializer.Deserialize<SessionDto>(json);
@@ -72,10 +75,13 @@ public sealed class DpapiSessionRepository : ISessionRepository
             return await Task.WhenAll(cachedTasks);
         }
 
-        if (!Directory.Exists(SessionsDirectory)) return Array.Empty<Session>();
+        if (!Directory.Exists(SessionsDirectory))
+        {
+            return Array.Empty<Session>();
+        }
 
         var sessionFiles = Directory.GetFiles(SessionsDirectory, "*.sess");
-        
+
         // Parallel load with degree of parallelism control
         using (var semaphore = new SemaphoreSlim(20))
         {
@@ -122,10 +128,13 @@ public sealed class DpapiSessionRepository : ISessionRepository
     /// <inheritdoc/>
     public async Task SaveAsync(Session session)
     {
-        if (session == null) throw new ArgumentNullException(nameof(session));
+        if (session == null)
+        {
+            throw new ArgumentNullException(nameof(session));
+        }
 
         string filePath = GetSessionFilePath(session.Id);
-        string tempFilePath = filePath + ".tmp";
+        string tempFilePath = filePath + $".{Guid.NewGuid():N}.tmp";
         var dto = await DomainToDtoAsync(session);
         string json = JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true });
 
@@ -133,7 +142,7 @@ public sealed class DpapiSessionRepository : ISessionRepository
         // This avoids the need for a global semaphore as the OS handles file locking
         await File.WriteAllTextAsync(tempFilePath, json);
         ApplyFileAcl(tempFilePath);
-        
+
         if (File.Exists(filePath))
         {
             File.Replace(tempFilePath, filePath, null);
@@ -181,7 +190,11 @@ public sealed class DpapiSessionRepository : ISessionRepository
         {
             string optsJson = JsonSerializer.Serialize(session.Options);
             var secureString = new SecureString();
-            foreach (char c in optsJson) secureString.AppendChar(c);
+            foreach (char c in optsJson)
+            {
+                secureString.AppendChar(c);
+            }
+
             secureString.MakeReadOnly();
 
             dto.EncryptedOptions = await _vault.EncryptAsync(secureString);
@@ -230,21 +243,21 @@ public sealed class DpapiSessionRepository : ISessionRepository
         {
             var directoryInfo = new DirectoryInfo(directoryPath);
             var security = directoryInfo.GetAccessControl();
-            
+
             // Disable inheritance and remove inherited rules
             security.SetAccessRuleProtection(true, false);
-            
+
             // Add access for current user only
             var currentUser = WindowsIdentity.GetCurrent().User;
             if (currentUser != null)
             {
                 var rule = new FileSystemAccessRule(
-                    currentUser, 
-                    FileSystemRights.FullControl, 
-                    InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, 
-                    PropagationFlags.None, 
+                    currentUser,
+                    FileSystemRights.FullControl,
+                    InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+                    PropagationFlags.None,
                     AccessControlType.Allow);
-                    
+
                 security.ResetAccessRule(rule);
                 directoryInfo.SetAccessControl(security);
             }
@@ -261,19 +274,19 @@ public sealed class DpapiSessionRepository : ISessionRepository
         {
             var fileInfo = new FileInfo(filePath);
             var security = fileInfo.GetAccessControl();
-            
+
             // Disable inheritance
             security.SetAccessRuleProtection(true, false);
-             
+
             // Add access for current user only
             var currentUser = WindowsIdentity.GetCurrent().User;
             if (currentUser != null)
             {
                 var rule = new FileSystemAccessRule(
-                    currentUser, 
-                    FileSystemRights.FullControl, 
+                    currentUser,
+                    FileSystemRights.FullControl,
                     AccessControlType.Allow);
-                    
+
                 security.ResetAccessRule(rule);
                 fileInfo.SetAccessControl(security);
             }

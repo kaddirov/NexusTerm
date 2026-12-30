@@ -8,6 +8,7 @@
 
 using System.IO;
 using NexusTerm.Application.Interfaces;
+using NexusTerm.Domain.Security;
 
 namespace NexusTerm.Infrastructure.Logging;
 
@@ -58,9 +59,11 @@ public sealed class CrashLogger : ICrashLogger
     {
         try
         {
-            string fileName = $"crash_{DateTime.Now:yyyyMMdd_HHmmss}_{context}.txt";
+            string safeContext = SecretRedactor.Redact(context);
+            string safeFileContext = SanitizeFileNameSegment(safeContext);
+            string fileName = $"crash_{DateTime.Now:yyyyMMdd_HHmmss}_{safeFileContext}.txt";
             string filePath = Path.Combine(CrashesDirectory, fileName);
-            
+
             var report = new System.Text.StringBuilder();
             report.AppendLine("========================================");
             report.AppendLine("NexusTerm Crash Report");
@@ -69,28 +72,28 @@ public sealed class CrashLogger : ICrashLogger
             report.AppendLine($"App Version: {System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version}");
             report.AppendLine($"OS Version: {Environment.OSVersion}");
             report.AppendLine($"Machine Name: {Environment.MachineName}");
-            report.AppendLine($"Context: {context}");
+            report.AppendLine($"Context: {safeContext}");
             report.AppendLine("----------------------------------------");
             report.AppendLine("Exception Details:");
             report.AppendLine($"Type: {ex.GetType().FullName}");
-            report.AppendLine($"Message: {ex.Message}");
+            report.AppendLine($"Message: {SecretRedactor.Redact(ex.Message)}");
             report.AppendLine("----------------------------------------");
             report.AppendLine("Stack Trace:");
-            report.AppendLine(ex.StackTrace);
-            
+            report.AppendLine(SecretRedactor.Redact(ex.StackTrace ?? string.Empty));
+
             if (ex.InnerException != null)
             {
                 report.AppendLine("----------------------------------------");
                 report.AppendLine("Inner Exception:");
                 report.AppendLine($"Type: {ex.InnerException.GetType().FullName}");
-                report.AppendLine($"Message: {ex.InnerException.Message}");
-                report.AppendLine(ex.InnerException.StackTrace);
+                report.AppendLine($"Message: {SecretRedactor.Redact(ex.InnerException.Message)}");
+                report.AppendLine(SecretRedactor.Redact(ex.InnerException.StackTrace ?? string.Empty));
             }
 
             // Using pure file I/O instead of async stream for safety in crash scenarios?
             // Async is fine if the process isn't corrupted beyond task scheduling.
             await File.WriteAllTextAsync(filePath, report.ToString());
-            
+
             return filePath;
         }
         catch
@@ -105,9 +108,11 @@ public sealed class CrashLogger : ICrashLogger
     {
         try
         {
-            string fileName = $"crash_{DateTime.Now:yyyyMMdd_HHmmss}_{context}.txt";
+            string safeContext = SecretRedactor.Redact(context);
+            string safeFileContext = SanitizeFileNameSegment(safeContext);
+            string fileName = $"crash_{DateTime.Now:yyyyMMdd_HHmmss}_{safeFileContext}.txt";
             string filePath = Path.Combine(CrashesDirectory, fileName);
-            
+
             var report = new System.Text.StringBuilder();
             report.AppendLine("========================================");
             report.AppendLine("NexusTerm Crash Report");
@@ -116,26 +121,26 @@ public sealed class CrashLogger : ICrashLogger
             report.AppendLine($"App Version: {System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version}");
             report.AppendLine($"OS Version: {Environment.OSVersion}");
             report.AppendLine($"Machine Name: {Environment.MachineName}");
-            report.AppendLine($"Context: {context}");
+            report.AppendLine($"Context: {safeContext}");
             report.AppendLine("----------------------------------------");
             report.AppendLine("Exception Details:");
             report.AppendLine($"Type: {ex.GetType().FullName}");
-            report.AppendLine($"Message: {ex.Message}");
+            report.AppendLine($"Message: {SecretRedactor.Redact(ex.Message)}");
             report.AppendLine("----------------------------------------");
             report.AppendLine("Stack Trace:");
-            report.AppendLine(ex.StackTrace);
-            
+            report.AppendLine(SecretRedactor.Redact(ex.StackTrace ?? string.Empty));
+
             if (ex.InnerException != null)
             {
                 report.AppendLine("----------------------------------------");
                 report.AppendLine("Inner Exception:");
                 report.AppendLine($"Type: {ex.InnerException.GetType().FullName}");
-                report.AppendLine($"Message: {ex.InnerException.Message}");
-                report.AppendLine(ex.InnerException.StackTrace);
+                report.AppendLine($"Message: {SecretRedactor.Redact(ex.InnerException.Message)}");
+                report.AppendLine(SecretRedactor.Redact(ex.InnerException.StackTrace ?? string.Empty));
             }
 
             File.WriteAllText(filePath, report.ToString());
-            
+
             return filePath;
         }
         catch
@@ -152,8 +157,10 @@ public sealed class CrashLogger : ICrashLogger
             // Simple synchronous append for reliability
             // Use a shared runtime log file
             string runtimeLogPath = Path.Combine(CrashesDirectory, "runtime.log");
-            string entry = $"[{DateTime.Now:HH:mm:ss.fff}] [{category}] {message}{Environment.NewLine}";
-            
+            string safeCategory = SecretRedactor.Redact(category);
+            string safeMessage = SecretRedactor.Redact(message);
+            string entry = $"[{DateTime.Now:HH:mm:ss.fff}] [{safeCategory}] {safeMessage}{Environment.NewLine}";
+
             // Fire and forget, but with locking if needed? For now, simple append.
             // File.AppendAllText is thread-safe for basic usage but multiple processes might contend.
             // We are single process mostly.
@@ -165,12 +172,33 @@ public sealed class CrashLogger : ICrashLogger
         catch { /* Best effort logging */ }
     }
 
+    private static string SanitizeFileNameSegment(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return "Global";
+        }
+
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var chars = value.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (Array.IndexOf(invalidChars, chars[i]) >= 0)
+            {
+                chars[i] = '_';
+            }
+        }
+        return new string(chars);
+    }
+
     private static void CleanupOldCrashes()
     {
         try
         {
             if (!Directory.Exists(CrashesDirectory))
+            {
                 return;
+            }
 
             var cutoff = DateTime.UtcNow.AddDays(-_retentionDays);
             var files = new DirectoryInfo(CrashesDirectory)
@@ -197,7 +225,9 @@ public sealed class CrashLogger : ICrashLogger
             foreach (var file in remaining)
             {
                 if (totalSize <= _maxTotalDirectorySizeBytes)
+                {
                     break;
+                }
 
                 long len = file.Length;
                 try

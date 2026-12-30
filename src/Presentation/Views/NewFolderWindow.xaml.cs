@@ -52,10 +52,16 @@ public partial class NewFolderWindow : Window
     private void btnChooseIcon_Click(object sender, RoutedEventArgs e)
     {
         var app = System.Windows.Application.Current as App;
-        if (app == null) return;
+        if (app == null)
+        {
+            return;
+        }
 
         var vmFactory = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Func<IconPickerViewModel>>(app.ServiceProvider);
-        if (vmFactory == null) return;
+        if (vmFactory == null)
+        {
+            return;
+        }
 
         var pickerVm = vmFactory();
         var dialog = new IconPickerView(pickerVm)
@@ -73,7 +79,9 @@ public partial class NewFolderWindow : Window
     {
         if (string.IsNullOrWhiteSpace(InputTextBox.Text))
         {
-            CustomMessageBox.Show(this, "Le nom du dossier ne peut pas être vide.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            var msg = TryFindResource("Folder_EmptyNameError") as string ?? "Folder name cannot be empty.";
+            var title = TryFindResource("Common_Validation") as string ?? "Validation";
+            CustomMessageBox.Show(this, msg, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         DialogResult = true;

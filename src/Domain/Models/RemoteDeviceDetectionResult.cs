@@ -32,8 +32,8 @@ public class RemoteDeviceDetectionResult
     public string KernelOrBuild { get; set; } = string.Empty;
     public string Hostname { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
-    public bool IsNetworkEquipment => Family is OsFamily.CiscoIos or OsFamily.CiscoNxOs or OsFamily.CiscoXr 
-                                            or OsFamily.HuaweiVrp or OsFamily.JuniperJunos or OsFamily.MikroTik 
+    public bool IsNetworkEquipment => Family is OsFamily.CiscoIos or OsFamily.CiscoNxOs or OsFamily.CiscoXr
+                                            or OsFamily.HuaweiVrp or OsFamily.JuniperJunos or OsFamily.MikroTik
                                             or OsFamily.AristaEos or OsFamily.FortiOS or OsFamily.VyOS or OsFamily.ArubaOS;
 
     public string IconEmoji => Family switch

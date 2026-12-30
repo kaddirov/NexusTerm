@@ -72,26 +72,26 @@ public sealed class Credential
     // ─────────────────────────────────────────────────────────────────
     // Constants for validation
     // ─────────────────────────────────────────────────────────────────
-    
+
     private const int MaxNameLength = 256;
     private const int MaxUsernameLength = 128;
     private const int MinEncryptedPasswordLength = 32; // DPAPI adds overhead
-    
+
     // Regex pattern for credential name (alphanumeric, spaces, dashes, underscores)
     private const string NamePattern = @"^[a-zA-Z0-9\s\-_]+$";
-    
+
     // Regex pattern for username (alphanumeric, @, ., -, _, \)
     private const string UsernamePattern = @"^[a-zA-Z0-9@.\\\-_]+$";
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Properties (immutable)
     // ─────────────────────────────────────────────────────────────────
-    
+
     /// <summary>
     /// Gets the unique identifier for this credential.
     /// </summary>
     public Guid Id { get; }
-    
+
     /// <summary>
     /// Gets the human-readable name for this credential.
     /// </summary>
@@ -100,7 +100,7 @@ public sealed class Credential
     /// spaces, dashes, and underscores.
     /// </value>
     public string Name { get; }
-    
+
     /// <summary>
     /// Gets the username associated with this credential.
     /// </summary>
@@ -109,7 +109,7 @@ public sealed class Credential
     /// and common username symbols (@, ., -, _).
     /// </value>
     public string Username { get; }
-    
+
     private readonly byte[] _encryptedPassword;
 
     /// <summary>
@@ -117,7 +117,7 @@ public sealed class Credential
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2365:Properties should not copy collections", Justification = "Defensive copy is required for security and immutability of sensitive byte arrays.")]
     public byte[] EncryptedPassword => (byte[])_encryptedPassword.Clone();
-    
+
     /// <summary>
     /// Gets the protocols supported by this credential.
     /// </summary>
@@ -125,12 +125,12 @@ public sealed class Credential
     /// A bitwise combination of <see cref="ProtocolType"/> flags.
     /// </value>
     public ProtocolType SupportedProtocols { get; }
-    
+
     /// <summary>
     /// Gets the timestamp when this credential was created.
     /// </summary>
     public DateTime CreatedAt { get; }
-    
+
     /// <summary>
     /// Gets the timestamp when this credential was last used for a connection.
     /// </summary>
@@ -152,11 +152,11 @@ public sealed class Credential
     /// Gets the path to the SSH private key file.
     /// </summary>
     public string? PrivateKeyPath { get; }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Constructors
     // ─────────────────────────────────────────────────────────────────
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Credential"/> class.
     /// </summary>
@@ -194,62 +194,62 @@ public sealed class Credential
         {
             throw new InvalidCredentialException("Credential name cannot be empty or whitespace.", nameof(name));
         }
-        
+
         if (name.Length > MaxNameLength)
         {
             throw new InvalidCredentialException(
-                $"Credential name cannot exceed {MaxNameLength} characters.", 
+                $"Credential name cannot exceed {MaxNameLength} characters.",
                 nameof(name));
         }
-        
+
         if (!System.Text.RegularExpressions.Regex.IsMatch(name, NamePattern))
         {
             throw new InvalidCredentialException(
-                "Credential name can only contain alphanumeric characters, spaces, dashes, and underscores.", 
+                "Credential name can only contain alphanumeric characters, spaces, dashes, and underscores.",
                 nameof(name));
         }
-        
+
         // Validate username
         if (string.IsNullOrWhiteSpace(username))
         {
             throw new InvalidCredentialException("Username cannot be empty or whitespace.", nameof(username));
         }
-        
+
         if (username.Length > MaxUsernameLength)
         {
             throw new InvalidCredentialException(
-                $"Username cannot exceed {MaxUsernameLength} characters.", 
+                $"Username cannot exceed {MaxUsernameLength} characters.",
                 nameof(username));
         }
-        
+
         if (!System.Text.RegularExpressions.Regex.IsMatch(username, UsernamePattern))
         {
             throw new InvalidCredentialException(
-                "Username can only contain alphanumeric characters and symbols: @ . - _ \\", 
+                "Username can only contain alphanumeric characters and symbols: @ . - _ \\",
                 nameof(username));
         }
-        
+
         // Validate encrypted password
         if (encryptedPassword == null || encryptedPassword.Length == 0)
         {
             throw new InvalidCredentialException("Encrypted password cannot be null or empty.", nameof(encryptedPassword));
         }
-        
+
         if (encryptedPassword.Length < MinEncryptedPasswordLength)
         {
             throw new InvalidCredentialException(
-                $"Encrypted password appears invalid (minimum {MinEncryptedPasswordLength} bytes for DPAPI).", 
+                $"Encrypted password appears invalid (minimum {MinEncryptedPasswordLength} bytes for DPAPI).",
                 nameof(encryptedPassword));
         }
-        
+
         // Validate protocols
         if (supportedProtocols == ProtocolType.None)
         {
             throw new InvalidCredentialException(
-                "At least one protocol must be specified.", 
+                "At least one protocol must be specified.",
                 nameof(supportedProtocols));
         }
-        
+
         // Validate and sanitize PrivateKeyPath
         string? trimmedKeyPath = string.IsNullOrWhiteSpace(privateKeyPath) ? null : privateKeyPath.Trim();
         if (trimmedKeyPath != null)
@@ -263,7 +263,7 @@ public sealed class Credential
             {
                 // Normalize full path to resolve relative segments and detect traversal
                 string fullPath = Path.GetFullPath(trimmedKeyPath);
-                
+
                 // Disallow traversal attempts like ..\
                 if (trimmedKeyPath.Contains("..", StringComparison.Ordinal))
                 {
@@ -288,11 +288,11 @@ public sealed class Credential
         CreatedAt = createdAt ?? DateTime.UtcNow;
         LastUsedAt = lastUsedAt;
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Business Logic Methods (immutable update pattern)
     // ─────────────────────────────────────────────────────────────────
-    
+
     /// <summary>
     /// Creates a new <see cref="Credential"/> instance with an updated name.
     /// </summary>
@@ -332,7 +332,7 @@ public sealed class Credential
             lastUsedAt: LastUsedAt
         );
     }
-    
+
     /// <summary>
     /// Creates a new <see cref="Credential"/> instance with an updated encrypted password.
     /// </summary>
@@ -363,7 +363,7 @@ public sealed class Credential
             lastUsedAt: LastUsedAt
         );
     }
-    
+
     /// <summary>
     /// Creates a new <see cref="Credential"/> instance with the <see cref="LastUsedAt"/>
     /// property set to the current UTC time.
@@ -391,7 +391,7 @@ public sealed class Credential
             lastUsedAt: DateTime.UtcNow
         );
     }
-    
+
     /// <summary>
     /// Determines whether this credential supports the specified protocol.
     /// </summary>
@@ -413,11 +413,11 @@ public sealed class Credential
     {
         return (SupportedProtocols & protocol) == protocol;
     }
-    
+
     // ─────────────────────────────────────────────────────────────────
     // Equality overrides (value-based equality)
     // ─────────────────────────────────────────────────────────────────
-    
+
     /// <summary>
     /// Determines whether the specified object is equal to the current credential.
     /// </summary>
@@ -429,7 +429,7 @@ public sealed class Credential
     {
         return obj is Credential other && Id == other.Id;
     }
-    
+
     /// <summary>
     /// Returns a hash code for this credential based on its <see cref="Id"/>.
     /// </summary>
@@ -437,7 +437,7 @@ public sealed class Credential
     {
         return Id.GetHashCode();
     }
-    
+
     /// <summary>
     /// Returns a string representation of this credential.
     /// </summary>

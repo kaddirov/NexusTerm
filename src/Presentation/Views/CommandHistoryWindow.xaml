@@ -1,0 +1,166 @@
+<Window x:Class="NexusTerm.Presentation.Views.CommandHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource CmdHist_Title}"
+        Width="720" Height="500" MinWidth="560" MinHeight="380"
+        Icon="/Resources/Icons/icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PrimaryBackgroundBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}">
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Border Style="{StaticResource IconBadgeBorderStyle}" Margin="0,0,10,0">
+                <Path Data="{StaticResource Geom_Clock}"
+                      Stroke="{DynamicResource AccentBrush}"
+                      StrokeThickness="1.9"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      Stretch="Uniform"
+                      Width="15" Height="15"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+            </Border>
+            <StackPanel>
+                <TextBlock Text="Historique des commandes"
+                           FontSize="16" FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                <TextBlock Text="Commandes apprises automatiquement par profil OS (les secrets sont exclus)."
+                           FontSize="11.5"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource MutedTextBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Filters -->
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="170" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ComboBox x:Name="ProfileFilterCombo"
+                      Grid.Column="0"
+                      SelectionChanged="Filter_Changed"
+                      Padding="8,5" />
+
+            <TextBox x:Name="SearchBox"
+                     Grid.Column="2"
+                     TextChanged="Filter_Changed"
+                     VerticalContentAlignment="Center"
+                     Padding="8,5"
+                     ToolTip="{DynamicResource CmdHist_FilterTip}" />
+
+            <Button Grid.Column="4"
+                    Content="{DynamicResource CmdHist_ClearBtn}"
+                    Click="ClearProfile_Click"
+                    Style="{DynamicResource GhostButtonStyle}"
+                    Foreground="{DynamicResource DangerBrush}"
+                    Padding="12,5"
+                    ToolTip="{DynamicResource CmdHist_ClearTip}" />
+        </Grid>
+
+        <!-- List -->
+        <DataGrid x:Name="HistoryGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Background="{DynamicResource CardBackgroundBrush}"
+                  Foreground="{DynamicResource PrimaryTextBrush}"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1"
+                  RowBackground="{DynamicResource CardBackgroundBrush}"
+                  AlternatingRowBackground="{DynamicResource TertiaryBackgroundBrush}"
+                  HorizontalGridLinesBrush="{DynamicResource BorderBrush}"
+                  SelectionChanged="HistoryGrid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{DynamicResource CmdHist_ColProfile}" Binding="{Binding Profile}" Width="120" />
+                <DataGridTextColumn Header="{DynamicResource CmdHist_ColCommand}" Binding="{Binding Command}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="Consolas" />
+                            <Setter Property="Margin" Value="4,3" />
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Edit Bar -->
+        <Border Grid.Row="3"
+                Margin="0,10,0,0"
+                Padding="10"
+                CornerRadius="8"
+                Background="{DynamicResource TertiaryBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="EditCommandBox"
+                         Grid.Column="0"
+                         FontFamily="Consolas"
+                         VerticalContentAlignment="Center"
+                         Padding="8,5"
+                         IsEnabled="False" />
+
+                <Button x:Name="SaveEditBtn"
+                        Grid.Column="2"
+                        Content="{DynamicResource Common_Edit}"
+                        Click="SaveEdit_Click"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="12,5"
+                        IsEnabled="False" />
+
+                <Button x:Name="DeleteBtn"
+                        Grid.Column="4"
+                        Content="{DynamicResource Common_Delete}"
+                        Click="Delete_Click"
+                        Style="{DynamicResource GhostButtonStyle}"
+                        Foreground="{DynamicResource DangerBrush}"
+                        Padding="12,5"
+                        IsEnabled="False" />
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <DockPanel Grid.Row="4" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="11.5"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource MutedTextBrush}" />
+            <Button Content="{DynamicResource Common_Close}"
+                    DockPanel.Dock="Right"
+                    HorizontalAlignment="Right"
+                    Click="Close_Click"
+                    IsCancel="True"
+                    Style="{DynamicResource GhostButtonStyle}"
+                    Padding="16,6" />
+        </DockPanel>
+    </Grid>
+</Window>

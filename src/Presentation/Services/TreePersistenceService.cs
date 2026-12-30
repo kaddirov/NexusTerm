@@ -115,7 +115,9 @@ public sealed class TreePersistenceService
                     foreach (var f in disk)
                     {
                         if (!string.IsNullOrEmpty(f.Path) && !string.IsNullOrEmpty(f.IconKey))
+                        {
                             diskMap[f.Path] = f.IconKey!;
+                        }
                     }
                 }
             }
@@ -131,7 +133,7 @@ public sealed class TreePersistenceService
             {
                 string key = f.IconKey ?? "";
                 string finalKey = key;
-                
+
                 if (diskMap.TryGetValue(f.Path, out var diskKey) && !string.IsNullOrWhiteSpace(diskKey))
                 {
                     if (string.IsNullOrWhiteSpace(key) || key == "folder:default")
@@ -196,7 +198,11 @@ public sealed class TreePersistenceService
         try
         {
             string path = AppDataPaths.TreeOrderFilePath;
-            if (!File.Exists(path)) return null;
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
             string json = await File.ReadAllTextAsync(path);
             return JsonSerializer.Deserialize<Dictionary<string, List<TreeOrderItemDto>>>(json);
         }
@@ -215,11 +221,11 @@ public sealed class TreePersistenceService
         try
         {
             var orderDict = new Dictionary<string, List<TreeOrderItemDto>>();
-            
-            var rootItems = rootNodes.Select(n => new TreeOrderItemDto 
-            { 
-                Type = n.IsFolder ? "Folder" : "Session", 
-                Id = n.IsFolder ? n.Name : n.SessionId.ToString() 
+
+            var rootItems = rootNodes.Select(n => new TreeOrderItemDto
+            {
+                Type = n.IsFolder ? "Folder" : "Session",
+                Id = n.IsFolder ? n.Name : n.SessionId.ToString()
             }).ToList();
             orderDict[""] = rootItems;
 
@@ -249,10 +255,10 @@ public sealed class TreePersistenceService
     {
         foreach (var node in nodes.Where(n => n.IsFolder))
         {
-            var items = node.Children.Select(n => new TreeOrderItemDto 
-            { 
-                Type = n.IsFolder ? "Folder" : "Session", 
-                Id = n.IsFolder ? n.Name : n.SessionId.ToString() 
+            var items = node.Children.Select(n => new TreeOrderItemDto
+            {
+                Type = n.IsFolder ? "Folder" : "Session",
+                Id = n.IsFolder ? n.Name : n.SessionId.ToString()
             }).ToList();
             orderDict[node.FolderPath] = items;
             CollectTreeOrderRecursive(node.Children, orderDict);

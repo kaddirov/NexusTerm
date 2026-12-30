@@ -38,7 +38,7 @@
     </UserControl.Triggers>
 
     <Grid>
-        <Border CornerRadius="8" Background="#CC1E1E2E" BorderThickness="1">
+        <Border CornerRadius="8" Background="{DynamicResource CardBackgroundBrush}" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.4" Color="Black"/>
             </Border.Effect>
@@ -59,14 +59,14 @@
 
                 <!-- Content -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="White" FontSize="13" 
+                    <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="13" 
                                Visibility="{Binding Title, Converter={StaticResource StringToVisibilityConverter}}"/>
-                    <TextBlock Text="{Binding Message}" Foreground="#E0E0E0" FontSize="12" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Message}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <!-- Close Button -->
                 <Button Grid.Column="2" VerticalAlignment="Top" Background="Transparent" BorderThickness="0"
-                        Foreground="#66FFFFFF" Content="✕" FontSize="10" Cursor="Hand"
+                        Foreground="{DynamicResource MutedTextBrush}" Content="✕" FontSize="10" Cursor="Hand"
                         Click="CloseButton_Click" CommandParameter="{Binding}">
                     <Button.Style>
                         <Style TargetType="Button">

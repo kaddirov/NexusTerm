@@ -45,7 +45,7 @@ public enum ProtocolType
     /// No protocol specified.
     /// </summary>
     None = 0,
-    
+
     /// <summary>
     /// Secure Shell (SSH) protocol for remote terminal access.
     /// </summary>
@@ -53,7 +53,7 @@ public enum ProtocolType
     /// Default port: 22. Implemented via SSH.NET native client.
     /// </remarks>
     SSH = 1,
-    
+
     /// <summary>
     /// Remote Desktop Protocol (RDP) for Windows remote desktop access.
     /// </summary>
